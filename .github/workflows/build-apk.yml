@@ -2,7 +2,7 @@ name: Build & Publish Android APK
 
 on:
   push:
-    tags-ignore:
+    branches:
       - '**'
   workflow_dispatch:
 
