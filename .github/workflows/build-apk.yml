@@ -2,7 +2,8 @@ name: Build & Publish Android APK
 
 on:
   push:
-    branches: [main, master]
+    tags-ignore:
+      - '**'
   workflow_dispatch:
 
 permissions:
