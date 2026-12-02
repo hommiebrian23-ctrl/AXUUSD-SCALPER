@@ -1,0 +1,6 @@
+{
+  "name": "AxuUsd Scalper",
+  "description": "Mobile MT5 Auto Scalper with Live & Demo bridge routing, Gemini AI chart analysis, luminous themes, and one-tap Android link sharing and download kit.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
