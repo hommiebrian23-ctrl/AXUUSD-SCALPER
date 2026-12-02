@@ -17,9 +17,12 @@ private val Context.scalperDataStore: DataStore<Preferences> by preferencesDataS
 data class StoredAppSettings(
     val isDarkMode: Boolean = true,
     val themeId: LuminousThemeId = LuminousThemeId.SUNSET,
-    val sharedAppLink: String = AppDownloadManager.DEFAULT_SHARED_APP_URL,
-    val realProfile: Mt5CredentialProfile = Mt5CredentialProfile.defaultReal(),
-    val demoProfile: Mt5CredentialProfile = Mt5CredentialProfile.defaultDemo()
+    val engineMode: EngineMode = EngineMode.DERIV_DIRECT,
+    val derivAppId: String = DerivWebSocketClient.DEFAULT_APP_ID,
+    val derivDemoToken: String = "",
+    val derivRealToken: String = "",
+    val mt5DemoProfile: PcMt5CredentialProfile = PcMt5CredentialProfile(),
+    val mt5RealProfile: PcMt5CredentialProfile = PcMt5CredentialProfile()
 )
 
 class PreferencesRepository(private val context: Context) {
@@ -27,53 +30,43 @@ class PreferencesRepository(private val context: Context) {
     private object Keys {
         val IS_DARK_MODE = booleanPreferencesKey("is_dark_mode")
         val THEME_ID = stringPreferencesKey("theme_id")
-        val SHARED_APP_LINK = stringPreferencesKey("shared_app_link")
+        val ENGINE_MODE = stringPreferencesKey("engine_mode")
 
-        val REAL_BROKER = stringPreferencesKey("real_broker")
-        val REAL_SERVER = stringPreferencesKey("real_server")
-        val REAL_LOGIN = stringPreferencesKey("real_login")
-        val REAL_PASSWORD = stringPreferencesKey("real_password")
-        val REAL_BRIDGE = stringPreferencesKey("real_bridge")
-        val REAL_BRIDGE_ID = stringPreferencesKey("real_bridge_id")
-        val REAL_BRIDGE_TOKEN = stringPreferencesKey("real_bridge_token")
+        val DERIV_APP_ID = stringPreferencesKey("deriv_app_id")
+        val DERIV_DEMO_TOKEN = stringPreferencesKey("deriv_demo_api_token")
+        val DERIV_REAL_TOKEN = stringPreferencesKey("deriv_real_api_token")
 
-        val DEMO_BROKER = stringPreferencesKey("demo_broker")
-        val DEMO_SERVER = stringPreferencesKey("demo_server")
-        val DEMO_LOGIN = stringPreferencesKey("demo_login")
-        val DEMO_PASSWORD = stringPreferencesKey("demo_password")
-        val DEMO_BRIDGE = stringPreferencesKey("demo_bridge")
-        val DEMO_BRIDGE_ID = stringPreferencesKey("demo_bridge_id")
-        val DEMO_BRIDGE_TOKEN = stringPreferencesKey("demo_bridge_token")
+        val MT5_DEMO_URL = stringPreferencesKey("mt5_demo_bridge_url")
+        val MT5_DEMO_SERVER = stringPreferencesKey("mt5_demo_server")
+        val MT5_DEMO_LOGIN = stringPreferencesKey("mt5_demo_login")
+        val MT5_DEMO_PASSWORD = stringPreferencesKey("mt5_demo_password")
+
+        val MT5_REAL_URL = stringPreferencesKey("mt5_real_bridge_url")
+        val MT5_REAL_SERVER = stringPreferencesKey("mt5_real_server")
+        val MT5_REAL_LOGIN = stringPreferencesKey("mt5_real_login")
+        val MT5_REAL_PASSWORD = stringPreferencesKey("mt5_real_password")
     }
 
     val settingsFlow: Flow<StoredAppSettings> = context.scalperDataStore.data.map { prefs ->
-        val defaultReal = Mt5CredentialProfile.defaultReal()
-        val defaultDemo = Mt5CredentialProfile.defaultDemo()
         StoredAppSettings(
             isDarkMode = prefs[Keys.IS_DARK_MODE] ?: true,
             themeId = LuminousThemeId.fromKey(prefs[Keys.THEME_ID]),
-            sharedAppLink = prefs[Keys.SHARED_APP_LINK]
-                ?.takeIf { it.isNotBlank() }
-                ?: AppDownloadManager.DEFAULT_SHARED_APP_URL,
-            realProfile = Mt5CredentialProfile(
-                broker = prefs[Keys.REAL_BROKER] ?: defaultReal.broker,
-                server = prefs[Keys.REAL_SERVER] ?: defaultReal.server,
-                loginId = prefs[Keys.REAL_LOGIN] ?: defaultReal.loginId,
-                password = prefs[Keys.REAL_PASSWORD] ?: defaultReal.password,
-                bridgeArchitecture = BridgeArchitecture.fromKey(prefs[Keys.REAL_BRIDGE]),
-                bridgeAccountOrUrl = prefs[Keys.REAL_BRIDGE_ID] ?: "",
-                bridgeToken = prefs[Keys.REAL_BRIDGE_TOKEN] ?: ""
+            engineMode = EngineMode.fromKey(prefs[Keys.ENGINE_MODE]),
+            derivAppId = prefs[Keys.DERIV_APP_ID]?.takeIf { it.isNotBlank() }
+                ?: DerivWebSocketClient.DEFAULT_APP_ID,
+            derivDemoToken = prefs[Keys.DERIV_DEMO_TOKEN] ?: "",
+            derivRealToken = prefs[Keys.DERIV_REAL_TOKEN] ?: "",
+            mt5DemoProfile = PcMt5CredentialProfile(
+                bridgeUrl = prefs[Keys.MT5_DEMO_URL] ?: "",
+                server = prefs[Keys.MT5_DEMO_SERVER] ?: "",
+                loginId = prefs[Keys.MT5_DEMO_LOGIN] ?: "",
+                password = prefs[Keys.MT5_DEMO_PASSWORD] ?: ""
             ),
-            demoProfile = Mt5CredentialProfile(
-                broker = prefs[Keys.DEMO_BROKER] ?: defaultDemo.broker,
-                server = prefs[Keys.DEMO_SERVER] ?: defaultDemo.server,
-                loginId = prefs[Keys.DEMO_LOGIN] ?: defaultDemo.loginId,
-                password = prefs[Keys.DEMO_PASSWORD] ?: defaultDemo.password,
-                bridgeArchitecture = BridgeArchitecture.fromKey(
-                    prefs[Keys.DEMO_BRIDGE] ?: BridgeArchitecture.SANDBOX.key
-                ),
-                bridgeAccountOrUrl = prefs[Keys.DEMO_BRIDGE_ID] ?: "",
-                bridgeToken = prefs[Keys.DEMO_BRIDGE_TOKEN] ?: ""
+            mt5RealProfile = PcMt5CredentialProfile(
+                bridgeUrl = prefs[Keys.MT5_REAL_URL] ?: "",
+                server = prefs[Keys.MT5_REAL_SERVER] ?: "",
+                loginId = prefs[Keys.MT5_REAL_LOGIN] ?: "",
+                password = prefs[Keys.MT5_REAL_PASSWORD] ?: ""
             )
         )
     }
@@ -86,30 +79,37 @@ class PreferencesRepository(private val context: Context) {
         context.scalperDataStore.edit { it[Keys.THEME_ID] = themeId.key }
     }
 
-    suspend fun setSharedAppLink(url: String) {
-        context.scalperDataStore.edit { it[Keys.SHARED_APP_LINK] = url.trim() }
+    suspend fun setEngineMode(mode: EngineMode) {
+        context.scalperDataStore.edit { it[Keys.ENGINE_MODE] = mode.key }
     }
 
-    suspend fun saveProfile(type: AccountProfileType, profile: Mt5CredentialProfile) {
+    suspend fun setDerivAppId(appId: String) {
+        context.scalperDataStore.edit { it[Keys.DERIV_APP_ID] = appId.trim() }
+    }
+
+    suspend fun saveDerivToken(type: AccountProfileType, token: String) {
         context.scalperDataStore.edit { prefs ->
             when (type) {
-                AccountProfileType.REAL -> {
-                    prefs[Keys.REAL_BROKER] = profile.broker
-                    prefs[Keys.REAL_SERVER] = profile.server
-                    prefs[Keys.REAL_LOGIN] = profile.loginId
-                    prefs[Keys.REAL_PASSWORD] = profile.password
-                    prefs[Keys.REAL_BRIDGE] = profile.bridgeArchitecture.key
-                    prefs[Keys.REAL_BRIDGE_ID] = profile.bridgeAccountOrUrl
-                    prefs[Keys.REAL_BRIDGE_TOKEN] = profile.bridgeToken
-                }
+                AccountProfileType.DEMO -> prefs[Keys.DERIV_DEMO_TOKEN] = token.trim()
+                AccountProfileType.REAL -> prefs[Keys.DERIV_REAL_TOKEN] = token.trim()
+            }
+        }
+    }
+
+    suspend fun saveMt5Profile(type: AccountProfileType, profile: PcMt5CredentialProfile) {
+        context.scalperDataStore.edit { prefs ->
+            when (type) {
                 AccountProfileType.DEMO -> {
-                    prefs[Keys.DEMO_BROKER] = profile.broker
-                    prefs[Keys.DEMO_SERVER] = profile.server
-                    prefs[Keys.DEMO_LOGIN] = profile.loginId
-                    prefs[Keys.DEMO_PASSWORD] = profile.password
-                    prefs[Keys.DEMO_BRIDGE] = profile.bridgeArchitecture.key
-                    prefs[Keys.DEMO_BRIDGE_ID] = profile.bridgeAccountOrUrl
-                    prefs[Keys.DEMO_BRIDGE_TOKEN] = profile.bridgeToken
+                    prefs[Keys.MT5_DEMO_URL] = profile.bridgeUrl.trim()
+                    prefs[Keys.MT5_DEMO_SERVER] = profile.server.trim()
+                    prefs[Keys.MT5_DEMO_LOGIN] = profile.loginId.trim()
+                    prefs[Keys.MT5_DEMO_PASSWORD] = profile.password
+                }
+                AccountProfileType.REAL -> {
+                    prefs[Keys.MT5_REAL_URL] = profile.bridgeUrl.trim()
+                    prefs[Keys.MT5_REAL_SERVER] = profile.server.trim()
+                    prefs[Keys.MT5_REAL_LOGIN] = profile.loginId.trim()
+                    prefs[Keys.MT5_REAL_PASSWORD] = profile.password
                 }
             }
         }

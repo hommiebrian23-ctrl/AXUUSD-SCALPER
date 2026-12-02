@@ -128,7 +128,7 @@ fun AiCopilotDialog(
                                 )
                                 Spacer(modifier = Modifier.width(5.dp))
                                 Text(
-                                    text = "Gemini 3.8 Flash • Mobile MT5 Synced",
+                                    text = "Gemini 3.8 Flash • Deriv WebSocket Synced",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = EmeraldProfit
                                 )
@@ -226,7 +226,7 @@ fun AiCopilotDialog(
                     ) {
                         if (draft.isEmpty()) {
                             Text(
-                                text = "Ask about XAUUSD scalping or MT5 bridge...",
+                                text = "Ask about XAUUSD scalping or Deriv API...",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = surfaces.textMuted
                             )
@@ -329,8 +329,8 @@ fun SupportDeskDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("Mobile Bridge:", style = MaterialTheme.typography.bodySmall, color = surfaces.textSecondary)
-                    Text("MetaApi & MT5 Ready", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = EmeraldProfit)
+                    Text("Deriv Endpoint:", style = MaterialTheme.typography.bodySmall, color = surfaces.textSecondary)
+                    Text("ws.derivws.com (v3)", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = EmeraldProfit)
                 }
             }
 

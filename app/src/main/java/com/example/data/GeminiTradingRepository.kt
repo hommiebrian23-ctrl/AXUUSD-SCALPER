@@ -29,8 +29,8 @@ class GeminiTradingRepository {
             modelName = MODEL_NAME,
             systemInstruction = content {
                 text(
-                    "You are AxuUsd Scalper Copilot, an expert institutional XAUUSD (Gold), " +
-                        "MetaTrader 5 (MT5) mobile bridge (MetaApi Cloud, TradeLocker, Webhook EA), " +
+                    "You are AXUUSD_SCALPER Copilot, an expert institutional XAUUSD (Gold), " +
+                        "Deriv WebSocket API (Demo VRTC & Real Live CR accounts), " +
                         "and Smart Money Concepts scalping assistant. Give concise, practical, " +
                         "structured answers."
                 )

@@ -2,37 +2,39 @@
     <string name="app_name">AxuUsd Scalper</string>
     <string name="brand_title">AXUUSD_SCALPER</string>
     <string name="brand_pro_badge">PRO</string>
-    <string name="brand_subtitle">XAUUSD HFT &amp; Mobile MT5 Bridge</string>
+    <string name="brand_subtitle">Dual-Engine Deriv &amp; PC MT5 Scalper</string>
 
-    <string name="action_apk_download">APK</string>
-    <string name="action_download_via_link">Download App via Shared Link</string>
-    <string name="action_verify_link">Test Link</string>
-    <string name="action_share_link">Share Link</string>
-    <string name="action_copy_link">Copy</string>
-    <string name="action_open_browser">Open Link</string>
-    <string name="action_save_standalone">Save Standalone App (.html)</string>
-    <string name="action_export_apk">Download Native Android (.apk)</string>
-    <string name="action_open_downloads">Open Downloads</string>
-    <string name="action_share_file">Share File</string>
-    <string name="action_open_file">Open File</string>
-    <string name="action_reset_link">Reset Official Link</string>
+    <string name="engine_connection_title">Dual-Engine Connection</string>
+    <string name="engine_tab_deriv">1. Deriv Direct (Mobile)</string>
+    <string name="engine_tab_mt5">2. PC MT5 Bridge (All Brokers)</string>
 
-    <string name="download_hub_title">Android App Download &amp; Shared Link</string>
-    <string name="download_hub_subtitle">Access, share, or download directly to your Android phone</string>
-    <string name="download_link_label">Shared Access / Direct Download Link</string>
-    <string name="download_link_helper">Supports the official shared app link, Google Drive, Dropbox, GitHub Releases, or any direct .apk URL.</string>
+    <string name="deriv_app_id_label">DERIV_APP_ID</string>
+    <string name="deriv_oauth_login">Login with Deriv</string>
+    <string name="deriv_token_label">Deriv API Token</string>
+    <string name="deriv_token_placeholder">Paste your Deriv API token</string>
+    <string name="deriv_connect">Connect Deriv</string>
+    <string name="deriv_disconnect">Disconnect</string>
+    <string name="deriv_auto_scalp">Auto-Scalp on Connect</string>
 
-    <string name="mt5_bridge_title">Mobile MT5 Bridge</string>
-    <string name="mt5_bridge_subtitle">Live &amp; Demo Vault • Direct Phone Execution</string>
+    <string name="mt5_bridge_url_label">Bridge HTTPS URL</string>
+    <string name="mt5_bridge_url_placeholder">https://xxxx.trycloudflare.com</string>
+    <string name="mt5_server_label">MT5 Server Name (Optional)</string>
+    <string name="mt5_server_placeholder">Leave blank for active PC MT5</string>
+    <string name="mt5_login_label">MT5 Login ID (Optional)</string>
+    <string name="mt5_login_placeholder">e.g. 50128492</string>
+    <string name="mt5_password_label">MT5 Password (Optional)</string>
+    <string name="mt5_password_placeholder">Optional if logged in on PC</string>
     <string name="mt5_connect">Connect MT5</string>
     <string name="mt5_disconnect">Disconnect</string>
-    <string name="mt5_auto_scalp">Auto-Scalp on Connect</string>
-    <string name="mt5_guide_toggle">Which bridge works best?</string>
 
     <string name="ea_run">Run EA</string>
     <string name="ea_stop">Stop EA</string>
-    <string name="ea_buy">+ MT5 BUY</string>
-    <string name="ea_sell">- MT5 SELL</string>
+    <string name="ea_buy_mult">+ BUY (MULTUP)</string>
+    <string name="ea_sell_mult">- SELL (MULTDOWN)</string>
+    <string name="ea_buy_rf">+ BUY (CALL)</string>
+    <string name="ea_sell_rf">- SELL (PUT)</string>
+    <string name="ea_buy_mt5">+ BUY</string>
+    <string name="ea_sell_mt5">- SELL</string>
     <string name="ea_close_all">Close All</string>
 
     <string name="ai_engine_title">Institutional Gold &amp; FX Analyzer</string>
@@ -43,21 +45,33 @@
     <string name="settings_appearance_title">Appearance Mode</string>
     <string name="settings_appearance_subtitle">Switch between OLED Dark &amp; Daylight Mode</string>
     <string name="settings_themes_title">5 Luminous IG Themes</string>
-    <string name="settings_themes_subtitle">Tap a glowing ring to restyle AxuUsd Scalper</string>
+    <string name="settings_themes_subtitle">Tap a glowing ring to restyle AXUUSD_SCALPER</string>
+
+    <string name="share_card_title">Share AXUUSD_SCALPER</string>
+    <string name="share_card_subtitle">Send or copy the live app link to share with traders</string>
+    <string name="action_share_app_link">Share App Link</string>
+    <string name="action_copy_link">Copy Link</string>
+
+    <string name="reports_title">Trading Account Reports</string>
+    <string name="reports_subtitle_deriv">Live Deriv profit_table synced with active account</string>
+    <string name="reports_subtitle_mt5">Live PC MT5 Bridge /history synced with active terminal</string>
+    <string name="reports_refresh">Refresh</string>
 
     <string name="home_pulse_title">XAUUSD Market Pulse</string>
-    <string name="home_pulse_subtitle">London &amp; New York Overlap Active. Route Live and Demo MT5 profiles with zero-latency mobile bridge execution.</string>
-    <string name="home_open_scalper">Open MT5 Auto Scalper</string>
+    <string name="home_pulse_subtitle">London &amp; New York Overlap Active. Switch effortlessly between Deriv Direct (Mobile) and PC MT5 Bridge (All Brokers) with separate Demo and Live profiles.</string>
+    <string name="home_open_scalper">Open Dual-Engine Scalper</string>
+    <string name="home_open_reports">View Trading Account Reports</string>
 
-    <string name="support_title">24/7 AxuUsd Scalper Desk</string>
-    <string name="support_desc">Need help linking MetaApi Cloud, a custom MT5 broker server, or sharing the Android download link? Our desk responds in under 3 minutes.</string>
+    <string name="support_title">24/7 AXUUSD_SCALPER Desk</string>
+    <string name="support_desc">Need help with Deriv OAuth / API Tokens, your PC MT5 Bridge URL, or Trading Account Reports? Our desk responds in under 3 minutes.</string>
 
-    <string name="cd_download_button">Open Android download and shared link center</string>
     <string name="cd_toggle_theme_mode">Toggle dark and light mode</string>
     <string name="cd_upload_chart">Attach chart screenshot for AI analysis</string>
     <string name="cd_ai_copilot">Open Gemini AI trading copilot</string>
     <string name="cd_support_desk">Open customer support desk</string>
     <string name="cd_close">Close</string>
-    <string name="cd_toggle_password">Toggle password visibility</string>
+    <string name="cd_toggle_token">Toggle API token visibility</string>
+    <string name="cd_toggle_mt5_password">Toggle MT5 password visibility</string>
     <string name="cd_send_message">Send message to AI copilot</string>
+    <string name="cd_refresh_reports">Refresh trading account reports</string>
 </resources>

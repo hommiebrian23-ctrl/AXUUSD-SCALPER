@@ -26,12 +26,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -239,7 +237,6 @@ fun TopBrandHeader(
     isDarkMode: Boolean,
     isConnected: Boolean,
     statusLabel: String,
-    onOpenDownloadClick: () -> Unit,
     onToggleColorMode: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -301,47 +298,16 @@ fun TopBrandHeader(
             }
         }
 
-        Spacer(modifier = Modifier.width(6.dp))
+        Spacer(modifier = Modifier.width(8.dp))
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            // Quick Android APK / Download button
-            Surface(
-                modifier = Modifier
-                    .defaultMinSize(minWidth = 48.dp, minHeight = 40.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .clickable(onClick = onOpenDownloadClick)
-                    .testTag("header_apk_download_button"),
-                shape = RoundedCornerShape(12.dp),
-                color = surfaces.bgCard,
-                border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.6f))
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Download,
-                        contentDescription = stringResource(R.string.cd_download_button),
-                        tint = palette.accent,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Text(
-                        text = stringResource(R.string.action_apk_download),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = surfaces.textPrimary
-                    )
-                }
-            }
-
             // Dark / Light quick toggle
             Surface(
                 modifier = Modifier
-                    .size(40.dp)
+                    .size(42.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .clickable(onClick = onToggleColorMode)
                     .testTag("header_mode_toggle_button"),
@@ -359,14 +325,14 @@ fun TopBrandHeader(
                 }
             }
 
-            // Bridge status pill
+            // Deriv WebSocket status pill
             Surface(
                 shape = RoundedCornerShape(12.dp),
                 color = surfaces.bgCard,
                 border = BorderStroke(1.dp, surfaces.borderCard)
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 9.dp),
+                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
@@ -429,11 +395,11 @@ fun FloatingBottomNavBar(
                     modifier = Modifier.testTag("nav_home_tab")
                 )
                 NavPillItem(
-                    label = AppTab.AUTO_MT5.label,
+                    label = AppTab.AUTO_TRADER.label,
                     icon = Icons.Filled.Bolt,
-                    selected = activeTab == AppTab.AUTO_MT5,
-                    onClick = { onSelectTab(AppTab.AUTO_MT5) },
-                    modifier = Modifier.testTag("nav_auto_mt5_tab")
+                    selected = activeTab == AppTab.AUTO_TRADER,
+                    onClick = { onSelectTab(AppTab.AUTO_TRADER) },
+                    modifier = Modifier.testTag("nav_auto_trader_tab")
                 )
 
                 // Spacer slot for elevated luminous upload orb
@@ -560,7 +526,7 @@ fun AdaptiveSideNavRail(
     ) {
         val items = listOf(
             Triple(AppTab.HOME, Icons.Filled.Home, AppTab.HOME.label),
-            Triple(AppTab.AUTO_MT5, Icons.Filled.Bolt, AppTab.AUTO_MT5.label),
+            Triple(AppTab.AUTO_TRADER, Icons.Filled.Bolt, AppTab.AUTO_TRADER.label),
             Triple(AppTab.AI_SCAN, Icons.Filled.BarChart, AppTab.AI_SCAN.label),
             Triple(AppTab.SETTINGS, Icons.Filled.Settings, AppTab.SETTINGS.label)
         )

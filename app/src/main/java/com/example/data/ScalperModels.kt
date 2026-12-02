@@ -1,12 +1,20 @@
 package com.example.data
 
-import android.net.Uri
-
 enum class AppTab(val route: String, val label: String) {
     HOME("home", "Home"),
-    AUTO_MT5("auto_mt5", "Auto MT5"),
+    AUTO_TRADER("auto_trader", "Auto EA"),
     AI_SCAN("ai_scan", "AI Scan"),
     SETTINGS("settings", "Settings")
+}
+
+enum class EngineMode(val key: String, val shortLabel: String, val fullLabel: String) {
+    DERIV_DIRECT("deriv_direct", "1. Deriv Direct", "1. Deriv Direct (Mobile)"),
+    PC_MT5_BRIDGE("pc_mt5_bridge", "2. PC MT5 Bridge", "2. PC MT5 Bridge (All Brokers)");
+
+    companion object {
+        fun fromKey(key: String?): EngineMode =
+            entries.firstOrNull { it.key == key } ?: DERIV_DIRECT
+    }
 }
 
 enum class LuminousThemeId(val key: String, val displayName: String) {
@@ -23,132 +31,133 @@ enum class LuminousThemeId(val key: String, val displayName: String) {
 }
 
 enum class AccountProfileType(val key: String, val label: String, val shortLabel: String) {
-    REAL("Real", "LIVE / REAL ACCOUNT", "Real"),
-    DEMO("Demo", "DEMO ACCOUNT", "Demo")
+    DEMO("Demo", "DEMO", "Demo"),
+    REAL("Real", "REAL LIVE", "Real Live")
 }
 
-enum class BridgeArchitecture(
-    val key: String,
-    val label: String,
-    val field1Label: String,
-    val field1Placeholder: String,
-    val field2Label: String,
-    val field2Placeholder: String
-) {
-    META_API(
-        key = "metaapi",
-        label = "1. MetaApi Cloud REST/WS (Best for Mobile)",
-        field1Label = "MetaApi Account ID",
-        field1Placeholder = "e.g. 5f8a9c2b-...",
-        field2Label = "MetaApi Auth Token",
-        field2Placeholder = "Bearer Token"
-    ),
-    TRADE_LOCKER(
-        key = "tradelocker",
-        label = "2. TradeLocker Mobile REST API (JWT)",
-        field1Label = "TradeLocker Acc Num",
-        field1Placeholder = "e.g. 1049281",
-        field2Label = "JWT Access Token",
-        field2Placeholder = "TradeLocker JWT"
-    ),
-    WEBHOOK(
-        key = "webhook",
-        label = "3. Local Webhook / MT5 EA Bridge (VPS)",
-        field1Label = "EA Webhook URL",
-        field1Placeholder = "https://your-vps.com/mt5",
-        field2Label = "Bridge Secret Key",
-        field2Placeholder = "Secret Key"
-    ),
-    SANDBOX(
-        key = "sandbox",
-        label = "4. Instant Sandbox Simulator (Test Now)",
-        field1Label = "",
-        field1Placeholder = "",
-        field2Label = "",
-        field2Placeholder = ""
-    );
-
-    companion object {
-        fun fromKey(key: String?): BridgeArchitecture =
-            entries.firstOrNull { it.key == key } ?: META_API
-    }
+enum class DerivContractMode(val label: String) {
+    MULTIPLIER("Multiplier"),
+    RISE_FALL("Rise / Fall")
 }
 
-data class Mt5BrokerOption(
-    val id: String,
+data class DerivSymbolOption(
+    val code: String,
     val displayName: String,
-    val defaultServer: String
+    val decimals: Int
 )
 
-val MT5_BROKERS: List<Mt5BrokerOption> = listOf(
-    Mt5BrokerOption("Exness", "Exness (Gold ECN)", "Exness-MT5Real14"),
-    Mt5BrokerOption("ICMarkets", "IC Markets Global", "ICMarketsSC-MT5-4"),
-    Mt5BrokerOption("Pepperstone", "Pepperstone", "Pepperstone-MT5-Live01"),
-    Mt5BrokerOption("Deriv", "Deriv (Synthetics & FX)", "Deriv-Server"),
-    Mt5BrokerOption("XM", "XM Global", "XMGlobal-MT5 7"),
-    Mt5BrokerOption("FBS", "FBS Markets", "FBS-Real-4"),
-    Mt5BrokerOption("OctaFX", "Octa (OctaFX)", "OctaFX-Real"),
-    Mt5BrokerOption("HFM", "HFM (HotForex)", "HFMarketsSV-Live3"),
-    Mt5BrokerOption("FTMO", "FTMO Prop Firm", "FTMO-Server3"),
-    Mt5BrokerOption("FundedNext", "FundedNext", "FundedNext-Server"),
-    Mt5BrokerOption("Custom", "+ Custom MT5 Broker", "")
+val DERIV_SYMBOLS: List<DerivSymbolOption> = listOf(
+    DerivSymbolOption("frxXAUUSD", "XAUUSD (Gold)", 2),
+    DerivSymbolOption("R_75", "Volatility 75 Index", 2),
+    DerivSymbolOption("R_100", "Volatility 100 Index", 2),
+    DerivSymbolOption("R_50", "Volatility 50 Index", 4),
+    DerivSymbolOption("frxEURUSD", "EUR/USD", 5),
+    DerivSymbolOption("frxGBPUSD", "GBP/USD", 5),
+    DerivSymbolOption("cryBTCUSD", "BTC/USD", 2)
 )
 
-val SCALPER_SYMBOLS: List<String> = listOf(
-    "XAUUSD", "EURUSD", "GBPUSD", "US30", "NAS100", "BTCUSD", "V75"
+val MT5_SYMBOLS: List<String> = listOf(
+    "XAUUSD",
+    "EURUSD",
+    "GBPUSD",
+    "US30",
+    "NAS100",
+    "BTCUSD",
+    "Volatility 75 Index"
 )
 
 val ANALYZER_PAIRS: List<String> = listOf(
     "XAUUSD (Gold)",
+    "Volatility 75 Index (Deriv)",
+    "Volatility 100 Index (Deriv)",
     "EURUSD",
     "GBPUSD",
     "BTCUSD",
-    "US30 (Dow Jones)",
-    "NAS100",
-    "Volatility 75 Index (Deriv)"
+    "US30",
+    "NAS100"
 )
 
 val ANALYZER_TIMEFRAMES: List<String> = listOf("1M", "5M", "15M", "1H", "4H")
 
-data class Mt5CredentialProfile(
-    val broker: String,
-    val server: String,
-    val loginId: String,
-    val password: String,
-    val bridgeArchitecture: BridgeArchitecture,
-    val bridgeAccountOrUrl: String = "",
-    val bridgeToken: String = ""
+enum class TradeSide(
+    val derivMultiplierType: String,
+    val derivRiseFallType: String,
+    val displayLabel: String
 ) {
-    companion object {
-        fun defaultReal() = Mt5CredentialProfile(
-            broker = "Exness",
-            server = "Exness-MT5Real14",
-            loginId = "",
-            password = "",
-            bridgeArchitecture = BridgeArchitecture.META_API
-        )
-
-        fun defaultDemo() = Mt5CredentialProfile(
-            broker = "Exness",
-            server = "Exness-MT5Trial9",
-            loginId = "20491832",
-            password = "",
-            bridgeArchitecture = BridgeArchitecture.SANDBOX
-        )
-    }
+    BUY("MULTUP", "CALL", "BUY"),
+    SELL("MULTDOWN", "PUT", "SELL")
 }
 
-enum class TradeSide { BUY, SELL }
-
-data class OpenPosition(
-    val id: String,
-    val ticket: Long,
-    val symbol: String,
-    val side: TradeSide,
-    val lot: Double,
-    val entryPrice: Double,
-    val pnl: Double
+data class DerivAccountInfo(
+    val loginId: String,
+    val isVirtual: Boolean,
+    val currency: String,
+    val balance: Double,
+    val email: String = ""
 )
+
+data class PcMt5CredentialProfile(
+    val bridgeUrl: String = "",
+    val server: String = "",
+    val loginId: String = "",
+    val password: String = ""
+)
+
+data class Mt5AccountInfo(
+    val login: String,
+    val server: String,
+    val balance: Double,
+    val equity: Double,
+    val currency: String,
+    val isDemo: Boolean
+)
+
+data class Mt5TickQuote(
+    val symbol: String,
+    val bid: Double,
+    val ask: Double
+)
+
+data class OpenContract(
+    val contractId: Long,
+    val symbolCode: String,
+    val symbolName: String,
+    val side: TradeSide,
+    val stake: Double,
+    val entrySpot: Double,
+    val currentSpot: Double,
+    val profit: Double,
+    val currency: String,
+    val isValidToSell: Boolean = true
+)
+
+data class ClosedTradeReportItem(
+    val transactionId: Long,
+    val contractId: Long,
+    val symbol: String,
+    val sideLabel: String,
+    val isBuySide: Boolean,
+    val buyPrice: Double,
+    val sellPrice: Double,
+    val netPnl: Double,
+    val timestampEpochSec: Long,
+    val formattedTime: String,
+    val currency: String
+)
+
+data class AccountReportSummary(
+    val isLoading: Boolean = false,
+    val errorMessage: String? = null,
+    val trades: List<ClosedTradeReportItem> = emptyList()
+) {
+    val totalTrades: Int get() = trades.size
+    val totalStake: Double get() = trades.sumOf { it.buyPrice }
+    val totalPayout: Double get() = trades.sumOf { it.sellPrice }
+    val netProfitLoss: Double get() = trades.sumOf { it.netPnl }
+    val winningTrades: Int get() = trades.count { it.netPnl > 0.0 }
+    val winRatePercent: Double
+        get() = if (trades.isEmpty()) 0.0 else (winningTrades.toDouble() / trades.size.toDouble()) * 100.0
+}
 
 enum class LogTone { NEUTRAL, SUCCESS, WARNING, ERROR }
 
@@ -158,34 +167,6 @@ data class ExecutionLogEntry(
     val message: String,
     val tone: LogTone = LogTone.NEUTRAL
 )
-
-sealed interface DownloadUiState {
-    data object Idle : DownloadUiState
-    data class CheckingLink(val url: String) : DownloadUiState
-    data class LinkVerified(
-        val resolvedUrl: String,
-        val contentType: String,
-        val contentLengthBytes: Long,
-        val isDirectDownloadable: Boolean
-    ) : DownloadUiState
-    data class Downloading(
-        val fileName: String,
-        val bytesDownloaded: Long,
-        val totalBytes: Long
-    ) : DownloadUiState {
-        val progress: Float?
-            get() = if (totalBytes > 0L) (bytesDownloaded.toFloat() / totalBytes.toFloat()).coerceIn(0f, 1f) else null
-    }
-    data class Completed(
-        val fileName: String,
-        val savedLocationLabel: String,
-        val fileUri: Uri?,
-        val shareUri: Uri?,
-        val mimeType: String,
-        val sizeBytes: Long
-    ) : DownloadUiState
-    data class Error(val message: String) : DownloadUiState
-}
 
 sealed interface AiScanUiState {
     data object Idle : AiScanUiState

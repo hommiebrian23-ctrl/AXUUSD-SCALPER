@@ -8,7 +8,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
@@ -61,12 +60,11 @@ import com.example.data.AppTab
 import com.example.ui.components.AdaptiveSideNavRail
 import com.example.ui.components.AiCopilotDialog
 import com.example.ui.components.AmbientLuminousBackground
-import com.example.ui.components.DownloadShareModalDialog
 import com.example.ui.components.FloatingBottomNavBar
 import com.example.ui.components.SupportDeskDialog
 import com.example.ui.components.TopBrandHeader
 import com.example.ui.screens.AiScanScreen
-import com.example.ui.screens.AutoMt5Screen
+import com.example.ui.screens.AutoDerivScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.theme.AxuUsdScalperTheme
@@ -106,9 +104,9 @@ private fun AxuUsdScalperRoot(viewModel: ScalperViewModel) {
     val palette = LocalLuminousPalette.current
     val surfaces = LocalScalperSurfaces.current
 
-    // Handle system Back navigation cleanly across custom tabs
-    BackHandler(enabled = state.activeTab != AppTab.AUTO_MT5) {
-        viewModel.selectTab(AppTab.AUTO_MT5)
+    // Handle system Back navigation cleanly across secondary tabs
+    BackHandler(enabled = state.activeTab != AppTab.AUTO_TRADER) {
+        viewModel.selectTab(AppTab.AUTO_TRADER)
     }
 
     // Zero-permission Android Photo Picker for chart screenshots
@@ -163,13 +161,8 @@ private fun AxuUsdScalperRoot(viewModel: ScalperViewModel) {
                         Column(modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth()) {
                             TopBrandHeader(
                                 isDarkMode = state.isDarkMode,
-                                isConnected = state.isMt5Connected,
-                                statusLabel = if (state.isMt5Connected) {
-                                    "${state.activeProfileType.shortLabel}: ${state.connectedLoginLabel}"
-                                } else {
-                                    "Offline"
-                                },
-                                onOpenDownloadClick = { viewModel.setDownloadModalVisible(true) },
+                                isConnected = state.isActiveEngineConnected,
+                                statusLabel = state.headerStatusText,
                                 onToggleColorMode = viewModel::toggleDarkMode
                             )
 
@@ -177,51 +170,40 @@ private fun AxuUsdScalperRoot(viewModel: ScalperViewModel) {
 
                             when (state.activeTab) {
                                 AppTab.HOME -> HomeScreen(
-                                    sharedLink = state.sharedLinkInput,
-                                    downloadState = state.downloadState,
-                                    onOpenScalper = { viewModel.selectTab(AppTab.AUTO_MT5) },
+                                    isDerivConnected = state.isActiveEngineConnected,
+                                    accountBadgeText = state.reportAccountBadgeText,
+                                    onOpenScalper = { viewModel.selectTab(AppTab.AUTO_TRADER) },
                                     onOpenAiScan = { viewModel.selectTab(AppTab.AI_SCAN) },
-                                    onSharedLinkChange = viewModel::updateSharedLinkInput,
-                                    onResetDefaultLink = viewModel::resetToDefaultSharedLink,
-                                    onVerifyLink = viewModel::verifySharedLink,
-                                    onDownloadFromLink = viewModel::startDownloadFromSharedLink,
-                                    onSaveStandaloneApp = viewModel::downloadBundledStandaloneApp,
-                                    onExportNativeApk = viewModel::exportNativeAndroidApk,
-                                    onNotify = viewModel::showToast
+                                    onOpenReports = { viewModel.selectTab(AppTab.SETTINGS) }
                                 )
 
-                                AppTab.AUTO_MT5 -> AutoMt5Screen(
+                                AppTab.AUTO_TRADER -> AutoDerivScreen(
                                     state = state,
+                                    onSelectEngineMode = viewModel::selectEngineMode,
                                     onSwitchProfile = viewModel::switchProfile,
-                                    onToggleBridgeGuide = viewModel::toggleBridgeGuide,
-                                    onSelectBridge = { arch ->
-                                        viewModel.updateActiveProfile { it.copy(bridgeArchitecture = arch) }
-                                    },
-                                    onSelectBroker = viewModel::selectBroker,
-                                    onServerChange = { server ->
-                                        viewModel.updateActiveProfile { it.copy(server = server) }
-                                    },
-                                    onLoginChange = { login ->
-                                        viewModel.updateActiveProfile { it.copy(loginId = login) }
-                                    },
-                                    onPasswordChange = { pwd ->
-                                        viewModel.updateActiveProfile { it.copy(password = pwd) }
-                                    },
-                                    onTogglePasswordVisibility = viewModel::togglePasswordVisibility,
-                                    onBridgeIdChange = { id ->
-                                        viewModel.updateActiveProfile { it.copy(bridgeAccountOrUrl = id) }
-                                    },
-                                    onBridgeTokenChange = { token ->
-                                        viewModel.updateActiveProfile { it.copy(bridgeToken = token) }
-                                    },
                                     onAutoScalpChange = viewModel::setAutoScalpOnConnect,
-                                    onToggleMt5Connection = viewModel::toggleMt5Connection,
-                                    onToggleEa = viewModel::toggleScalpingEa,
+                                    onDerivAppIdChange = viewModel::updateDerivAppId,
+                                    onApiTokenChange = viewModel::updateActiveDerivToken,
+                                    onToggleTokenVisibility = viewModel::toggleTokenVisibility,
+                                    onToggleDerivConnection = viewModel::toggleDerivConnection,
+                                    onSelectDerivContractMode = viewModel::selectDerivContractMode,
                                     onSelectSymbol = viewModel::selectSymbol,
-                                    onLotSizeChange = viewModel::updateLotSize,
-                                    onManualTrade = viewModel::openScalpPosition,
-                                    onClosePosition = { id -> viewModel.closePosition(id) },
-                                    onCloseAllPositions = viewModel::closeAllPositions
+                                    onStakeChange = viewModel::updateStake,
+                                    onMultiplierChange = viewModel::updateMultiplier,
+                                    onDurationTicksChange = viewModel::updateDurationTicks,
+                                    onSellContract = viewModel::sellOpenContract,
+                                    onCloseAllContracts = viewModel::closeAllContracts,
+                                    onMt5BridgeUrlChange = viewModel::updateMt5BridgeUrl,
+                                    onMt5ServerChange = viewModel::updateMt5Server,
+                                    onMt5LoginIdChange = viewModel::updateMt5LoginId,
+                                    onMt5PasswordChange = viewModel::updateMt5Password,
+                                    onToggleMt5PasswordVisibility = viewModel::toggleMt5PasswordVisibility,
+                                    onToggleMt5Connection = viewModel::togglePcMt5Connection,
+                                    onSelectMt5Symbol = viewModel::selectMt5Symbol,
+                                    onMt5VolumeChange = viewModel::updateMt5Volume,
+                                    onToggleEa = viewModel::toggleScalpingEa,
+                                    onManualTrade = viewModel::placeManualOrder,
+                                    onNotify = viewModel::showToast
                                 )
 
                                 AppTab.AI_SCAN -> AiScanScreen(
@@ -240,16 +222,15 @@ private fun AxuUsdScalperRoot(viewModel: ScalperViewModel) {
                                 AppTab.SETTINGS -> SettingsScreen(
                                     isDarkMode = state.isDarkMode,
                                     activeTheme = state.themeId,
-                                    sharedLink = state.sharedLinkInput,
-                                    downloadState = state.downloadState,
+                                    engineMode = state.engineMode,
+                                    isEngineConnected = state.isActiveEngineConnected,
+                                    isDemoAccount = state.isActiveAccountDemo,
+                                    reportBadgeText = state.reportAccountBadgeText,
+                                    accountCurrency = state.activeCurrency,
+                                    reportSummary = state.accountReport,
                                     onSetDarkMode = viewModel::setDarkMode,
                                     onSelectTheme = viewModel::selectTheme,
-                                    onSharedLinkChange = viewModel::updateSharedLinkInput,
-                                    onResetDefaultLink = viewModel::resetToDefaultSharedLink,
-                                    onVerifyLink = viewModel::verifySharedLink,
-                                    onDownloadFromLink = viewModel::startDownloadFromSharedLink,
-                                    onSaveStandaloneApp = viewModel::downloadBundledStandaloneApp,
-                                    onExportNativeApk = viewModel::exportNativeAndroidApk,
+                                    onRefreshReports = viewModel::refreshAccountReport,
                                     onNotify = viewModel::showToast
                                 )
                             }
@@ -365,22 +346,6 @@ private fun AxuUsdScalperRoot(viewModel: ScalperViewModel) {
                 }
             }
         }
-    }
-
-    // Working Android Download & Shared Link Modal
-    if (state.showDownloadModal) {
-        DownloadShareModalDialog(
-            sharedLink = state.sharedLinkInput,
-            downloadState = state.downloadState,
-            onSharedLinkChange = viewModel::updateSharedLinkInput,
-            onResetDefaultLink = viewModel::resetToDefaultSharedLink,
-            onVerifyLink = viewModel::verifySharedLink,
-            onDownloadFromLink = viewModel::startDownloadFromSharedLink,
-            onSaveStandaloneApp = viewModel::downloadBundledStandaloneApp,
-            onExportNativeApk = viewModel::exportNativeAndroidApk,
-            onNotify = viewModel::showToast,
-            onDismiss = { viewModel.setDownloadModalVisible(false) }
-        )
     }
 
     // Gemini AI Copilot Modal
