@@ -178,8 +178,8 @@ class TradingFirestoreRepository(
             val updates = mutableMapOf<String, Any>(
                 "updatedAt" to FieldValue.serverTimestamp(),
             )
-            if (activeProvider != null && (activeProvider == "DERIV" || activeProvider == "MT5")) {
-                updates["activeProvider"] = activeProvider
+            if (activeProvider != null && (activeProvider == "DERIV" || activeProvider == "TICKERALL" || activeProvider == "MT5")) {
+                updates["activeProvider"] = if (activeProvider == "MT5") "TICKERALL" else activeProvider
             }
             if (activeMt5AccountId != null) {
                 updates["activeMt5AccountId"] = activeMt5AccountId.take(128)
@@ -195,7 +195,7 @@ class TradingFirestoreRepository(
                     userId = uid,
                     displayName = auth.currentUser?.displayName,
                     email = auth.currentUser?.email,
-                    activeProvider = if (activeProvider == "MT5") "MT5" else "DERIV",
+                    activeProvider = if (activeProvider == "TICKERALL" || activeProvider == "MT5") "TICKERALL" else "DERIV",
                     activeMt5AccountId = activeMt5AccountId?.takeIf { it.isNotBlank() },
                     mt5BackendUrl = mt5BackendUrl?.takeIf { it.isNotBlank() },
                 )

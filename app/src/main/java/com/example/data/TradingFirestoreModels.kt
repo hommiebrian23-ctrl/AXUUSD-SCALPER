@@ -22,11 +22,15 @@ data class UserProfileDoc(
     @ServerTimestamp val updatedAt: Timestamp? = null,
 ) {
     fun toCreateMap(): Map<String, Any> {
+        val safeProvider = when (activeProvider.uppercase()) {
+            "TICKERALL", "MT5" -> "TICKERALL"
+            else -> "DERIV"
+        }
         val raw = mutableMapOf<String, Any?>(
             "userId" to userId,
             "displayName" to displayName?.take(100),
             "email" to email?.take(180),
-            "activeProvider" to if (activeProvider == "MT5") "MT5" else "DERIV",
+            "activeProvider" to safeProvider,
             "activeMt5AccountId" to activeMt5AccountId?.takeIf { it.isNotBlank() }?.take(128),
             "mt5BackendUrl" to mt5BackendUrl?.takeIf { it.isNotBlank() }?.take(300),
             "createdAt" to FieldValue.serverTimestamp(),
@@ -51,6 +55,9 @@ data class UserProfileDoc(
 data class Mt5AccountMetadata(
     @DocumentId val id: String = "",
     val userId: String = "",
+    val tickerallAccountId: String? = null,
+    val platform: String = "mt5",
+    val terminalType: String = "MOBILE",
     val brokerName: String = "",
     val accountNumberMasked: String = "",
     val accountNumberLast4: String = "",
@@ -68,8 +75,12 @@ data class Mt5AccountMetadata(
             "CONNECTED", "ERROR" -> connectionStatus.uppercase()
             else -> "DISCONNECTED"
         }
+        val safePlatform = if (platform.lowercase() == "mt4") "mt4" else "mt5"
         val raw = mutableMapOf<String, Any?>(
             "userId" to ownerUid,
+            "tickerallAccountId" to tickerallAccountId?.takeIf { it.isNotBlank() }?.take(128),
+            "platform" to safePlatform,
+            "terminalType" to "MOBILE",
             "brokerName" to brokerName.trim().take(80),
             "accountNumberMasked" to accountNumberMasked.trim().take(32),
             "accountNumberLast4" to accountNumberLast4.trim().take(6),
@@ -87,6 +98,9 @@ data class Mt5AccountMetadata(
 
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
+        put("tickerallAccountId", tickerallAccountId ?: "")
+        put("platform", platform)
+        put("terminalType", terminalType)
         put("brokerName", brokerName)
         put("accountNumberMasked", accountNumberMasked)
         put("accountNumberLast4", accountNumberLast4)
@@ -103,10 +117,11 @@ data class Mt5AccountMetadata(
 data class AccountRiskSettings(
     @DocumentId val id: String = "",
     val userId: String = "",
-    val provider: String = "MT5",
+    val provider: String = "TICKERALL",
     val accountKey: String = "",
     val maxDailyLoss: Double = 50.0,
     val dailyProfitTarget: Double = 150.0,
+    val riskPercent: Double = 1.0,
     val maxOpenPositions: Long = 3L,
     val defaultLotSize: Double = 0.01,
     val stopLossPoints: Double = 250.0,
@@ -117,13 +132,14 @@ data class AccountRiskSettings(
     @ServerTimestamp val updatedAt: Timestamp? = null,
 ) {
     fun toCreateMap(ownerUid: String, safeKey: String): Map<String, Any> {
-        val safeProvider = if (provider.uppercase() == "DERIV") "DERIV" else "MT5"
+        val safeProvider = if (provider.uppercase() == "DERIV") "DERIV" else "TICKERALL"
         return mapOf(
             "userId" to ownerUid,
             "provider" to safeProvider,
             "accountKey" to safeKey,
             "maxDailyLoss" to maxDailyLoss.coerceIn(0.0, 10_000_000.0),
             "dailyProfitTarget" to dailyProfitTarget.coerceIn(0.0, 10_000_000.0),
+            "riskPercent" to riskPercent.coerceIn(0.0, 100.0),
             "maxOpenPositions" to maxOpenPositions.coerceIn(1L, 100L),
             "defaultLotSize" to defaultLotSize.coerceIn(0.01, 500.0),
             "stopLossPoints" to stopLossPoints.coerceIn(0.0, 1_000_000.0),
@@ -138,6 +154,7 @@ data class AccountRiskSettings(
     fun toUpdateMap(): Map<String, Any> = mapOf(
         "maxDailyLoss" to maxDailyLoss.coerceIn(0.0, 10_000_000.0),
         "dailyProfitTarget" to dailyProfitTarget.coerceIn(0.0, 10_000_000.0),
+        "riskPercent" to riskPercent.coerceIn(0.0, 100.0),
         "maxOpenPositions" to maxOpenPositions.coerceIn(1L, 100L),
         "defaultLotSize" to defaultLotSize.coerceIn(0.01, 500.0),
         "stopLossPoints" to stopLossPoints.coerceIn(0.0, 1_000_000.0),
@@ -153,6 +170,7 @@ data class AccountRiskSettings(
         put("accountKey", accountKey)
         put("maxDailyLoss", maxDailyLoss)
         put("dailyProfitTarget", dailyProfitTarget)
+        put("riskPercent", riskPercent)
         put("maxOpenPositions", maxOpenPositions)
         put("defaultLotSize", defaultLotSize)
         put("stopLossPoints", stopLossPoints)

@@ -94,9 +94,9 @@ test("User profile: owner create & partial update succeed; cross-user, shadow fi
 
   await assertSucceeds(
     aliceDb.collection("users").doc(ALICE_UID).update({
-      activeProvider: "MT5",
+      activeProvider: "TICKERALL",
       activeMt5AccountId: "mt5_exness_01",
-      mt5BackendUrl: "https://mt5-proxy.example.run.app",
+      mt5BackendUrl: "https://tickerall-backend.example.run.app",
       updatedAt: validTimestamp(-1000),
     })
   );
@@ -147,10 +147,13 @@ test("MT5 accounts subcollection: owner CRUD & list succeed; plaintext password 
     .collection("mt5_accounts")
     .doc("mt5_justmarkets_demo");
 
-  // Exact Kotlin-mirrored create payload (no @DocumentId `id`, no plaintext password)
+  // Exact Kotlin-mirrored create payload with official TickerAll accountId (no plaintext password)
   await assertSucceeds(
     accountRef.set({
       userId: ALICE_UID,
+      tickerallAccountId: "acc_8Kd3Demo01",
+      platform: "mt5",
+      terminalType: "MOBILE",
       brokerName: "JustMarkets",
       accountNumberMasked: "••••4892",
       accountNumberLast4: "4892",
@@ -231,10 +234,11 @@ test("Risk settings subcollection: valid bounds & Emergency Stop toggle succeed;
   await assertSucceeds(
     riskRef.set({
       userId: ALICE_UID,
-      provider: "MT5",
+      provider: "TICKERALL",
       accountKey: "mt5_justmarkets_demo",
       maxDailyLoss: 50.0,
       dailyProfitTarget: 150.0,
+      riskPercent: 1.5,
       maxOpenPositions: 3,
       defaultLotSize: 0.05,
       stopLossPoints: 250.0,
@@ -249,6 +253,7 @@ test("Risk settings subcollection: valid bounds & Emergency Stop toggle succeed;
   await assertSucceeds(
     riskRef.update({
       emergencyStopActive: true,
+      riskPercent: 2.0,
       maxOpenPositions: 1,
       updatedAt: validTimestamp(-500),
     })
@@ -259,6 +264,14 @@ test("Risk settings subcollection: valid bounds & Emergency Stop toggle succeed;
     riskRef.update({
       defaultLotSize: 0,
       updatedAt: validTimestamp(-400),
+    })
+  );
+
+  // Invalid riskPercent > 100 rejected
+  await assertFails(
+    riskRef.update({
+      riskPercent: 150,
+      updatedAt: validTimestamp(-350),
     })
   );
 

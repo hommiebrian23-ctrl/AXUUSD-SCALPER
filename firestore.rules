@@ -35,7 +35,7 @@ service cloud.firestore {
     // --- ENTITY VALIDATION BLUEPRINTS ---
     function isValidUserProfile(data, userId) {
       return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
-        data.activeProvider in ['DERIV', 'MT5'] &&
+        data.activeProvider in ['DERIV', 'TICKERALL', 'MT5'] &&
         (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 100)) &&
         (!('email' in data) || (data.email is string && data.email.size() <= 180)) &&
         (!('activeMt5AccountId' in data) || (data.activeMt5AccountId is string && data.activeMt5AccountId.size() <= 128)) &&
@@ -46,6 +46,9 @@ service cloud.firestore {
 
     function isValidMt5Account(data, userId) {
       return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+        (!('tickerallAccountId' in data) || (data.tickerallAccountId is string && data.tickerallAccountId.size() <= 128)) &&
+        (!('platform' in data) || data.platform in ['mt5', 'mt4']) &&
+        (!('terminalType' in data) || data.terminalType in ['MOBILE', 'WEB', 'CLIENT']) &&
         data.brokerName is string && data.brokerName.size() >= 2 && data.brokerName.size() <= 80 &&
         data.accountNumberMasked is string && data.accountNumberMasked.size() >= 4 && data.accountNumberMasked.size() <= 32 &&
         data.accountNumberLast4 is string && data.accountNumberLast4.size() >= 1 && data.accountNumberLast4.size() <= 6 &&
@@ -60,10 +63,11 @@ service cloud.firestore {
 
     function isValidRiskSettings(data, userId) {
       return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
-        data.provider in ['DERIV', 'MT5'] &&
+        data.provider in ['DERIV', 'TICKERALL', 'MT5'] &&
         data.accountKey is string && data.accountKey.size() >= 1 && data.accountKey.size() <= 128 &&
         data.maxDailyLoss is number && data.maxDailyLoss >= 0 && data.maxDailyLoss <= 10000000 &&
         data.dailyProfitTarget is number && data.dailyProfitTarget >= 0 && data.dailyProfitTarget <= 10000000 &&
+        (!('riskPercent' in data) || (data.riskPercent is number && data.riskPercent >= 0 && data.riskPercent <= 100)) &&
         data.maxOpenPositions is int && data.maxOpenPositions >= 1 && data.maxOpenPositions <= 100 &&
         data.defaultLotSize is number && data.defaultLotSize > 0 && data.defaultLotSize <= 500 &&
         data.stopLossPoints is number && data.stopLossPoints >= 0 && data.stopLossPoints <= 1000000 &&
@@ -121,7 +125,7 @@ service cloud.firestore {
 
       allow delete: if isOwner(userId) && isValidId(userId);
 
-      // --- USER-OWNED MT5 ACCOUNT METADATA (NO PLAINTEXT PASSWORDS) ---
+      // --- USER-OWNED TICKERALL MT5 ACCOUNT METADATA (NO PLAINTEXT PASSWORDS) ---
       match /mt5_accounts/{accountId} {
         allow get: if isOwner(userId) && isValidId(accountId);
         allow list: if isOwner(userId);
@@ -134,7 +138,8 @@ service cloud.firestore {
             'createdAt', 'updatedAt'
           ]) &&
           incoming().keys().hasOnly([
-            'userId', 'brokerName', 'accountNumberMasked', 'accountNumberLast4',
+            'userId', 'tickerallAccountId', 'platform', 'terminalType',
+            'brokerName', 'accountNumberMasked', 'accountNumberLast4',
             'server', 'environment', 'connectionStatus', 'lastError',
             'testModePassed', 'createdAt', 'updatedAt'
           ]) &&
@@ -146,8 +151,9 @@ service cloud.firestore {
           incoming().userId == existing().userId &&
           incoming().createdAt == existing().createdAt &&
           (
-            // Action: Update connection health or test status
+            // Action: Update connection health, TickerAll accountId, or test status
             incoming().diff(existing()).affectedKeys().hasOnly([
+              'tickerallAccountId', 'platform', 'terminalType',
               'brokerName', 'server', 'environment', 'connectionStatus',
               'lastError', 'testModePassed', 'updatedAt'
             ])
@@ -171,8 +177,8 @@ service cloud.firestore {
           ]) &&
           incoming().keys().hasOnly([
             'userId', 'provider', 'accountKey', 'maxDailyLoss', 'dailyProfitTarget',
-            'maxOpenPositions', 'defaultLotSize', 'stopLossPoints', 'takeProfitPoints',
-            'trailingStopPoints', 'emergencyStopActive', 'createdAt', 'updatedAt'
+            'riskPercent', 'maxOpenPositions', 'defaultLotSize', 'stopLossPoints',
+            'takeProfitPoints', 'trailingStopPoints', 'emergencyStopActive', 'createdAt', 'updatedAt'
           ]) &&
           isValidRiskSettings(incoming(), userId);
 
@@ -186,7 +192,7 @@ service cloud.firestore {
           (
             // Action: Adjust risk parameters or toggle Emergency Stop Trading
             incoming().diff(existing()).affectedKeys().hasOnly([
-              'maxDailyLoss', 'dailyProfitTarget', 'maxOpenPositions',
+              'maxDailyLoss', 'dailyProfitTarget', 'riskPercent', 'maxOpenPositions',
               'defaultLotSize', 'stopLossPoints', 'takeProfitPoints',
               'trailingStopPoints', 'emergencyStopActive', 'updatedAt'
             ])

@@ -428,10 +428,11 @@ private fun UnifiedAxuUsdWebViewScreen(
                                         onSaveRiskSettings(
                                             AccountRiskSettings(
                                                 userId = currentUser.uid,
-                                                provider = obj.optString("provider", "MT5"),
+                                                provider = obj.optString("provider", "TICKERALL"),
                                                 accountKey = obj.optString("accountKey", "default"),
                                                 maxDailyLoss = obj.optDouble("maxDailyLoss", 50.0),
                                                 dailyProfitTarget = obj.optDouble("dailyProfitTarget", 150.0),
+                                                riskPercent = obj.optDouble("riskPercent", 1.0),
                                                 maxOpenPositions = obj.optLong("maxOpenPositions", 3L),
                                                 defaultLotSize = obj.optDouble("defaultLotSize", 0.01),
                                                 stopLossPoints = obj.optDouble("stopLossPoints", 250.0),

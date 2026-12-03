@@ -20,16 +20,16 @@
         },
         "activeProvider": {
           "type": "string",
-          "enum": ["DERIV", "MT5"],
-          "description": "Currently selected trading connection provider."
+          "enum": ["DERIV", "TICKERALL", "MT5"],
+          "description": "Currently selected trading connection provider (DERIV or TICKERALL)."
         },
         "activeMt5AccountId": {
           "type": "string",
-          "description": "Optional active MT5 account metadata document ID."
+          "description": "Optional active TickerAll MT5 account metadata document ID."
         },
         "mt5BackendUrl": {
           "type": "string",
-          "description": "Optional user-configured HTTPS URL for their deployed MT5 Bridge backend proxy (never contains secrets)."
+          "description": "Optional user-configured HTTPS URL for their deployed TickerAll secure backend (Cloud Run / Firebase Functions; never contains API keys)."
         },
         "createdAt": {
           "type": "string",
@@ -46,12 +46,26 @@
     },
     "Mt5AccountMetadata": {
       "title": "Mt5AccountMetadata",
-      "description": "Non-secret metadata for a connected MT5 broker account. Broker passwords are NEVER stored here; they are encrypted at rest by the backend in server-only mt5_credential_vault.",
+      "description": "Non-secret metadata for a connected TickerAll Universal MT5 broker account. Broker passwords are NEVER stored here; they are encrypted at rest by the backend in server-only mt5_credential_vault.",
       "type": "object",
       "properties": {
         "userId": {
           "type": "string",
           "description": "Owner Firebase Auth UID."
+        },
+        "tickerallAccountId": {
+          "type": "string",
+          "description": "Official TickerAll session accountId returned by POST /v1/sessions (e.g. acc_8Kd3...)."
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["mt5", "mt4"],
+          "description": "MetaTrader platform sent to TickerAll (defaults to mt5)."
+        },
+        "terminalType": {
+          "type": "string",
+          "enum": ["MOBILE", "WEB", "CLIENT"],
+          "description": "TickerAll terminalType (MOBILE)."
         },
         "brokerName": {
           "type": "string",
@@ -77,11 +91,11 @@
         "connectionStatus": {
           "type": "string",
           "enum": ["DISCONNECTED", "CONNECTED", "ERROR"],
-          "description": "Latest bridge connection verification state."
+          "description": "Latest TickerAll session connection verification state."
         },
         "lastError": {
           "type": "string",
-          "description": "Optional sanitized error message from the latest bridge check."
+          "description": "Optional sanitized error message from the latest TickerAll session check."
         },
         "testModePassed": {
           "type": "boolean",
@@ -113,7 +127,7 @@
     },
     "AccountRiskSettings": {
       "title": "AccountRiskSettings",
-      "description": "Per-account risk limits and emergency stop lock for Deriv or MT5 accounts.",
+      "description": "Per-account risk limits, risk percentage, and emergency stop lock for Deriv or TickerAll MT5 accounts.",
       "type": "object",
       "properties": {
         "userId": {
@@ -122,7 +136,7 @@
         },
         "provider": {
           "type": "string",
-          "enum": ["DERIV", "MT5"],
+          "enum": ["DERIV", "TICKERALL", "MT5"],
           "description": "Trading provider this risk profile applies to."
         },
         "accountKey": {
@@ -136,6 +150,10 @@
         "dailyProfitTarget": {
           "type": "number",
           "description": "Daily profit target in account currency."
+        },
+        "riskPercent": {
+          "type": "number",
+          "description": "Risk percentage per trade (0.1 to 100)."
         },
         "maxOpenPositions": {
           "type": "integer",

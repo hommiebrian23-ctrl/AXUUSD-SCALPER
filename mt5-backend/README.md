@@ -1,36 +1,52 @@
-# HOMMIE_SCALPER / AXUUSD_SCALPER — Secure MT5 Bridge Backend
+# HOMMIE_SCALPER — TickerAll Universal MT5 Secure Backend
 
-This standalone Node.js backend service isolates all **Universal MT5 Bridge** credentials, API keys, and broker trading passwords away from the Web browser and Android APK.
+This server-side Node.js service powers **Option 2: TickerAll — Universal MT5** for HOMMIE_SCALPER across Android and Web (GitHub Pages).
 
-## Security Guarantees
-- **Zero Frontend Secrets:** `MT5_BRIDGE_URL`, `MT5_BRIDGE_API_KEY`, and `CREDENTIALS_ENCRYPTION_KEY` live strictly in backend server environment variables.
-- **Firebase Auth Ownership:** Every `/api/mt5/*` route requires a verified Firebase ID Token (`Authorization: Bearer <idToken>`) and enforces strict per-user `uid` ownership.
-- **Encrypted Credential Vault:** MT5 broker passwords are encrypted at rest with **AES-256-GCM** using Additional Authenticated Data bound to `(uid, accountId)` and stored in `/mt5_credential_vault`, which `firestore.rules` permanently denies to all client SDKs.
-- **Zero Invented Endpoints / Zero Simulated Trading:** On startup (and via `GET /api/mt5/bridge/capabilities?refresh=1`), `MT5BridgeAdapter` inspects your self-hosted Universal MT5 Bridge's `/openapi.json` and `/health` routes. Any unsupported operation returns `OPERATION_NOT_SUPPORTED` instead of fake balances, prices, or executions.
+## Security Architecture
+- **`TICKERALL_API_KEY` stays strictly server-side** (Google Cloud Run Secret Manager or Firebase Functions Secrets). It is **never** sent to the browser, GitHub Pages, local storage, or the Android APK.
+- **Per-user Firebase Auth isolation:** Every `/api/tickerall/*` call verifies a Firebase Auth ID token (`Authorization: Bearer <firebaseIdToken>`) and enforces strict ownership on `users/{uid}/mt5_accounts/{accountId}`.
+- **Encrypted broker credentials at rest:** MT5 trading passwords are encrypted with AES-256-GCM using `CREDENTIALS_ENCRYPTION_KEY` (bound via AAD to `uid:accountId`) inside the server-only `mt5_credential_vault` collection (`allow read, write: if false;` in `firestore.rules`).
+- **One TickerAll API key, multiple broker accounts:** Supports JustMarkets, Exness, XM, Valetax, IC Markets, and any compatible MT5 broker under one `TICKERALL_API_KEY`, storing each account's unique TickerAll `accountId` returned by `POST /v1/sessions` (`terminalType: "MOBILE"`).
+- **Duplicate order protection:** Every state-changing TickerAll call (`POST`, `PATCH`, `DELETE`) attaches a unique `Idempotency-Key` header.
 
-## Quick Local Run
-```bash
-cd mt5-backend
-cp .env.example .env
-# Fill MT5_BRIDGE_URL, MT5_BRIDGE_API_KEY, and generate a 32-byte hex key:
-# node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-npm install
-npm start
-```
+## Official TickerAll Endpoints Used (`https://api.tickerall.com`)
+| Action | Official TickerAll Endpoint |
+| --- | --- |
+| Connect MT5 session (`terminalType: "MOBILE"`) | `POST /v1/sessions` |
+| Disconnect session | `DELETE /v1/sessions/{accountId}` |
+| Remove account | `DELETE /v1/accounts/{accountId}` |
+| List pool accounts / health check | `GET /v1/accounts` |
+| Account info, balance, equity, free margin | `GET /v1/accounts/{accountId}` |
+| Open positions | `GET /v1/accounts/{accountId}/positions` |
+| Available symbols & lot/stop specs | `GET /v1/accounts/{accountId}/symbols` & `/symbol-specs` |
+| Live Bid / Ask quote | `GET /v1/accounts/{accountId}/symbols/{symbol}/quote` |
+| Place Market order (`Idempotency-Key`) | `POST /v1/accounts/{accountId}/orders` |
+| Close position (full / partial) | `DELETE /v1/accounts/{accountId}/positions/{ticket}` |
+| Modify Stop Loss / Take Profit | `PATCH /v1/accounts/{accountId}/positions/{ticket}` |
+| Trading & deal history | `GET /v1/accounts/{accountId}/history` & `/deals-history` |
+| Live real-time stream (server-relayed SSE) | `wss://api.tickerall.com/v1/stream` |
 
 ## Deploy to Google Cloud Run (Recommended)
-```bash
-cd mt5-backend
-gcloud run deploy hommie-mt5-backend \
-  --source . \
-  --region europe-west2 \
-  --allow-unauthenticated \
-  --set-env-vars "FIREBASE_PROJECT_ID=gen-lang-client-0081603647,FIRESTORE_DATABASE_ID=ai-studio-android-axuusdsc-c3221d53-0bbe-494f-b442-67553041c242,MT5_BRIDGE_URL=https://YOUR_BRIDGE_URL,MT5_BRIDGE_AUTH_HEADER=X-API-Key,ALLOWED_ORIGINS=https://hommiebrian23-ctrl.github.io" \
-  --set-secrets "MT5_BRIDGE_API_KEY=MT5_BRIDGE_API_KEY:latest,CREDENTIALS_ENCRYPTION_KEY=CREDENTIALS_ENCRYPTION_KEY:latest"
-```
-> Note: `--allow-unauthenticated` on Cloud Run only allows HTTPS traffic to reach Express; every `/api/mt5/*` endpoint enforces Firebase ID token authentication via `requireFirebaseAuth`.
 
-## Mapping Your Universal MT5 Bridge Routes
-1. If your self-hosted Universal MT5 Bridge is built with FastAPI/OpenAPI, `MT5BridgeAdapter` automatically discovers matching routes from `/openapi.json`.
-2. If your bridge uses custom route paths without `/openapi.json`, edit `mt5-bridge-contract.json`, set the exact `method` and `path` for each supported operation, and set `"verified": true`.
-3. Copy your deployed HTTPS backend URL (e.g. `https://hommie-mt5-backend-xxxx.run.app`) into the **MT5 Backend Proxy URL** field inside the AXUUSD_SCALPER app (no API keys are ever entered in the app).
+1. Generate a 32-byte AES-256 encryption key:
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   ```
+
+2. Store secrets in Google Secret Manager (never commit `.env` to Git):
+   ```bash
+   printf '%s' 'YOUR_TICKERALL_API_KEY' | gcloud secrets create TICKERALL_API_KEY --data-file=-
+   printf '%s' 'YOUR_64_HEX_AES_KEY'   | gcloud secrets create CREDENTIALS_ENCRYPTION_KEY --data-file=-
+   ```
+
+3. Deploy to Cloud Run from the `mt5-backend/` folder:
+   ```bash
+   gcloud run deploy hommie-tickerall-backend \
+     --source . \
+     --region europe-west2 \
+     --allow-unauthenticated \
+     --set-secrets="TICKERALL_API_KEY=TICKERALL_API_KEY:latest,CREDENTIALS_ENCRYPTION_KEY=CREDENTIALS_ENCRYPTION_KEY:latest" \
+     --set-env-vars="FIREBASE_PROJECT_ID=gen-lang-client-0081603647,FIRESTORE_DATABASE_ID=ai-studio-android-axuusdsc-c3221d53-0bbe-494f-b442-67553041c242,ALLOWED_ORIGINS=https://hommiebrian23-ctrl.github.io"
+   ```
+
+4. Copy the deployed HTTPS Cloud Run URL (e.g. `https://hommie-tickerall-backend-xxxx.run.app`) and paste it into **Option 2: TickerAll Universal MT5 → Secure Backend URL** inside the app.

@@ -907,7 +907,7 @@
             <span class="brand-title">AXUUSD_SCALPER</span>
             <span class="pro-badge">PRO</span>
           </div>
-          <div class="brand-sub">Deriv Auto Scalper &amp; MT5 Hub</div>
+          <div class="brand-sub">Deriv &amp; TickerAll Universal MT5</div>
         </div>
       </div>
 
@@ -969,37 +969,37 @@
         </div>
 
         <div class="form-grid">
-          <button class="btn btn-primary btn-block" type="button" onclick="selectProvider('DERIV'); switchTab('auto')">Option A: Login with Deriv</button>
-          <button class="btn btn-secondary btn-block" type="button" onclick="selectProvider('MT5'); switchTab('auto')">Option B: Connect Other Brokers (MT5)</button>
+          <button class="btn btn-primary btn-block" type="button" onclick="selectProvider('DERIV'); switchTab('auto')">Option 1: Deriv (OAuth &amp; API Token)</button>
+          <button class="btn btn-secondary btn-block" type="button" onclick="selectProvider('TICKERALL'); switchTab('auto')">Option 2: TickerAll — Universal MT5</button>
           <button class="btn btn-secondary btn-block" type="button" onclick="switchTab('settings')">View Trading Account Reports</button>
           <button class="btn btn-secondary btn-block" type="button" onclick="switchTab('ai')">Launch AI Chart Scan</button>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: AUTO EA (UNIFIED DERIV + MULTI-BROKER MT5 TRADING HUB) -->
+    <!-- TAB 2: AUTO EA (ONLY 2 BROKER OPTIONS: DERIV & TICKERALL UNIVERSAL MT5) -->
     <section id="tab-auto" class="tab-panel">
-      <!-- Two Independent Connection Options -->
+      <!-- Two Independent Connection Options Only -->
       <div class="card card-active">
         <div class="card-head" style="margin-bottom:10px;">
           <div>
             <div class="card-title">SELECT BROKER CONNECTION</div>
-            <div class="card-subtitle">Two independent adapters — Deriv API &amp; Universal MT5 Bridge</div>
+            <div class="card-subtitle">Two connection options — Deriv API &amp; TickerAll Universal MT5</div>
           </div>
-          <span id="activeProviderBadge" class="badge badge-accent">DERIV</span>
+          <span id="activeProviderBadge" class="badge badge-accent">OPTION 1 • DERIV</span>
         </div>
 
         <div class="provider-grid">
           <button id="providerCardDeriv" class="provider-card active" type="button" onclick="selectProvider('DERIV')">
-            <span class="badge badge-accent" style="width:fit-content;">OPTION A</span>
-            <span class="provider-card-title">Login with Deriv</span>
-            <span class="provider-card-sub">Existing Deriv OAuth, live symbols, Multiplier &amp; Rise/Fall</span>
+            <span class="badge badge-accent" style="width:fit-content;">OPTION 1</span>
+            <span class="provider-card-title">Deriv</span>
+            <span class="provider-card-sub">Deriv OAuth, manual API token, Demo/Live &amp; existing scalper</span>
           </button>
 
-          <button id="providerCardMt5" class="provider-card" type="button" onclick="selectProvider('MT5')">
-            <span class="badge badge-live" style="width:fit-content;">OPTION B</span>
-            <span class="provider-card-title">Other Brokers (MT5)</span>
-            <span class="provider-card-sub">JustMarkets, Exness, XM, Valetax, IC Markets &amp; any MT5</span>
+          <button id="providerCardMt5" class="provider-card" type="button" onclick="selectProvider('TICKERALL')">
+            <span class="badge badge-live" style="width:fit-content;">OPTION 2</span>
+            <span class="provider-card-title">TickerAll — Universal MT5</span>
+            <span class="provider-card-sub">JustMarkets, Exness, XM, Valetax, IC Markets &amp; any MT5 broker</span>
           </button>
         </div>
       </div>
@@ -1090,8 +1090,27 @@
               <input id="autoScalpCheckbox" type="checkbox" onchange="state.autoScalpOnConnect = this.checked" />
               <span>Auto-Scalp on Connect</span>
             </label>
-            <span style="font-size:11px; color:var(--text-secondary); font-weight:700;">One-tap Deriv login • No API key needed</span>
+            <span style="font-size:11px; color:var(--text-secondary); font-weight:700;">Deriv OAuth or Manual API Token</span>
           </div>
+
+          <!-- Optional Manual Deriv API Token Authentication -->
+          <details style="margin-top:10px;">
+            <summary style="cursor:pointer; font-size:11.5px; font-weight:800; color:var(--accent-1); user-select:none;">
+              Or connect with a Manual Deriv API Token
+            </summary>
+            <div class="inset-box" style="margin-top:8px;">
+              <label class="field-label" for="derivManualTokenInput">Deriv API Token (Read + Trade Scope)</label>
+              <div class="input-wrap" style="margin-bottom:8px;">
+                <input id="derivManualTokenInput" class="input" type="password" placeholder="Paste Deriv Demo or Live API token" autocomplete="off" style="padding-right:34px;" />
+                <button class="eye-btn" type="button" onclick="toggleInputVisibility('derivManualTokenInput')" aria-label="Show or hide Deriv API token">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+              <button class="btn btn-secondary btn-block btn-sm" type="button" onclick="connectDerivManualToken()">
+                Authorize Manual Deriv Token
+              </button>
+            </div>
+          </details>
 
           <!-- Auto-detected Linked Deriv MT5 Accounts via mt5_login_list -->
           <div style="margin-top:14px;">
@@ -1188,9 +1207,9 @@
         </div>
       </div>
 
-      <!-- ==================== OPTION B: OTHER BROKERS (MT5) PANEL ==================== -->
+      <!-- ==================== OPTION 2: TICKERALL — UNIVERSAL MT5 PANEL ==================== -->
       <div id="provider-mt5-panel" class="tab-panel hidden">
-        <!-- MT5 Account Connection Form -->
+        <!-- TickerAll MT5 Account Connection Form -->
         <div class="card card-active">
           <div class="card-head">
             <div class="card-head-left">
@@ -1198,8 +1217,8 @@
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
               </div>
               <div>
-                <div class="card-title">CONNECT OTHER BROKERS (MT5)</div>
-                <div class="card-subtitle">Encrypted server-side via Universal MT5 Bridge backend</div>
+                <div class="card-title">TICKERALL — UNIVERSAL MT5</div>
+                <div class="card-subtitle">api.tickerall.com • terminalType: MOBILE • Encrypted Server-Side</div>
               </div>
             </div>
             <span id="mt5BridgeHealthBadge" class="badge badge-demo">UNVERIFIED</span>
@@ -1207,18 +1226,18 @@
 
           <div id="mt5BridgeErrorBanner" class="alert-box error hidden"></div>
 
-          <!-- Secure Backend Proxy Endpoint (NEVER accepts API keys or bridge secrets) -->
+          <!-- Secure Cloud Run / Firebase Functions Backend Endpoint (API Key stays strictly server-side) -->
           <div class="inset-box" style="margin-bottom:10px;">
             <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
-              <label class="field-label" for="mt5BackendUrlInput" style="margin:0;">MT5 Backend Proxy URL (HTTPS)</label>
-              <button class="btn btn-secondary btn-sm" type="button" onclick="MT5Adapter.checkCapabilities(true)">Inspect Bridge</button>
+              <label class="field-label" for="mt5BackendUrlInput" style="margin:0;">Secure Backend URL (Cloud Run / Firebase Functions)</label>
+              <button class="btn btn-secondary btn-sm" type="button" onclick="TickerAllAdapter.checkStatus()">Verify API</button>
             </div>
-            <input id="mt5BackendUrlInput" class="input" type="url" placeholder="https://hommie-mt5-backend-xxxx.run.app" autocomplete="off" onchange="saveMt5BackendUrl(this.value)" />
-            <div class="list-meta" style="margin-top:4px;">Bridge API keys &amp; passwords stay strictly on your backend server — never stored in browser/APK.</div>
+            <input id="mt5BackendUrlInput" class="input" type="url" placeholder="https://hommie-tickerall-backend-xxxx.run.app" autocomplete="off" onchange="saveMt5BackendUrl(this.value)" />
+            <div class="list-meta" style="margin-top:4px;">TICKERALL_API_KEY &amp; MT5 passwords live strictly in your backend Secret Manager — never stored in browser/APK.</div>
           </div>
 
-          <!-- Quick-Pick Popular MT5 Brokers (no broker restrictions) -->
-          <span class="field-label">Supported MT5 Brokers (Or Type Any MT5 Broker)</span>
+          <!-- Quick-Pick Compatible MT5 Brokers (no hardcoded restrictions) -->
+          <span class="field-label">Compatible MT5 Brokers (Or Enter Any MT5 Broker)</span>
           <div class="broker-chips">
             <button type="button" class="broker-chip" onclick="pickMt5Broker('JustMarkets', 'JustMarkets-Demo')">JustMarkets</button>
             <button type="button" class="broker-chip" onclick="pickMt5Broker('Exness', 'Exness-MT5Trial')">Exness</button>
@@ -1239,57 +1258,65 @@
                 <input id="mt5BrokerNameInput" class="input" type="text" placeholder="e.g. JustMarkets, Exness, XM..." autocomplete="off" />
               </div>
               <div class="inset-box">
-                <label class="field-label" for="mt5ServerInput">Broker Server</label>
-                <input id="mt5ServerInput" class="input" type="text" placeholder="e.g. Exness-MT5Trial6" autocomplete="off" />
+                <label class="field-label" for="mt5PlatformSelect">Terminal Platform</label>
+                <select id="mt5PlatformSelect" class="select">
+                  <option value="mt5" selected>MetaTrader 5 (mt5)</option>
+                  <option value="mt4">MetaTrader 4 (mt4)</option>
+                </select>
               </div>
             </div>
 
             <div class="form-grid-2 form-grid-2-stack">
               <div class="inset-box">
+                <label class="field-label" for="mt5ServerInput">Broker Server</label>
+                <input id="mt5ServerInput" class="input" type="text" placeholder="e.g. Exness-MT5Trial6" autocomplete="off" />
+              </div>
+              <div class="inset-box">
                 <label class="field-label" for="mt5AccountNumberInput">MT5 Account Number</label>
                 <input id="mt5AccountNumberInput" class="input" type="text" inputmode="numeric" placeholder="e.g. 50128492" autocomplete="off" />
               </div>
-              <div class="inset-box">
-                <label class="field-label" for="mt5TradingPasswordInput">Trading Password (Encrypted Server-Side)</label>
-                <div class="input-wrap">
-                  <input id="mt5TradingPasswordInput" class="input" type="password" placeholder="Never saved on device" autocomplete="new-password" style="padding-right:34px;" />
-                  <button class="eye-btn" type="button" onclick="toggleInputVisibility('mt5TradingPasswordInput')" aria-label="Show or hide MT5 trading password">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                  </button>
-                </div>
+            </div>
+
+            <div class="inset-box">
+              <label class="field-label" for="mt5TradingPasswordInput">MT5 Trading Password (Encrypted Server-Side)</label>
+              <div class="input-wrap">
+                <input id="mt5TradingPasswordInput" class="input" type="password" placeholder="Never saved on device" autocomplete="new-password" style="padding-right:34px;" />
+                <button class="eye-btn" type="button" onclick="toggleInputVisibility('mt5TradingPasswordInput')" aria-label="Show or hide MT5 trading password">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
               </div>
             </div>
           </div>
 
-          <button id="mt5ConnectSubmitBtn" class="btn btn-primary btn-block" type="button" onclick="MT5Adapter.connectAccountFromForm()">
-            Validate &amp; Connect MT5 Account
+          <button id="mt5ConnectSubmitBtn" class="btn btn-primary btn-block" type="button" onclick="TickerAllAdapter.connectAccountFromForm()">
+            Connect MT5 Account via TickerAll
           </button>
 
-          <!-- Multi-Account MT5 List -->
+          <!-- Multi-Account TickerAll MT5 List -->
           <div style="margin-top:14px;">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
-              <span class="field-label" style="margin:0;">Connected MT5 Accounts (<span id="mt5SavedCount">0</span>)</span>
-              <button class="btn btn-secondary btn-sm" type="button" onclick="MT5Adapter.refreshDashboard()">Refresh</button>
+              <span class="field-label" style="margin:0;">Connected TickerAll MT5 Accounts (<span id="mt5SavedCount">0</span>)</span>
+              <button class="btn btn-secondary btn-sm" type="button" onclick="TickerAllAdapter.refreshDashboard()">Refresh</button>
             </div>
             <div id="mt5AccountsList" class="item-list"></div>
           </div>
         </div>
 
-        <!-- MT5 Execution Engine Card -->
+        <!-- TickerAll MT5 Trading Engine Card -->
         <div class="card">
           <div class="card-head">
             <div class="card-head-left">
               <span id="mt5EaLiveDot" class="status-dot"></span>
               <div>
-                <div class="card-title">MT5 BRIDGE TRADING ENGINE</div>
+                <div class="card-title">TICKERALL MT5 TRADING ENGINE</div>
                 <div class="card-subtitle" id="mt5EngineSub">Connect an MT5 account to load live symbols &amp; quotes</div>
               </div>
             </div>
-            <button id="toggleMt5EaBtn" class="btn btn-secondary btn-sm" type="button" onclick="MT5Adapter.toggleEa()">▶ Run MT5 EA</button>
+            <button id="toggleMt5EaBtn" class="btn btn-secondary btn-sm" type="button" onclick="TickerAllAdapter.toggleEa()">▶ Run MT5 EA</button>
           </div>
 
           <div id="mt5LiveGateBanner" class="alert-box hidden">
-            Real-money LIVE MT5 trading is locked until all 8 Test Mode checks pass on a Demo account.
+            Real-money LIVE MT5 trading is locked until all 8 Demo Verification checks pass on a Demo MT5 account.
           </div>
 
           <div class="inset-box" style="margin-bottom:10px;">
@@ -1297,8 +1324,8 @@
               <label class="field-label" for="mt5SymbolSelect" style="margin:0;">Broker Available Symbols</label>
               <span class="badge badge-accent" id="mt5SymbolsBadge">0 Symbols</span>
             </div>
-            <select id="mt5SymbolSelect" class="select" onchange="MT5Adapter.onSymbolChanged(this.value)">
-              <option value="XAUUSD">XAUUSD (Connect MT5 to verify)</option>
+            <select id="mt5SymbolSelect" class="select" onchange="TickerAllAdapter.onSymbolChanged(this.value)">
+              <option value="XAUUSD">XAUUSD (Connect TickerAll MT5 to verify)</option>
             </select>
           </div>
 
@@ -1329,16 +1356,24 @@
           </div>
 
           <div class="form-grid-2" style="margin-bottom:12px;">
-            <button id="mt5BuyBtn" class="btn btn-buy" type="button" onclick="MT5Adapter.placeOrder('BUY')">+ BUY (MT5)</button>
-            <button id="mt5SellBtn" class="btn btn-sell" type="button" onclick="MT5Adapter.placeOrder('SELL')">- SELL (MT5)</button>
+            <button id="mt5BuyBtn" class="btn btn-buy" type="button" onclick="TickerAllAdapter.placeOrder('BUY')">+ BUY (MT5)</button>
+            <button id="mt5SellBtn" class="btn btn-sell" type="button" onclick="TickerAllAdapter.placeOrder('SELL')">- SELL (MT5)</button>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:7px;">
+              <span class="field-label" style="margin:0;">Open MT5 Positions (<span id="mt5OpenPositionsCount">0</span>)</span>
+              <button class="btn btn-secondary btn-sm" type="button" onclick="TickerAllAdapter.refreshDashboard()">Sync Positions</button>
+            </div>
+            <div id="mt5OpenPositionsList" class="item-list"></div>
           </div>
 
           <div>
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:7px;">
-              <span class="field-label" style="margin:0;">Open MT5 Positions (<span id="mt5OpenPositionsCount">0</span>)</span>
-              <button class="btn btn-secondary btn-sm" type="button" onclick="MT5Adapter.refreshDashboard()">Sync Positions</button>
+              <span class="field-label" style="margin:0;">TickerAll Trading History (<span id="mt5HistoryCount">0</span>)</span>
+              <button class="btn btn-secondary btn-sm" type="button" onclick="TickerAllAdapter.loadHistory()">Sync History</button>
             </div>
-            <div id="mt5OpenPositionsList" class="item-list"></div>
+            <div id="mt5HistoryList" class="item-list"></div>
           </div>
         </div>
       </div>
@@ -1373,24 +1408,30 @@
           </div>
         </div>
 
-        <div class="stats-grid-3" style="margin-bottom:10px;">
+        <div class="stats-grid-3" style="margin-bottom:8px;">
           <div class="inset-box">
             <label class="field-label" for="riskDefaultLot">Default Lot / Stake</label>
             <input id="riskDefaultLot" class="input" type="number" min="0.01" step="0.01" value="0.01" />
           </div>
           <div class="inset-box">
-            <label class="field-label" for="riskSlPoints">SL (Points)</label>
-            <input id="riskSlPoints" class="input" type="number" min="0" step="10" value="250" />
+            <label class="field-label" for="riskPercentInput">Risk (% Balance)</label>
+            <input id="riskPercentInput" class="input" type="number" min="0.1" max="100" step="0.1" value="1.0" />
           </div>
           <div class="inset-box">
-            <label class="field-label" for="riskTpPoints">TP (Points)</label>
-            <input id="riskTpPoints" class="input" type="number" min="0" step="10" value="500" />
+            <label class="field-label" for="riskTrailingStop">Trailing Stop (Pts)</label>
+            <input id="riskTrailingStop" class="input" type="number" min="0" step="10" value="0" />
           </div>
         </div>
 
-        <div class="inset-box" style="margin-bottom:10px;">
-          <label class="field-label" for="riskTrailingStop">Trailing Stop (Points — 0 disables)</label>
-          <input id="riskTrailingStop" class="input" type="number" min="0" step="10" value="0" />
+        <div class="form-grid-2" style="margin-bottom:10px;">
+          <div class="inset-box">
+            <label class="field-label" for="riskSlPoints">Stop Loss (Points)</label>
+            <input id="riskSlPoints" class="input" type="number" min="0" step="10" value="250" />
+          </div>
+          <div class="inset-box">
+            <label class="field-label" for="riskTpPoints">Take Profit (Points)</label>
+            <input id="riskTpPoints" class="input" type="number" min="0" step="10" value="500" />
+          </div>
         </div>
 
         <button id="emergencyStopBtn" class="btn emergency-btn btn-block" type="button" onclick="triggerEmergencyStop()">
@@ -1402,8 +1443,8 @@
       <div class="card">
         <div class="card-head" style="margin-bottom:10px;">
           <div>
-            <div class="card-title">TEST MODE VERIFICATION GATE</div>
-            <div class="card-subtitle">Real-money MT5 trading remains blocked until all Demo tests pass</div>
+            <div class="card-title">DEMO VERIFICATION GATE</div>
+            <div class="card-subtitle">Real-money LIVE MT5 trading stays locked until all 8 Demo checks pass via TickerAll</div>
           </div>
           <button id="runTestModeBtn" class="btn btn-primary btn-sm" type="button" onclick="runFullTestModeSuite()">Run 8 Tests</button>
         </div>
@@ -1628,6 +1669,7 @@
       dailyProfitTarget: 150,
       maxOpenPositions: 3,
       defaultLotSize: 0.01,
+      riskPercent: 1.0,
       stopLossPoints: 250,
       takeProfitPoints: 500,
       trailingStopPoints: 0,
@@ -1637,22 +1679,22 @@
     const TEST_MODE_STEPS = [
       { key: "derivLoginPassed", label: "1. Existing Deriv login & authorization" },
       { key: "derivTradePassed", label: "2. Existing Deriv markets, live quote & trade channel" },
-      { key: "mt5DemoConnectPassed", label: "3. MT5 Demo broker connection via bridge" },
-      { key: "mt5AccountInfoPassed", label: "4. MT5 account info & balance/equity retrieval" },
-      { key: "mt5PricePassed", label: "5. MT5 live symbol price retrieval (Bid/Ask)" },
-      { key: "mt5DemoOrderPassed", label: "6. MT5 Demo market order validation & execution" },
-      { key: "mt5PositionMonitorPassed", label: "7. MT5 open position monitoring" },
-      { key: "mt5ReconnectPassed", label: "8. MT5 disconnect & reconnect verification" }
+      { key: "mt5DemoConnectPassed", label: "3. TickerAll Demo MT5 session connection" },
+      { key: "mt5AccountInfoPassed", label: "4. TickerAll account info, balance & equity" },
+      { key: "mt5PricePassed", label: "5. TickerAll live market price (Bid/Ask)" },
+      { key: "mt5DemoOrderPassed", label: "6. TickerAll Demo market order execution" },
+      { key: "mt5PositionMonitorPassed", label: "7. TickerAll open positions monitoring" },
+      { key: "mt5ReconnectPassed", label: "8. TickerAll disconnect & reconnect verification" }
     ];
 
     const state = {
-      // Active broker provider ('DERIV' | 'MT5') — completely isolated protocols & adapters
+      // Active broker provider ('DERIV' | 'TICKERALL') — ONLY 2 broker options
       activeProvider: "DERIV",
 
       // Authenticated Android Google/Firebase session (never stores secrets)
       googleUser: null,
 
-      // Option A: Deriv WebSocket state (100% preserved)
+      // Option 1: Deriv WebSocket state (100% preserved)
       ws: null,
       wsConnected: false,
       wsAuthorized: false,
@@ -1680,10 +1722,10 @@
       linkedMt5Accounts: [],
       closedTrades: [],
 
-      // Option B: Multi-Broker MT5 state (encrypted server-side via /mt5-backend — NEVER stores passwords on device)
+      // Option 2: TickerAll Universal MT5 state (API key & passwords strictly server-side)
       mt5BackendUrl: "",
       mt5Env: "DEMO",
-      mt5BridgeCapabilities: null,
+      tickerAllStatus: null,
       mt5Accounts: [],
       activeMt5AccountId: null,
       mt5Dashboard: null,
@@ -1691,6 +1733,7 @@
       mt5SelectedSymbol: "XAUUSD",
       mt5LiveTick: null,
       mt5OpenPositions: [],
+      mt5History: [],
       mt5TickTimer: null,
       mt5IsEaRunning: false,
       mt5EaTimer: null,
@@ -1699,14 +1742,14 @@
       // Per-account Risk Management map (keyed by sanitized accountKey)
       riskSettingsMap: {},
 
-      // 8-step Test Mode Verification state (blocks real-money LIVE MT5 trading until allPassed === true)
+      // 8-step Demo Verification state (blocks real-money LIVE MT5 trading until allPassed === true)
       testModeRun: null,
       testModeInProgress: false,
 
       // Unified audit log
       logs: [{
         time: "SYS",
-        text: "HOMMIE_SCALPER ready. Choose Option A (Deriv) or Option B (Other Brokers MT5).",
+        text: "HOMMIE_SCALPER ready. Choose Option 1 (Deriv) or Option 2 (TickerAll — Universal MT5).",
         tone: ""
       }]
     };
@@ -1879,7 +1922,7 @@
 
     function signOutGoogleSession() {
       stopAutoEa(true);
-      MT5Adapter.stopEa(true);
+      TickerAllAdapter.stopEa(true);
       if (window.AndroidTradingBridge && typeof window.AndroidTradingBridge.signOutGoogle === "function") {
         window.AndroidTradingBridge.signOutGoogle();
       } else {
@@ -1980,28 +2023,28 @@
     }
 
     function selectProvider(provider) {
-      const next = provider === "MT5" ? "MT5" : "DERIV";
-      state.activeProvider = next;
-      try { localStorage.setItem(STORAGE_KEYS.ACTIVE_PROVIDER, next); } catch {}
+      const normalized = (provider === "TICKERALL" || provider === "MT5") ? "TICKERALL" : "DERIV";
+      state.activeProvider = normalized;
+      try { localStorage.setItem(STORAGE_KEYS.ACTIVE_PROVIDER, normalized); } catch {}
 
-      document.getElementById("providerCardDeriv")?.classList.toggle("active", next === "DERIV");
-      document.getElementById("providerCardMt5")?.classList.toggle("active", next === "MT5");
-      document.getElementById("provider-deriv-panel")?.classList.toggle("hidden", next !== "DERIV");
-      document.getElementById("provider-mt5-panel")?.classList.toggle("hidden", next !== "MT5");
+      document.getElementById("providerCardDeriv")?.classList.toggle("active", normalized === "DERIV");
+      document.getElementById("providerCardMt5")?.classList.toggle("active", normalized === "TICKERALL");
+      document.getElementById("provider-deriv-panel")?.classList.toggle("hidden", normalized !== "DERIV");
+      document.getElementById("provider-mt5-panel")?.classList.toggle("hidden", normalized !== "TICKERALL");
 
       const badge = document.getElementById("activeProviderBadge");
       if (badge) {
-        badge.textContent = next === "DERIV" ? "OPTION A • DERIV" : "OPTION B • MT5 BRIDGE";
-        badge.className = `badge ${next === "DERIV" ? "badge-accent" : "badge-live"}`;
+        badge.textContent = normalized === "DERIV" ? "OPTION 1 • DERIV" : "OPTION 2 • TICKERALL MT5";
+        badge.className = `badge ${normalized === "DERIV" ? "badge-accent" : "badge-live"}`;
       }
 
-      syncPreferencesToAndroid({ activeProvider: next });
+      syncPreferencesToAndroid({ activeProvider: normalized });
       loadRiskIntoForm();
       renderUnifiedDashboard();
       renderHeaderStatus();
 
-      if (next === "MT5" && state.activeMt5AccountId && state.mt5BackendUrl) {
-        MT5Adapter.refreshDashboard(true);
+      if (normalized === "TICKERALL" && state.activeMt5AccountId && state.mt5BackendUrl) {
+        TickerAllAdapter.refreshDashboard(true);
       }
     }
 
@@ -2091,7 +2134,8 @@
         state.activeLoginId = localStorage.getItem(STORAGE_KEYS.ACTIVE_LOGIN) || (state.oauthAccounts[0]?.loginId ?? null);
         state.demoToken = localStorage.getItem(STORAGE_KEYS.DEMO_TOKEN) || "";
         state.realToken = localStorage.getItem(STORAGE_KEYS.REAL_TOKEN) || "";
-        state.activeProvider = localStorage.getItem(STORAGE_KEYS.ACTIVE_PROVIDER) === "MT5" ? "MT5" : "DERIV";
+        const storedProvider = localStorage.getItem(STORAGE_KEYS.ACTIVE_PROVIDER);
+        state.activeProvider = (storedProvider === "TICKERALL" || storedProvider === "MT5") ? "TICKERALL" : "DERIV";
         state.mt5BackendUrl = localStorage.getItem(STORAGE_KEYS.MT5_BACKEND_URL) || "";
         state.activeMt5AccountId = localStorage.getItem(STORAGE_KEYS.ACTIVE_MT5_ACCOUNT_ID) || null;
         state.riskSettingsMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.RISK_SETTINGS_MAP) || "{}");
@@ -2135,9 +2179,34 @@
         renderAuthControls();
         connectDerivWebSocket(matchingOAuth.token);
       } else {
+        const manualTok = mode === "DEMO" ? state.demoToken.trim() : state.realToken.trim();
         renderAuthControls();
-        showToast(`Tap "Sign in with Deriv" to connect your ${mode === "DEMO" ? "Demo" : "Real Live"} account`);
+        if (manualTok) {
+          connectDerivWebSocket(manualTok);
+        } else {
+          showToast(`Tap "Sign in with Deriv" or authorize a manual ${mode === "DEMO" ? "Demo" : "Real Live"} token`);
+        }
       }
+    }
+
+    function connectDerivManualToken() {
+      const input = document.getElementById("derivManualTokenInput");
+      const token = (input?.value || "").trim();
+      if (token.length < 8) {
+        showToast("Enter a valid Deriv API token");
+        return;
+      }
+      if (state.profileMode === "DEMO") {
+        state.demoToken = token;
+      } else {
+        state.realToken = token;
+      }
+      state.activeLoginId = null;
+      persistAuth();
+      if (input) input.value = "";
+      appendLog(`Authorizing manual Deriv ${state.profileMode} API token...`);
+      showToast("Authorizing Deriv token...");
+      connectDerivWebSocket(token);
     }
 
     function selectOAuthAccount(loginId) {
@@ -2661,7 +2730,7 @@
     }
 
     // =========================================================================
-    // OPTION B: INDEPENDENT MULTI-BROKER MT5 ADAPTER (ZERO MOCK DATA / ZERO CLIENT SECRETS)
+    // OPTION 2: TICKERALL — UNIVERSAL MT5 ADAPTER (ZERO MOCK DATA / ZERO CLIENT SECRETS)
     // =========================================================================
     function pickMt5Broker(brokerName, suggestedServer) {
       const bEl = document.getElementById("mt5BrokerNameInput");
@@ -2691,17 +2760,17 @@
     function saveMt5BackendUrl(rawUrl) {
       const cleaned = String(rawUrl || "").trim().replace(/\/+$/, "");
       if (cleaned && !/^https:\/\/[a-zA-Z0-9.-]+(?::\d+)?(?:\/.*)?$/.test(cleaned)) {
-        MT5Adapter.setErrorBanner("MT5 Backend Proxy URL must be a valid HTTPS URL (e.g. https://hommie-mt5-backend-xxxx.run.app).");
+        TickerAllAdapter.setErrorBanner("Secure Backend URL must be a valid HTTPS URL (e.g. https://hommie-tickerall-backend-xxxx.run.app).");
         showToast("Use an HTTPS backend URL");
         return;
       }
       state.mt5BackendUrl = cleaned;
       try { localStorage.setItem(STORAGE_KEYS.MT5_BACKEND_URL, cleaned); } catch {}
       syncPreferencesToAndroid({ mt5BackendUrl: cleaned });
-      MT5Adapter.setErrorBanner("");
+      TickerAllAdapter.setErrorBanner("");
       if (cleaned) {
-        appendLog(`MT5 Backend Proxy endpoint set to ${cleaned}`, "success");
-        showToast("MT5 Backend URL saved");
+        appendLog(`TickerAll secure backend endpoint set to ${cleaned}`, "success");
+        showToast("Secure Backend URL saved");
       }
     }
 
@@ -2714,7 +2783,14 @@
       return Boolean(acc?.testModePassed || state.testModeRun?.allPassed === true);
     }
 
-    const MT5Adapter = {
+    function generateIdempotencyKey(prefix = "hs") {
+      const rand = (window.crypto && typeof window.crypto.randomUUID === "function")
+        ? window.crypto.randomUUID()
+        : `${Math.random().toString(36).slice(2)}_${Date.now().toString(36)}`;
+      return `${prefix}_${Date.now()}_${rand}`.slice(0, 96);
+    }
+
+    const TickerAllAdapter = {
       setErrorBanner(message) {
         state.mt5LastError = message || "";
         const banner = document.getElementById("mt5BridgeErrorBanner");
@@ -2734,15 +2810,15 @@
         return url;
       },
 
-      async apiRequest(path, { method = "GET", body = null } = {}) {
+      async apiRequest(path, { method = "GET", body = null, idempotencyKey = null } = {}) {
         const baseUrl = this.getBackendBaseUrl();
         if (!baseUrl) {
-          const msg = "Set your deployed MT5 Backend Proxy HTTPS URL first (credentials & bridge API key remain strictly on your backend server).";
+          const msg = "Set your deployed Cloud Run / Firebase Functions HTTPS URL first (TICKERALL_API_KEY and MT5 passwords stay strictly server-side).";
           this.setErrorBanner(msg);
           return { ok: false, code: "BACKEND_URL_MISSING", message: msg };
         }
         if (!baseUrl.startsWith("https://")) {
-          const msg = "Refusing insecure HTTP connection. MT5 Backend Proxy URL must use HTTPS.";
+          const msg = "Refusing insecure HTTP connection. Secure Backend URL must use HTTPS.";
           this.setErrorBanner(msg);
           return { ok: false, code: "INSECURE_URL", message: msg };
         }
@@ -2756,60 +2832,63 @@
           return { ok: false, code: "AUTH_REQUIRED", message: msg };
         }
 
+        const upperMethod = String(method || "GET").toUpperCase();
+        const headers = {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${idToken}`
+        };
+        if (upperMethod === "POST" || upperMethod === "PATCH" || upperMethod === "DELETE") {
+          headers["Idempotency-Key"] = idempotencyKey || generateIdempotencyKey("ta");
+        }
+
         try {
           const res = await fetch(`${baseUrl}${path}`, {
-            method,
-            headers: {
-              Accept: "application/json",
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${idToken}`
-            },
+            method: upperMethod,
+            headers,
             body: body ? JSON.stringify(body) : undefined
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok || data.ok === false) {
-            const message = data.message || `MT5 backend returned HTTP ${res.status}`;
+            const message = data.message || `TickerAll backend returned HTTP ${res.status}`;
             this.setErrorBanner(message);
-            return { ok: false, status: res.status, code: data.code || "BRIDGE_ERROR", message, data };
+            return { ok: false, status: res.status, code: data.code || "TICKERALL_ERROR", message, data };
           }
           this.setErrorBanner("");
           return { ok: true, status: res.status, ...data };
         } catch (err) {
-          const msg = `Cannot reach MT5 backend at ${baseUrl}: ${err?.message || "network error"}`;
+          const msg = `Cannot reach TickerAll backend at ${baseUrl}: ${err?.message || "network error"}`;
           this.setErrorBanner(msg);
           return { ok: false, code: "NETWORK_ERROR", message: msg };
         }
       },
 
-      async checkCapabilities(refresh = false) {
+      async checkStatus() {
         const badge = document.getElementById("mt5BridgeHealthBadge");
-        if (badge) { badge.textContent = "INSPECTING..."; badge.className = "badge badge-demo"; }
-        const res = await this.apiRequest(`/api/mt5/bridge/capabilities${refresh ? "?refresh=1" : ""}`);
+        if (badge) { badge.textContent = "VERIFYING..."; badge.className = "badge badge-demo"; }
+        const res = await this.apiRequest("/api/tickerall/status");
         if (!res.ok) {
           if (badge) { badge.textContent = "OFFLINE"; badge.className = "badge badge-live"; }
-          appendLog(`MT5 Bridge inspection failed: ${res.message}`, "error");
+          appendLog(`TickerAll API verification failed: ${res.message}`, "error");
           showToast(res.message);
           return res;
         }
-        state.mt5BridgeCapabilities = res.capabilities || null;
-        const ops = res.capabilities?.operations || {};
-        const supportedCount = Object.values(ops).filter(o => o && o.supported).length;
-        const totalCount = Object.keys(ops).length;
+        state.tickerAllStatus = res;
         if (badge) {
-          badge.textContent = res.capabilities?.bridgeReachable
-            ? `BRIDGE ONLINE (${supportedCount}/${totalCount})`
-            : "BRIDGE UNREACHABLE";
-          badge.className = `badge ${res.capabilities?.bridgeReachable ? "badge-demo" : "badge-live"}`;
+          badge.textContent = `TICKERALL ONLINE (${res.connectedPoolCount ?? 0})`;
+          badge.className = "badge badge-demo";
         }
         appendLog(
-          `Universal MT5 Bridge inspected (${res.capabilities?.discoverySource || "contract"}): ${supportedCount}/${totalCount} operations verified.`,
-          res.capabilities?.bridgeReachable ? "success" : "warn"
+          `TickerAll API connected (${res.apiBaseUrl || "https://api.tickerall.com"} • terminalType: ${res.terminalType || "MOBILE"}).`,
+          "success"
         );
+        showToast("TickerAll API Verified");
         return res;
       },
 
       async connectAccountFromForm() {
         const brokerName = (document.getElementById("mt5BrokerNameInput")?.value || "").trim();
+        const platform = (document.getElementById("mt5PlatformSelect")?.value || "mt5").toLowerCase();
         const server = (document.getElementById("mt5ServerInput")?.value || "").trim();
         const accountNumber = (document.getElementById("mt5AccountNumberInput")?.value || "").trim();
         const passwordEl = document.getElementById("mt5TradingPasswordInput");
@@ -2817,21 +2896,23 @@
 
         if (brokerName.length < 2) { showToast("Enter a broker name (e.g. JustMarkets, Exness, XM)"); return; }
         if (server.length < 2) { showToast("Enter your MT5 broker server"); return; }
-        if (accountNumber.length < 4) { showToast("Enter your MT5 account number"); return; }
+        if (!/^\d{4,20}$/.test(accountNumber)) { showToast("Enter a valid numeric MT5 account number"); return; }
         if (!password) { showToast("Enter your MT5 trading password"); return; }
 
         const submitBtn = document.getElementById("mt5ConnectSubmitBtn");
-        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Validating via MT5 Bridge..."; }
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Connecting via TickerAll..."; }
 
         try {
-          const res = await this.apiRequest("/api/mt5/accounts/connect", {
+          const res = await this.apiRequest("/api/tickerall/accounts/connect", {
             method: "POST",
             body: {
               brokerName,
+              platform,
               server,
               accountNumber,
               password,
-              environment: state.mt5Env
+              environment: state.mt5Env,
+              terminalType: "MOBILE"
             }
           });
 
@@ -2839,12 +2920,12 @@
             state.mt5Accounts = [res.account, ...state.mt5Accounts.filter(a => a.id !== res.account.id)];
             state.activeMt5AccountId = res.account.id;
             try { localStorage.setItem(STORAGE_KEYS.ACTIVE_MT5_ACCOUNT_ID, res.account.id); } catch {}
-            syncPreferencesToAndroid({ activeMt5AccountId: res.account.id, activeProvider: "MT5" });
+            syncPreferencesToAndroid({ activeMt5AccountId: res.account.id, activeProvider: "TICKERALL" });
           }
 
           if (!res.ok) {
-            appendLog(`MT5 connect failed [${brokerName} • ${server}]: ${res.message}`, "error");
-            showToast(res.message || "MT5 connection failed");
+            appendLog(`TickerAll connect failed [${brokerName} • ${server}]: ${res.message}`, "error");
+            showToast(res.message || "TickerAll MT5 connection failed");
             renderMt5AccountsList();
             renderUnifiedDashboard();
             return res;
@@ -2852,18 +2933,24 @@
 
           const accNumEl = document.getElementById("mt5AccountNumberInput");
           if (accNumEl) accNumEl.value = "";
-          appendLog(`Connected MT5 [${state.mt5Env}] ${brokerName} (${res.account?.accountNumberMasked || "****"}) @ ${server}. Password encrypted server-side.`, "success");
-          showToast(`Connected ${brokerName} (${state.mt5Env})`);
+          const badge = document.getElementById("mt5BridgeHealthBadge");
+          if (badge) { badge.textContent = "TICKERALL ONLINE"; badge.className = "badge badge-demo"; }
+
+          appendLog(
+            `Connected via TickerAll [${res.account?.environment || state.mt5Env}] ${brokerName} (${res.account?.accountNumberMasked || "****"}) @ ${server} (ID: ${res.session?.accountId || res.account?.tickerallAccountId || "--"}).`,
+            "success"
+          );
+          showToast(`Connected ${brokerName} via TickerAll`);
 
           renderMt5AccountsList();
           loadRiskIntoForm();
-          await Promise.all([this.refreshDashboard(true), this.loadSymbols()]);
+          await Promise.all([this.refreshDashboard(true), this.loadSymbols(), this.loadHistory(true)]);
           this.startTickPolling();
           return res;
         } finally {
           // Security guarantee: always wipe plaintext password from DOM immediately
           if (passwordEl) passwordEl.value = "";
-          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Validate & Connect MT5 Account"; }
+          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Connect MT5 Account via TickerAll"; }
         }
       },
 
@@ -2873,24 +2960,26 @@
         state.mt5Dashboard = null;
         state.mt5LiveTick = null;
         state.mt5OpenPositions = [];
+        state.mt5History = [];
         try { localStorage.setItem(STORAGE_KEYS.ACTIVE_MT5_ACCOUNT_ID, accountId); } catch {}
         syncPreferencesToAndroid({ activeMt5AccountId: accountId });
         renderMt5AccountsList();
+        renderMt5History();
         loadRiskIntoForm();
         renderUnifiedDashboard();
-        await Promise.all([this.refreshDashboard(true), this.loadSymbols()]);
+        await Promise.all([this.refreshDashboard(true), this.loadSymbols(), this.loadHistory(true)]);
         this.startTickPolling();
       },
 
       async reconnectAccount(accountId) {
-        const res = await this.apiRequest(`/api/mt5/accounts/${encodeURIComponent(accountId)}/reconnect`, { method: "POST" });
+        const res = await this.apiRequest(`/api/tickerall/accounts/${encodeURIComponent(accountId)}/reconnect`, { method: "POST" });
         if (!res.ok) {
-          appendLog(`MT5 reconnect failed: ${res.message}`, "error");
+          appendLog(`TickerAll reconnect failed: ${res.message}`, "error");
           showToast(res.message || "Reconnect failed");
           return res;
         }
-        appendLog("MT5 account reconnected via encrypted backend vault.", "success");
-        showToast("MT5 Reconnected");
+        appendLog("TickerAll MT5 session reconnected via encrypted backend vault.", "success");
+        showToast("TickerAll Reconnected");
         await this.refreshDashboard(true);
         return res;
       },
@@ -2898,16 +2987,16 @@
       async disconnectAccount(accountId) {
         this.stopEa(true);
         this.stopTickPolling();
-        const res = await this.apiRequest(`/api/mt5/accounts/${encodeURIComponent(accountId)}/disconnect`, { method: "POST" });
+        const res = await this.apiRequest(`/api/tickerall/accounts/${encodeURIComponent(accountId)}/disconnect`, { method: "POST" });
         if (!res.ok) {
-          appendLog(`MT5 disconnect returned error: ${res.message}`, "warn");
+          appendLog(`TickerAll disconnect returned error: ${res.message}`, "warn");
           return res;
         }
         state.mt5Dashboard = null;
         state.mt5OpenPositions = [];
         state.mt5LiveTick = null;
-        appendLog("MT5 account disconnected.", "warn");
-        showToast("MT5 Disconnected");
+        appendLog("TickerAll MT5 session disconnected.", "warn");
+        showToast("MT5 Session Disconnected");
         renderMt5AccountsList();
         renderMt5OpenPositions();
         renderUnifiedDashboard();
@@ -2916,8 +3005,9 @@
 
       async deleteAccount(accountId) {
         this.stopEa(true);
+        this.stopTickPolling();
         if (this.getBackendBaseUrl()) {
-          await this.apiRequest(`/api/mt5/accounts/${encodeURIComponent(accountId)}`, { method: "DELETE" });
+          await this.apiRequest(`/api/tickerall/accounts/${encodeURIComponent(accountId)}`, { method: "DELETE" });
         }
         if (window.AndroidTradingBridge && typeof window.AndroidTradingBridge.deleteMt5Account === "function") {
           try { window.AndroidTradingBridge.deleteMt5Account(accountId); } catch {}
@@ -2927,9 +3017,11 @@
           state.activeMt5AccountId = state.mt5Accounts[0]?.id ?? null;
           state.mt5Dashboard = null;
           state.mt5OpenPositions = [];
+          state.mt5History = [];
         }
         renderMt5AccountsList();
         renderMt5OpenPositions();
+        renderMt5History();
         renderUnifiedDashboard();
         showToast("MT5 account removed");
       },
@@ -2937,32 +3029,35 @@
       async refreshDashboard(silent = false) {
         const acc = getActiveMt5Account();
         if (!acc) {
-          if (!silent) showToast("Connect an MT5 account first");
+          if (!silent) showToast("Connect a TickerAll MT5 account first");
           return { ok: false, message: "No active MT5 account selected." };
         }
-        const res = await this.apiRequest(`/api/mt5/accounts/${encodeURIComponent(acc.id)}/dashboard`);
+        const res = await this.apiRequest(`/api/tickerall/accounts/${encodeURIComponent(acc.id)}/dashboard`);
         if (!res.ok) {
           renderUnifiedDashboard();
-          if (!silent) showToast(res.message || "Unable to fetch MT5 dashboard");
+          if (!silent) showToast(res.message || "Unable to fetch TickerAll dashboard");
           return res;
         }
         state.mt5Dashboard = res;
-        const posData = res.positions?.data;
-        state.mt5OpenPositions = Array.isArray(posData)
-          ? posData
-          : Array.isArray(posData?.positions) ? posData.positions : [];
+        if (res.account?.id) {
+          state.mt5Accounts = state.mt5Accounts.map(a => a.id === res.account.id ? { ...a, ...res.account } : a);
+        }
+        state.mt5OpenPositions = Array.isArray(res.positions)
+          ? res.positions
+          : Array.isArray(res.positions?.data) ? res.positions.data : [];
 
+        renderMt5AccountsList();
         renderMt5OpenPositions();
         renderUnifiedDashboard();
         renderHeaderStatus();
-        if (!silent) showToast("MT5 dashboard synced");
+        if (!silent) showToast("TickerAll dashboard synced");
         return res;
       },
 
       async loadSymbols() {
         const acc = getActiveMt5Account();
         if (!acc) return { ok: false, message: "No active MT5 account" };
-        const res = await this.apiRequest(`/api/mt5/accounts/${encodeURIComponent(acc.id)}/symbols`);
+        const res = await this.apiRequest(`/api/tickerall/accounts/${encodeURIComponent(acc.id)}/symbols`);
         if (!res.ok) return res;
         const raw = Array.isArray(res.data) ? res.data : Array.isArray(res.data?.symbols) ? res.data.symbols : [];
         state.mt5Symbols = raw;
@@ -2985,6 +3080,32 @@
         return res;
       },
 
+      async loadHistory(silent = false) {
+        const acc = getActiveMt5Account();
+        if (!acc) {
+          if (!silent) showToast("Connect a TickerAll MT5 account first");
+          return { ok: false, message: "No active MT5 account" };
+        }
+        const res = await this.apiRequest(`/api/tickerall/accounts/${encodeURIComponent(acc.id)}/history?limit=25`);
+        if (!res.ok) {
+          if (!silent) showToast(res.message || "Unable to fetch TickerAll history");
+          return res;
+        }
+        const rows = Array.isArray(res.data)
+          ? res.data
+          : Array.isArray(res.data?.trades)
+            ? res.data.trades
+            : Array.isArray(res.data?.deals)
+              ? res.data.deals
+              : Array.isArray(res.data?.history)
+                ? res.data.history
+                : [];
+        state.mt5History = rows;
+        renderMt5History();
+        if (!silent) showToast(`Loaded ${rows.length} history item(s)`);
+        return res;
+      },
+
       onSymbolChanged(symbol) {
         state.mt5SelectedSymbol = symbol;
         state.mt5LiveTick = null;
@@ -2996,7 +3117,7 @@
         const acc = getActiveMt5Account();
         if (!acc || !state.mt5SelectedSymbol) return { ok: false, message: "No active MT5 account/symbol" };
         const res = await this.apiRequest(
-          `/api/mt5/accounts/${encodeURIComponent(acc.id)}/prices/${encodeURIComponent(state.mt5SelectedSymbol)}`
+          `/api/tickerall/accounts/${encodeURIComponent(acc.id)}/prices/${encodeURIComponent(state.mt5SelectedSymbol)}`
         );
         if (res.ok && res.data) {
           state.mt5LiveTick = res.data;
@@ -3010,8 +3131,11 @@
         const askEl = document.getElementById("mt5AskValue");
         const bid = Number(state.mt5LiveTick?.bid);
         const ask = Number(state.mt5LiveTick?.ask);
-        if (bidEl) bidEl.textContent = Number.isFinite(bid) && bid > 0 ? bid.toFixed(2) : "--";
-        if (askEl) askEl.textContent = Number.isFinite(ask) && ask > 0 ? ask.toFixed(2) : "--";
+        const digits = Number.isFinite(Number(state.mt5LiveTick?.digits))
+          ? Math.min(6, Math.max(2, Number(state.mt5LiveTick.digits)))
+          : (Math.abs(bid) > 0 && Math.abs(bid) < 10 ? 5 : 2);
+        if (bidEl) bidEl.textContent = Number.isFinite(bid) && bid > 0 ? bid.toFixed(digits) : "--";
+        if (askEl) askEl.textContent = Number.isFinite(ask) && ask > 0 ? ask.toFixed(digits) : "--";
       },
 
       startTickPolling() {
@@ -3019,7 +3143,7 @@
         if (!getActiveMt5Account() || !this.getBackendBaseUrl()) return;
         this.pollTick();
         state.mt5TickTimer = setInterval(() => {
-          if (state.activeProvider === "MT5" && getActiveMt5Account()) {
+          if (state.activeProvider === "TICKERALL" && getActiveMt5Account()) {
             this.pollTick();
           }
         }, 3000);
@@ -3037,32 +3161,32 @@
       },
 
       getDailyPnl() {
-        const be = state.mt5Dashboard?.balanceEquity?.data || state.mt5Dashboard?.accountInfo?.data || {};
-        if (Number.isFinite(Number(be.dailyPnl))) return Number(be.dailyPnl);
+        const be = state.mt5Dashboard?.metrics || state.mt5Dashboard?.balanceEquity?.data || state.mt5Dashboard?.accountInfo?.data || {};
+        if (Number.isFinite(Number(be.dailyPnl)) && be.dailyPnl !== null) return Number(be.dailyPnl);
         return state.mt5OpenPositions.reduce((sum, p) => sum + Number(p.profit || 0), 0);
       },
 
       async placeOrder(side, overrides = null) {
         const acc = getActiveMt5Account();
         if (!acc) {
-          showToast("Connect an MT5 broker account first");
+          showToast("Connect a TickerAll MT5 account first");
           return { ok: false, message: "No active MT5 account." };
         }
 
-        // Gate 1: Block real-money LIVE MT5 trading until all 8 Demo Test Mode checks pass
+        // Gate 1: Block real-money LIVE MT5 trading until all 8 Demo Verification checks pass
         if (acc.environment === "LIVE" && !hasPassedTestMode()) {
-          const msg = "Real-money LIVE MT5 trading is locked until all 8 Test Mode verification checks pass on a Demo account.";
+          const msg = "Real-money LIVE MT5 trading is locked until all 8 Demo Verification checks pass on a Demo MT5 account.";
           this.setErrorBanner(msg);
           appendLog(msg, "error");
-          showToast("Pass Test Mode on Demo first");
+          showToast("Pass Demo Verification first");
           return { ok: false, code: "TEST_MODE_REQUIRED", message: msg };
         }
 
         // Gate 2: Account-specific Risk Limits & Emergency Stop
-        const riskCheck = checkRiskBeforeTrade("MT5", state.mt5OpenPositions.length, this.getDailyPnl());
+        const riskCheck = checkRiskBeforeTrade("TICKERALL", state.mt5OpenPositions.length, this.getDailyPnl());
         if (!riskCheck.allowed) {
           this.setErrorBanner(riskCheck.reason);
-          appendLog(`MT5 Risk Guard blocked order: ${riskCheck.reason}`, "error");
+          appendLog(`TickerAll Risk Guard blocked order: ${riskCheck.reason}`, "error");
           showToast(riskCheck.reason);
           return { ok: false, code: "RISK_BLOCKED", message: riskCheck.reason };
         }
@@ -3119,19 +3243,21 @@
           }
         }
 
-        appendLog(`Sending MT5 ${side} ${symbol} (${volume} lots) to ${acc.brokerName}...`);
-        const res = await this.apiRequest(`/api/mt5/accounts/${encodeURIComponent(acc.id)}/orders`, {
+        const idempotencyKey = generateIdempotencyKey("ord");
+        appendLog(`Sending TickerAll ${side} ${symbol} (${volume} lots) to ${acc.brokerName}...`);
+        const res = await this.apiRequest(`/api/tickerall/accounts/${encodeURIComponent(acc.id)}/orders`, {
           method: "POST",
+          idempotencyKey,
           body: { symbol, side, volume, stopLoss, takeProfit }
         });
         if (!res.ok) {
-          appendLog(`MT5 order rejected: ${res.message}`, "error");
-          showToast(res.message || "MT5 order failed");
+          appendLog(`TickerAll order rejected: ${res.message}`, "error");
+          showToast(res.message || "TickerAll order failed");
           return res;
         }
-        appendLog(`MT5 ${side} ${symbol} (${volume} lots) executed on ${acc.brokerName}.`, "success");
+        appendLog(`TickerAll ${side} ${symbol} (${volume} lots) executed on ${acc.brokerName}.`, "success");
         showToast(`MT5 ${side} executed`);
-        await this.refreshDashboard(true);
+        await Promise.all([this.refreshDashboard(true), this.loadHistory(true)]);
         return res;
       },
 
@@ -3139,8 +3265,8 @@
         const acc = getActiveMt5Account();
         if (!acc) return;
         const res = await this.apiRequest(
-          `/api/mt5/accounts/${encodeURIComponent(acc.id)}/positions/${encodeURIComponent(ticket)}/close`,
-          { method: "POST", body: { symbol, volume } }
+          `/api/tickerall/accounts/${encodeURIComponent(acc.id)}/positions/${encodeURIComponent(ticket)}/close`,
+          { method: "POST", body: volume ? { volume } : {} }
         );
         if (!res.ok) {
           appendLog(`Close MT5 position #${ticket} failed: ${res.message}`, "error");
@@ -3149,7 +3275,7 @@
         }
         appendLog(`Closed MT5 position #${ticket} (${symbol}).`, "warn");
         showToast(`Closed #${ticket}`);
-        await this.refreshDashboard(true);
+        await Promise.all([this.refreshDashboard(true), this.loadHistory(true)]);
       },
 
       async promptModifyPosition(ticket, symbol, currentSl, currentTp) {
@@ -3159,13 +3285,13 @@
         if (nextSl === null) return;
         const nextTp = window.prompt(`New Take Profit price for #${ticket} (${symbol}):`, currentTp || "");
         if (nextTp === null) return;
-        const body = { symbol };
+        const body = {};
         if (nextSl.trim() !== "") body.stopLoss = Number(nextSl);
         if (nextTp.trim() !== "") body.takeProfit = Number(nextTp);
         if (body.stopLoss === undefined && body.takeProfit === undefined) return;
 
         const res = await this.apiRequest(
-          `/api/mt5/accounts/${encodeURIComponent(acc.id)}/positions/${encodeURIComponent(ticket)}/modify`,
+          `/api/tickerall/accounts/${encodeURIComponent(acc.id)}/positions/${encodeURIComponent(ticket)}/modify`,
           { method: "POST", body }
         );
         if (!res.ok) {
@@ -3185,12 +3311,12 @@
 
       startEa() {
         const acc = getActiveMt5Account();
-        if (!acc) { showToast("Connect an MT5 account first"); return; }
+        if (!acc) { showToast("Connect a TickerAll MT5 account first"); return; }
         if (acc.environment === "LIVE" && !hasPassedTestMode()) {
-          showToast("Complete Test Mode on Demo before running Live MT5 EA");
+          showToast("Complete Demo Verification before running Live MT5 EA");
           return;
         }
-        const guard = checkRiskBeforeTrade("MT5", state.mt5OpenPositions.length, this.getDailyPnl());
+        const guard = checkRiskBeforeTrade("TICKERALL", state.mt5OpenPositions.length, this.getDailyPnl());
         if (!guard.allowed) {
           showToast(guard.reason);
           return;
@@ -3198,23 +3324,23 @@
         state.mt5IsEaRunning = true;
         renderMt5EaState();
         renderUnifiedDashboard();
-        appendLog(`MT5 Auto EA started on ${acc.brokerName} (${state.mt5SelectedSymbol}).`, "success");
+        appendLog(`TickerAll MT5 Auto EA started on ${acc.brokerName} (${state.mt5SelectedSymbol}).`, "success");
         showToast("MT5 Auto EA Running");
         clearInterval(state.mt5EaTimer);
         state.mt5EaTimer = setInterval(async () => {
           if (!state.mt5IsEaRunning) return;
           const activeAcc = getActiveMt5Account();
           if (!activeAcc) { this.stopEa(true); return; }
-          const check = checkRiskBeforeTrade("MT5", state.mt5OpenPositions.length, this.getDailyPnl());
+          const check = checkRiskBeforeTrade("TICKERALL", state.mt5OpenPositions.length, this.getDailyPnl());
           if (!check.allowed) {
             this.stopEa(false);
-            appendLog(`MT5 Auto EA stopped by risk rule: ${check.reason}`, "warn");
+            appendLog(`TickerAll Auto EA stopped by risk rule: ${check.reason}`, "warn");
             return;
           }
           await this.pollTick();
           const tick = state.mt5LiveTick;
           if (!tick || !Number.isFinite(Number(tick.bid))) return;
-          const risk = getCurrentRiskSettings();
+          const risk = getCurrentRiskSettings("TICKERALL");
           await this.placeOrder(Number(tick.ask) >= Number(tick.bid) ? "BUY" : "SELL", {
             volume: Number(risk.defaultLotSize || 0.01)
           });
@@ -3228,19 +3354,20 @@
           state.mt5IsEaRunning = false;
           renderMt5EaState();
           renderUnifiedDashboard();
-          if (!silent) appendLog("MT5 Auto EA paused.", "warn");
+          if (!silent) appendLog("TickerAll MT5 Auto EA paused.", "warn");
         }
       }
     };
+    window.MT5Adapter = TickerAllAdapter;
 
     // =========================================================================
     // ACCOUNT-SPECIFIC RISK MANAGEMENT & EMERGENCY STOP TRADING
     // =========================================================================
     function getActiveAccountRiskKey(providerOverride) {
       const provider = providerOverride || state.activeProvider;
-      if (provider === "MT5") {
+      if (provider === "TICKERALL" || provider === "MT5") {
         const acc = getActiveMt5Account();
-        return sanitizeFirestoreKey(acc ? acc.id : "mt5_default", "mt5_default");
+        return sanitizeFirestoreKey(acc ? acc.id : "tickerall_default", "tickerall_default");
       }
       const login = state.authorizedAccount?.loginId || state.activeLoginId || "deriv_default";
       return sanitizeFirestoreKey(`deriv_${login}`, "deriv_default");
@@ -3265,11 +3392,11 @@
       const risk = getCurrentRiskSettings();
       const scopeLabel = document.getElementById("riskAccountScopeLabel");
       if (scopeLabel) {
-        if (state.activeProvider === "MT5") {
+        if (state.activeProvider === "TICKERALL") {
           const acc = getActiveMt5Account();
           scopeLabel.textContent = acc
             ? `Scope: ${acc.brokerName} (${acc.accountNumberMasked}) • ${acc.environment}`
-            : "Scope: MT5 Account (Connect an MT5 account to bind limits)";
+            : "Scope: TickerAll MT5 (Connect an MT5 account to bind limits)";
         } else {
           const id = state.authorizedAccount?.loginId || state.activeLoginId || "Deriv Default";
           scopeLabel.textContent = `Scope: Deriv (${id}) • ${state.profileMode}`;
@@ -3281,6 +3408,7 @@
       setVal("riskDailyProfitTarget", risk.dailyProfitTarget);
       setVal("riskMaxPositions", risk.maxOpenPositions);
       setVal("riskDefaultLot", risk.defaultLotSize);
+      setVal("riskPercentInput", risk.riskPercent ?? 1.0);
       setVal("riskSlPoints", risk.stopLossPoints);
       setVal("riskTpPoints", risk.takeProfitPoints);
       setVal("riskTrailingStop", risk.trailingStopPoints);
@@ -3291,7 +3419,7 @@
     }
 
     function saveCurrentRiskSettings(emergencyOverride = null) {
-      const provider = state.activeProvider;
+      const provider = state.activeProvider === "TICKERALL" ? "TICKERALL" : "DERIV";
       const accountKey = getActiveAccountRiskKey(provider);
       const current = getCurrentRiskSettings(provider);
       const payload = {
@@ -3301,6 +3429,7 @@
         dailyProfitTarget: Math.max(0, Number(document.getElementById("riskDailyProfitTarget")?.value ?? current.dailyProfitTarget)),
         maxOpenPositions: Math.max(1, Math.min(100, Math.round(Number(document.getElementById("riskMaxPositions")?.value ?? current.maxOpenPositions)))),
         defaultLotSize: Math.max(0.01, Number(document.getElementById("riskDefaultLot")?.value ?? current.defaultLotSize)),
+        riskPercent: Math.min(100, Math.max(0.1, Number(document.getElementById("riskPercentInput")?.value ?? current.riskPercent ?? 1.0))),
         stopLossPoints: Math.max(0, Number(document.getElementById("riskSlPoints")?.value ?? current.stopLossPoints)),
         takeProfitPoints: Math.max(0, Number(document.getElementById("riskTpPoints")?.value ?? current.takeProfitPoints)),
         trailingStopPoints: Math.max(0, Number(document.getElementById("riskTrailingStop")?.value ?? current.trailingStopPoints)),
@@ -3316,7 +3445,7 @@
 
       loadRiskIntoForm();
       if (emergencyOverride === null) {
-        appendLog(`Risk limits saved for ${provider} (${accountKey}).`, "success");
+        appendLog(`Risk limits saved for ${provider} (${accountKey}) — Risk ${payload.riskPercent}%.`, "success");
         showToast("Account risk limits saved");
       }
       return payload;
@@ -3324,7 +3453,7 @@
 
     function triggerEmergencyStop() {
       stopAutoEa(true);
-      MT5Adapter.stopEa(true);
+      TickerAllAdapter.stopEa(true);
       saveCurrentRiskSettings(true);
       appendLog(`EMERGENCY STOP ACTIVATED for ${state.activeProvider} (${getActiveAccountRiskKey()}). All EAs & new orders halted.`, "error");
       showToast("EMERGENCY STOP ACTIVE — Trading Halted");
@@ -3356,7 +3485,7 @@
     }
 
     // =========================================================================
-    // TEST MODE VERIFICATION SUITE (8 REAL CHECKS — UNLOCKS LIVE MT5 ONLY ON PASS)
+    // DEMO VERIFICATION SUITE (8 REAL CHECKS — UNLOCKS LIVE MT5 ONLY ON PASS)
     // =========================================================================
     function renderTestModeChecklist(stepNotes = {}) {
       const container = document.getElementById("testModeChecklist");
@@ -3417,7 +3546,7 @@
         results.derivLoginPassed = Boolean(state.wsAuthorized && state.authorizedAccount?.loginId);
         notes.derivLoginPassed = results.derivLoginPassed
           ? `Authorized ${state.authorizedAccount.loginId}`
-          : "Sign in with Deriv (Option A) first";
+          : "Sign in with Deriv (Option 1) first";
         updateUi();
 
         // 2. Existing Deriv trading readiness (live symbols + live quote + open socket)
@@ -3436,31 +3565,31 @@
         // Pick a Demo MT5 account for tests 3–8 (never executes test orders on LIVE!)
         const demoMt5 = state.mt5Accounts.find(a => a.environment === "DEMO");
         if (!demoMt5) {
-          const msg = "Connect a DEMO MT5 account first (real-money test orders are blocked)";
+          const msg = "Connect a DEMO MT5 account via TickerAll first (real-money test orders are blocked)";
           ["mt5DemoConnectPassed", "mt5AccountInfoPassed", "mt5PricePassed", "mt5DemoOrderPassed", "mt5PositionMonitorPassed", "mt5ReconnectPassed"]
             .forEach(k => { results[k] = false; notes[k] = msg; });
           updateUi();
         } else {
-          // 3. MT5 Demo connect / reconnect validation
+          // 3. TickerAll Demo connect / reconnect validation
           notes.mt5DemoConnectPassed = "RUNNING"; updateUi();
-          const connRes = await MT5Adapter.apiRequest(`/api/mt5/accounts/${encodeURIComponent(demoMt5.id)}/reconnect`, { method: "POST" });
+          const connRes = await TickerAllAdapter.apiRequest(`/api/tickerall/accounts/${encodeURIComponent(demoMt5.id)}/reconnect`, { method: "POST" });
           results.mt5DemoConnectPassed = Boolean(connRes.ok);
-          notes.mt5DemoConnectPassed = connRes.ok ? `Connected ${demoMt5.brokerName} DEMO` : (connRes.message || "Bridge connect failed");
+          notes.mt5DemoConnectPassed = connRes.ok ? `Connected ${demoMt5.brokerName} DEMO` : (connRes.message || "TickerAll session connect failed");
           updateUi();
 
-          // 4. MT5 Account Info & Balance/Equity retrieval
+          // 4. TickerAll Account Info & Balance/Equity retrieval
           notes.mt5AccountInfoPassed = "RUNNING"; updateUi();
-          const dashRes = await MT5Adapter.apiRequest(`/api/mt5/accounts/${encodeURIComponent(demoMt5.id)}/dashboard`);
+          const dashRes = await TickerAllAdapter.apiRequest(`/api/tickerall/accounts/${encodeURIComponent(demoMt5.id)}/dashboard`);
           results.mt5AccountInfoPassed = Boolean(dashRes.ok && (dashRes.accountInfo?.ok || dashRes.balanceEquity?.ok));
           notes.mt5AccountInfoPassed = results.mt5AccountInfoPassed
             ? "Account info & balance retrieved"
-            : (dashRes.accountInfo?.message || dashRes.message || "Account info unavailable");
+            : (dashRes.message || "Account info unavailable");
           updateUi();
 
-          // 5. MT5 Live Price retrieval
+          // 5. TickerAll Live Price retrieval
           notes.mt5PricePassed = "RUNNING"; updateUi();
           const sym = state.mt5SelectedSymbol || "XAUUSD";
-          const priceRes = await MT5Adapter.apiRequest(`/api/mt5/accounts/${encodeURIComponent(demoMt5.id)}/prices/${encodeURIComponent(sym)}`);
+          const priceRes = await TickerAllAdapter.apiRequest(`/api/tickerall/accounts/${encodeURIComponent(demoMt5.id)}/prices/${encodeURIComponent(sym)}`);
           const hasBidAsk = Boolean(priceRes.ok && Number(priceRes.data?.bid) > 0 && Number(priceRes.data?.ask) > 0);
           results.mt5PricePassed = hasBidAsk;
           notes.mt5PricePassed = hasBidAsk
@@ -3468,10 +3597,11 @@
             : (priceRes.message || "Live Bid/Ask unavailable");
           updateUi();
 
-          // 6. MT5 Demo Market Order execution (strictly DEMO account, minimum 0.01 lot)
+          // 6. TickerAll Demo Market Order execution (strictly DEMO account, minimum 0.01 lot)
           notes.mt5DemoOrderPassed = "RUNNING"; updateUi();
-          const orderRes = await MT5Adapter.apiRequest(`/api/mt5/accounts/${encodeURIComponent(demoMt5.id)}/orders`, {
+          const orderRes = await TickerAllAdapter.apiRequest(`/api/tickerall/accounts/${encodeURIComponent(demoMt5.id)}/orders`, {
             method: "POST",
+            idempotencyKey: generateIdempotencyKey("demo_test"),
             body: { symbol: sym, side: "BUY", volume: 0.01 }
           });
           results.mt5DemoOrderPassed = Boolean(orderRes.ok);
@@ -3480,20 +3610,20 @@
             : (orderRes.message || "Demo order failed");
           updateUi();
 
-          // 7. MT5 Position monitoring
+          // 7. TickerAll Position monitoring
           notes.mt5PositionMonitorPassed = "RUNNING"; updateUi();
-          const posDashRes = await MT5Adapter.apiRequest(`/api/mt5/accounts/${encodeURIComponent(demoMt5.id)}/dashboard`);
-          results.mt5PositionMonitorPassed = Boolean(posDashRes.ok && posDashRes.positions?.ok);
+          const posDashRes = await TickerAllAdapter.apiRequest(`/api/tickerall/accounts/${encodeURIComponent(demoMt5.id)}/dashboard`);
+          results.mt5PositionMonitorPassed = Boolean(posDashRes.ok && (posDashRes.positionsStatus?.ok || Array.isArray(posDashRes.positions)));
           notes.mt5PositionMonitorPassed = results.mt5PositionMonitorPassed
             ? "Open positions endpoint verified"
-            : (posDashRes.positions?.message || posDashRes.message || "Position monitor unavailable");
+            : (posDashRes.message || "Position monitor unavailable");
           updateUi();
 
-          // 8. MT5 Disconnect & Reconnect verification
+          // 8. TickerAll Disconnect & Reconnect verification
           notes.mt5ReconnectPassed = "RUNNING"; updateUi();
-          const discRes = await MT5Adapter.apiRequest(`/api/mt5/accounts/${encodeURIComponent(demoMt5.id)}/disconnect`, { method: "POST" });
+          const discRes = await TickerAllAdapter.apiRequest(`/api/tickerall/accounts/${encodeURIComponent(demoMt5.id)}/disconnect`, { method: "POST" });
           const recRes = discRes.ok
-            ? await MT5Adapter.apiRequest(`/api/mt5/accounts/${encodeURIComponent(demoMt5.id)}/reconnect`, { method: "POST" })
+            ? await TickerAllAdapter.apiRequest(`/api/tickerall/accounts/${encodeURIComponent(demoMt5.id)}/reconnect`, { method: "POST" })
             : { ok: false, message: discRes.message };
           results.mt5ReconnectPassed = Boolean(discRes.ok && recRes.ok);
           notes.mt5ReconnectPassed = results.mt5ReconnectPassed
@@ -3518,8 +3648,8 @@
           try { window.AndroidTradingBridge.recordVerificationRun(JSON.stringify(recordPayload)); } catch {}
         }
 
-        appendLog(`Test Mode suite complete: ${summary}.${results.allPassed ? " LIVE MT5 trading unlocked." : " LIVE MT5 remains locked."}`, results.allPassed ? "success" : "warn");
-        showToast(results.allPassed ? "All 8 tests passed! Live MT5 unlocked." : `Test Mode: ${summary}`);
+        appendLog(`Demo Verification complete: ${summary}.${results.allPassed ? " LIVE MT5 trading unlocked." : " LIVE MT5 remains locked."}`, results.allPassed ? "success" : "warn");
+        showToast(results.allPassed ? "All 8 tests passed! Live MT5 unlocked." : `Demo Verification: ${summary}`);
       } finally {
         state.testModeInProgress = false;
         if (btn) { btn.disabled = false; btn.textContent = "Run 8 Tests"; }
@@ -3619,19 +3749,20 @@
         eaEl.className = "stat-value-sm" + (risk.emergencyStopActive ? " neg" : state.isEaRunning ? " pos" : "");
       } else {
         const acc = getActiveMt5Account();
-        const risk = getCurrentRiskSettings("MT5");
-        const be = state.mt5Dashboard?.balanceEquity?.data || state.mt5Dashboard?.accountInfo?.data || {};
+        const risk = getCurrentRiskSettings("TICKERALL");
+        const be = state.mt5Dashboard?.metrics || state.mt5Dashboard?.balanceEquity?.data || state.mt5Dashboard?.accountInfo?.data || {};
         const currency = be.currency || "USD";
-        const balance = Number(be.balance);
-        const equity = Number(be.equity);
-        const freeMargin = Number(be.freeMargin ?? be.free_margin ?? be.margin_free);
-        const dailyPnl = MT5Adapter.getDailyPnl();
+        const balance = be.balance !== null && be.balance !== undefined ? Number(be.balance) : NaN;
+        const equity = be.equity !== null && be.equity !== undefined ? Number(be.equity) : NaN;
+        const freeMarginRaw = be.freeMargin ?? be.free_margin ?? be.margin_free;
+        const freeMargin = freeMarginRaw !== null && freeMarginRaw !== undefined ? Number(freeMarginRaw) : NaN;
+        const dailyPnl = TickerAllAdapter.getDailyPnl();
         const healthy = Boolean(state.mt5Dashboard?.ok && acc?.connectionStatus === "CONNECTED");
 
-        titleEl.textContent = acc ? `${acc.brokerName} (MT5)` : "Other Brokers (MT5) — Not Connected";
+        titleEl.textContent = acc ? `${acc.brokerName} (${(acc.platform || "mt5").toUpperCase()})` : "TickerAll — Universal MT5";
         metaEl.textContent = acc
-          ? `Provider: MT5 • ${acc.accountNumberMasked} @ ${acc.server}`
-          : "Provider: MT5 • Add an MT5 broker account below";
+          ? `Provider: TICKERALL • ${acc.accountNumberMasked} @ ${acc.server}`
+          : "Provider: TICKERALL • Connect an MT5 broker account below";
         envBadge.textContent = acc ? acc.environment : state.mt5Env;
         envBadge.className = `badge ${(acc ? acc.environment : state.mt5Env) === "DEMO" ? "badge-demo" : "badge-live"}`;
         healthBadge.textContent = acc ? (healthy ? "HEALTHY" : acc.connectionStatus || "UNVERIFIED") : "OFFLINE";
@@ -3656,7 +3787,7 @@
       const homeBadge = document.getElementById("homeAccountBadge");
       const activeMt5 = getActiveMt5Account();
 
-      if (state.activeProvider === "MT5" && activeMt5) {
+      if (state.activeProvider === "TICKERALL" && activeMt5) {
         const connected = activeMt5.connectionStatus === "CONNECTED";
         pill?.classList.toggle("connected", connected);
         dot?.classList.toggle("connected", connected);
@@ -3774,13 +3905,14 @@
       renderMt5EaState();
 
       if (state.mt5Accounts.length === 0) {
-        container.innerHTML = `<div class="empty-state">No MT5 broker accounts added yet. Connect JustMarkets, Exness, XM, Valetax, IC Markets, or any MT5 broker above.</div>`;
+        container.innerHTML = `<div class="empty-state">No TickerAll MT5 accounts added yet. Connect JustMarkets, Exness, XM, Valetax, IC Markets, or any MT5 broker above.</div>`;
         return;
       }
 
       container.innerHTML = state.mt5Accounts.map(acc => {
         const isActive = acc.id === state.activeMt5AccountId;
         const isConnected = acc.connectionStatus === "CONNECTED";
+        const taBadge = acc.tickerallAccountId ? ` • ${String(acc.tickerallAccountId).slice(0, 14)}` : "";
         return `
           <div class="list-row" style="${isActive ? "border-color: var(--accent-1);" : ""}">
             <div class="list-main">
@@ -3790,15 +3922,15 @@
                 <span class="badge ${isConnected ? "badge-demo" : "badge-accent"}">${escapeHtml(acc.connectionStatus || "DISCONNECTED")}</span>
                 ${isActive ? `<span class="badge badge-accent">ACTIVE</span>` : ""}
               </div>
-              <div class="list-meta">${escapeHtml(acc.accountNumberMasked)} • ${escapeHtml(acc.server)} • Encrypted Vault</div>
+              <div class="list-meta">${escapeHtml(acc.accountNumberMasked)} • ${escapeHtml(acc.server)} • ${(acc.platform || "mt5").toUpperCase()}${escapeHtml(taBadge)}</div>
               ${acc.lastError ? `<div class="list-meta neg">${escapeHtml(acc.lastError)}</div>` : ""}
             </div>
             <div class="list-right">
-              ${!isActive ? `<button class="btn btn-secondary btn-sm" type="button" onclick="MT5Adapter.selectAccount('${escapeHtml(acc.id)}')">Use</button>` : ""}
+              ${!isActive ? `<button class="btn btn-secondary btn-sm" type="button" onclick="TickerAllAdapter.selectAccount('${escapeHtml(acc.id)}')">Use</button>` : ""}
               ${isConnected
-                ? `<button class="btn btn-secondary btn-sm" type="button" onclick="MT5Adapter.disconnectAccount('${escapeHtml(acc.id)}')">Disconnect</button>`
-                : `<button class="btn btn-secondary btn-sm" type="button" onclick="MT5Adapter.reconnectAccount('${escapeHtml(acc.id)}')">Reconnect</button>`}
-              <button class="btn btn-danger-outline btn-sm" type="button" onclick="MT5Adapter.deleteAccount('${escapeHtml(acc.id)}')">Remove</button>
+                ? `<button class="btn btn-secondary btn-sm" type="button" onclick="TickerAllAdapter.disconnectAccount('${escapeHtml(acc.id)}')">Disconnect</button>`
+                : `<button class="btn btn-secondary btn-sm" type="button" onclick="TickerAllAdapter.reconnectAccount('${escapeHtml(acc.id)}')">Reconnect</button>`}
+              <button class="btn btn-danger-outline btn-sm" type="button" onclick="TickerAllAdapter.deleteAccount('${escapeHtml(acc.id)}')">Remove</button>
             </div>
           </div>
         `;
@@ -3812,18 +3944,18 @@
       if (!container) return;
 
       if (state.mt5OpenPositions.length === 0) {
-        container.innerHTML = `<div class="empty-state">${getActiveMt5Account() ? "No open MT5 positions reported by bridge." : "Connect an MT5 account to monitor live positions."}</div>`;
+        container.innerHTML = `<div class="empty-state">${getActiveMt5Account() ? "No open MT5 positions reported by TickerAll." : "Connect a TickerAll MT5 account to monitor live positions."}</div>`;
         return;
       }
 
       container.innerHTML = state.mt5OpenPositions.map(p => {
         const ticket = String(p.ticket ?? p.id ?? p.position ?? "");
         const symbol = String(p.symbol || "");
-        const side = String(p.type ?? p.side ?? "OPEN").toUpperCase();
+        const side = String(p.side ?? p.type ?? "OPEN").toUpperCase();
         const volume = Number(p.volume || p.lots || 0);
         const pnl = Number(p.profit || 0);
-        const sl = p.sl ?? p.stopLoss ?? "";
-        const tp = p.tp ?? p.takeProfit ?? "";
+        const sl = p.stopLoss ?? p.sl ?? "";
+        const tp = p.takeProfit ?? p.tp ?? "";
         return `
           <div class="list-row">
             <div class="list-main">
@@ -3836,8 +3968,44 @@
             </div>
             <div class="list-right">
               <strong class="${pnl >= 0 ? "pos" : "neg"}">${formatMoney(pnl, "USD", true)}</strong>
-              <button class="btn btn-secondary btn-sm" type="button" onclick="MT5Adapter.promptModifyPosition('${escapeHtml(ticket)}','${escapeHtml(symbol)}','${escapeHtml(sl)}','${escapeHtml(tp)}')">SL/TP</button>
-              <button class="btn btn-danger-outline btn-sm" type="button" onclick="MT5Adapter.closePosition('${escapeHtml(ticket)}','${escapeHtml(symbol)}',${volume})">Close</button>
+              <button class="btn btn-secondary btn-sm" type="button" onclick="TickerAllAdapter.promptModifyPosition('${escapeHtml(ticket)}','${escapeHtml(symbol)}','${escapeHtml(sl)}','${escapeHtml(tp)}')">SL/TP</button>
+              <button class="btn btn-danger-outline btn-sm" type="button" onclick="TickerAllAdapter.closePosition('${escapeHtml(ticket)}','${escapeHtml(symbol)}',${volume})">Close</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderMt5History() {
+      const container = document.getElementById("mt5HistoryList");
+      const countEl = document.getElementById("mt5HistoryCount");
+      if (countEl) countEl.textContent = String(state.mt5History.length);
+      if (!container) return;
+
+      if (state.mt5History.length === 0) {
+        container.innerHTML = `<div class="empty-state">${getActiveMt5Account() ? "No closed TickerAll MT5 trades loaded yet. Tap Sync History." : "Connect a TickerAll MT5 account to view trading history."}</div>`;
+        return;
+      }
+
+      container.innerHTML = state.mt5History.slice(0, 25).map(item => {
+        const symbol = String(item.symbol || "MT5");
+        const side = String(item.side ?? item.type ?? "DEAL").toUpperCase();
+        const vol = Number(item.volume ?? item.lots ?? 0);
+        const profit = Number(item.profit ?? item.netProfit ?? 0);
+        const ticket = String(item.ticket ?? item.dealId ?? item.orderId ?? item.id ?? "");
+        const ts = item.closeTime ?? item.time ?? item.brokerCloseTime ?? "";
+        return `
+          <div class="list-row">
+            <div class="list-main">
+              <div class="list-title">
+                <span>${escapeHtml(symbol)}</span>
+                <span class="badge badge-accent">${escapeHtml(side)}</span>
+                ${vol ? `<span class="list-meta">${vol} lots</span>` : ""}
+              </div>
+              <div class="list-meta">${ticket ? `#${escapeHtml(ticket)}` : ""}${ts ? ` • ${escapeHtml(String(ts).slice(0, 19))}` : ""}</div>
+            </div>
+            <div class="list-right">
+              <strong class="${profit >= 0 ? "pos" : "neg"}">${formatMoney(profit, "USD", true)}</strong>
             </div>
           </div>
         `;
@@ -3969,6 +4137,7 @@
       renderLinkedMt5Accounts();
       renderMt5AccountsList();
       renderMt5OpenPositions();
+      renderMt5History();
       renderProfitTable();
       renderTestModeChecklist();
       renderUnifiedDashboard();
@@ -3978,7 +4147,7 @@
     async function shareApp() {
       const shareData = {
         title: "AXUUSD_SCALPER PRO",
-        text: "Trade & monitor Deriv + Multi-Broker MT5 on Web or Android:",
+        text: "Trade & monitor Deriv + TickerAll Universal MT5 on Web or Android:",
         url: window.location.origin + window.location.pathname
       };
       try {
