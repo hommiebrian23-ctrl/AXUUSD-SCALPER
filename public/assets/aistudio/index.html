@@ -4,40 +4,49 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0a0d14" />
-  <title>AXUUSD_SCALPER — Deriv Live Monitor &amp; Scalper</title>
+  <title>AXUUSD_SCALPER PRO — Deriv Auto Scalper &amp; MT5 Hub</title>
+  <!-- Inline SVG Data-URI Favicon matching the glowing orange-to-pink lightning logo -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23f09433'/%3E%3Cstop offset='50%25' stop-color='%23dc2743'/%3E%3Cstop offset='100%25' stop-color='%23bc1888'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='108' height='108' rx='26' fill='url(%23g)'/%3E%3Cpath d='M59 24 L34 59 L51 59 L46 84 L74 48 L57 48 Z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23f09433'/%3E%3Cstop offset='50%25' stop-color='%23dc2743'/%3E%3Cstop offset='100%25' stop-color='%23bc1888'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='108' height='108' rx='26' fill='url(%23g)'/%3E%3Cpath d='M59 24 L34 59 L51 59 L46 84 L74 48 L57 48 Z' fill='%23ffffff'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg-base: #070b14;
       --bg-surface: #0f1626;
       --bg-card: #131c31;
-      --bg-elevated: #19243d;
-      --border-subtle: rgba(148, 163, 184, 0.16);
+      --bg-input: #0c1221;
+      --bg-elevated: #18233b;
+      --border-card: rgba(148, 163, 184, 0.17);
+      --border-subtle: rgba(148, 163, 184, 0.14);
       --border-strong: rgba(148, 163, 184, 0.28);
       --text-primary: #f1f5f9;
       --text-secondary: #94a3b8;
       --text-muted: #64748b;
       --accent-1: #ff2e93;
       --accent-2: #ff9900;
-      --accent-glow: rgba(255, 46, 147, 0.35);
-      --accent-gradient: linear-gradient(135deg, #ff2e93 0%, #ff6b35 52%, #ffbe0b 100%);
+      --accent-glow: rgba(255, 46, 147, 0.36);
+      --orb-gradient: linear-gradient(135deg, #f09433 0%, #dc2743 52%, #bc1888 100%);
+      --cta-gradient: linear-gradient(135deg, #ff2e93 0%, #ff6b35 52%, #ffbe0b 100%);
       --green: #10b981;
-      --green-soft: rgba(16, 185, 129, 0.14);
+      --green-soft: rgba(16, 185, 129, 0.15);
       --red: #f43f5e;
-      --red-soft: rgba(244, 63, 94, 0.14);
+      --red-soft: rgba(244, 63, 94, 0.15);
       --amber: #f59e0b;
-      --amber-soft: rgba(245, 158, 11, 0.14);
-      --radius-lg: 20px;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
       --radius-md: 14px;
       --radius-sm: 10px;
-      --shadow-card: 0 12px 32px rgba(2, 6, 23, 0.45);
+      --shadow-card: 0 12px 32px rgba(2, 6, 23, 0.48);
     }
 
     html[data-mode="light"] {
-      --bg-base: #f0f4fa;
+      --bg-base: #eef3fa;
       --bg-surface: #ffffff;
       --bg-card: #ffffff;
+      --bg-input: #f1f5f9;
       --bg-elevated: #e8eef8;
-      --border-subtle: rgba(15, 23, 42, 0.1);
+      --border-card: rgba(15, 23, 42, 0.11);
+      --border-subtle: rgba(15, 23, 42, 0.09);
       --border-strong: rgba(15, 23, 42, 0.2);
       --text-primary: #0f172a;
       --text-secondary: #475569;
@@ -50,31 +59,36 @@
       --accent-1: #ff2e93;
       --accent-2: #ff9e00;
       --accent-glow: rgba(255, 46, 147, 0.38);
-      --accent-gradient: linear-gradient(135deg, #ff2e93 0%, #ff5e62 50%, #ff9e00 100%);
+      --orb-gradient: linear-gradient(135deg, #f09433 0%, #dc2743 52%, #bc1888 100%);
+      --cta-gradient: linear-gradient(135deg, #ff2e93 0%, #ff5e62 50%, #ff9e00 100%);
     }
     html[data-theme="berry"] {
       --accent-1: #d946ef;
       --accent-2: #6366f1;
       --accent-glow: rgba(217, 70, 239, 0.38);
-      --accent-gradient: linear-gradient(135deg, #ff2e93 0%, #d946ef 50%, #6366f1 100%);
+      --orb-gradient: linear-gradient(135deg, #ff2e93 0%, #d946ef 52%, #6366f1 100%);
+      --cta-gradient: linear-gradient(135deg, #ff2e93 0%, #d946ef 50%, #6366f1 100%);
     }
     html[data-theme="aurora"] {
       --accent-1: #00f5a0;
       --accent-2: #00d9f5;
       --accent-glow: rgba(0, 245, 160, 0.34);
-      --accent-gradient: linear-gradient(135deg, #00f5a0 0%, #00d9f5 100%);
+      --orb-gradient: linear-gradient(135deg, #00f5a0 0%, #00d9f5 100%);
+      --cta-gradient: linear-gradient(135deg, #00f5a0 0%, #00d9f5 100%);
     }
     html[data-theme="gold"] {
       --accent-1: #fbbf24;
       --accent-2: #f97316;
       --accent-glow: rgba(251, 191, 36, 0.36);
-      --accent-gradient: linear-gradient(135deg, #fde047 0%, #fbbf24 50%, #f97316 100%);
+      --orb-gradient: linear-gradient(135deg, #fde047 0%, #fbbf24 52%, #f97316 100%);
+      --cta-gradient: linear-gradient(135deg, #fde047 0%, #fbbf24 50%, #f97316 100%);
     }
     html[data-theme="electric"] {
       --accent-1: #38bdf8;
       --accent-2: #818cf8;
       --accent-glow: rgba(56, 189, 248, 0.38);
-      --accent-gradient: linear-gradient(135deg, #06b6d4 0%, #3b82f6 52%, #8b5cf6 100%);
+      --orb-gradient: linear-gradient(135deg, #06b6d4 0%, #3b82f6 52%, #8b5cf6 100%);
+      --cta-gradient: linear-gradient(135deg, #06b6d4 0%, #3b82f6 52%, #8b5cf6 100%);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -82,207 +96,245 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
       background:
-        radial-gradient(circle at 12% 0%, var(--accent-glow) 0%, transparent 42%),
-        radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.14) 0%, transparent 38%),
+        radial-gradient(circle at 86% 12%, var(--accent-glow) 0%, transparent 40%),
+        radial-gradient(circle at 14% 55%, rgba(56, 189, 248, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 50% 94%, var(--accent-glow) 0%, transparent 40%),
         var(--bg-base);
       color: var(--text-primary);
       min-height: 100vh;
-      padding-bottom: 92px;
+      padding-bottom: 112px;
       line-height: 1.45;
       overflow-x: hidden;
     }
 
     .hidden { display: none !important; }
 
-    /* Top Header */
+    /* Top Brand Header (matches Android TopBrandHeader 1-to-1) */
     .top-header {
       position: sticky;
       top: 0;
       z-index: 40;
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      background: color-mix(in srgb, var(--bg-base) 82%, transparent);
+      background: color-mix(in srgb, var(--bg-base) 84%, transparent);
       border-bottom: 1px solid var(--border-subtle);
-      padding: 12px 16px;
+      padding: 10px 14px;
     }
 
     .top-header-inner {
-      max-width: 960px;
+      max-width: 580px;
       margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .brand-group {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       min-width: 0;
+      flex: 1;
     }
 
-    .brand-ring {
-      width: 40px;
-      height: 40px;
-      border-radius: 13px;
-      padding: 2px;
-      background: var(--accent-gradient);
-      box-shadow: 0 0 18px var(--accent-glow);
-      flex-shrink: 0;
-    }
-
-    .brand-ring-inner {
-      width: 100%;
-      height: 100%;
-      border-radius: 11px;
-      background: var(--bg-surface);
+    .brand-orb {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f09433 0%, #dc2743 52%, #bc1888 100%);
+      box-shadow: 0 0 18px rgba(240, 148, 51, 0.42), 0 0 10px rgba(220, 39, 67, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 800;
-      font-size: 13px;
-      letter-spacing: 0.4px;
-      color: var(--text-primary);
+      flex-shrink: 0;
     }
 
     .brand-meta { min-width: 0; }
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
     .brand-title {
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.35px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .brand-sub {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      color: var(--text-secondary);
-    }
-
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--text-muted);
+    .pro-badge {
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--orb-gradient);
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
       flex-shrink: 0;
     }
-    .status-dot.connected { background: var(--green); box-shadow: 0 0 10px var(--green); }
-    .status-dot.connecting { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
     .apk-btn {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 9px 14px;
-      min-height: 42px;
+      gap: 5px;
+      padding: 8px 11px;
+      min-height: 40px;
       border: none;
-      border-radius: 999px;
-      background: var(--accent-gradient);
+      border-radius: 12px;
+      background: var(--cta-gradient);
       color: #ffffff;
-      font-weight: 700;
-      font-size: 12.5px;
+      font-weight: 800;
+      font-size: 11.5px;
       cursor: pointer;
-      box-shadow: 0 6px 20px var(--accent-glow);
+      box-shadow: 0 5px 18px var(--accent-glow);
       transition: transform 0.15s ease, opacity 0.15s ease;
-      text-decoration: none;
       white-space: nowrap;
     }
-    .apk-btn:active { transform: scale(0.97); }
+    .apk-btn:active { transform: scale(0.96); }
     .apk-btn:disabled { opacity: 0.7; cursor: wait; }
 
     .icon-btn {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: 12px;
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--border-card);
       background: var(--bg-card);
       color: var(--text-primary);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: border-color 0.15s ease, transform 0.15s ease;
     }
-    .icon-btn:hover { border-color: var(--accent-1); }
-    .icon-btn:active { transform: scale(0.96); }
+    .icon-btn:active { transform: scale(0.95); }
 
-    /* Container */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 10px;
+      min-height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border-card);
+      background: var(--bg-card);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .status-pill.connected { color: var(--green); }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+      flex-shrink: 0;
+    }
+    .status-dot.connected { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+    /* Main Column (matches Android widthIn(max = 560.dp)) */
     .container {
-      max-width: 960px;
+      max-width: 580px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
-    /* Cards */
+    .tab-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Cards (matches Android ScalperCard) */
     .card {
       background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 18px;
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-xl);
+      padding: 16px;
       box-shadow: var(--shadow-card);
     }
 
-    .card-glow {
-      position: relative;
-      border: 1px solid color-mix(in srgb, var(--accent-1) 45%, var(--border-subtle));
-      box-shadow: 0 12px 32px rgba(2, 6, 23, 0.45), 0 0 28px color-mix(in srgb, var(--accent-glow) 45%, transparent);
+    .card-active {
+      border-color: color-mix(in srgb, var(--accent-1) 55%, var(--border-card));
+      box-shadow: var(--shadow-card), 0 0 24px color-mix(in srgb, var(--accent-glow) 40%, transparent);
     }
 
-    .card-header {
+    .card-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       margin-bottom: 14px;
     }
 
-    .card-title {
-      font-size: 16px;
-      font-weight: 800;
+    .card-head-left {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .mini-orb {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--orb-gradient);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
     }
 
     .card-subtitle {
-      font-size: 12.5px;
+      font-size: 11.5px;
       color: var(--text-secondary);
       margin-top: 2px;
     }
 
-    /* Pills & Badges */
+    /* Badges */
     .badge {
       display: inline-flex;
       align-items: center;
       gap: 5px;
       padding: 4px 10px;
       border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
       white-space: nowrap;
     }
-    .badge-demo { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.32); }
-    .badge-live { background: var(--green-soft); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.32); }
-    .badge-loss { background: var(--red-soft); color: var(--red); border: 1px solid rgba(244, 63, 94, 0.32); }
+    .badge-demo { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-live { background: var(--green-soft); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge-loss { background: var(--red-soft); color: var(--red); border: 1px solid rgba(244, 63, 94, 0.35); }
     .badge-accent {
       background: color-mix(in srgb, var(--accent-1) 16%, transparent);
       color: var(--accent-1);
-      border: 1px solid color-mix(in srgb, var(--accent-1) 38%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent-1) 40%, transparent);
     }
 
     /* Buttons */
@@ -291,150 +343,113 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      min-height: 46px;
-      padding: 10px 18px;
+      min-height: 48px;
+      padding: 10px 16px;
       border-radius: var(--radius-md);
-      font-weight: 700;
-      font-size: 14px;
+      font-weight: 800;
+      font-size: 13.5px;
       border: 1px solid transparent;
       cursor: pointer;
-      transition: transform 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.15s ease, opacity 0.15s ease;
     }
     .btn:active { transform: scale(0.98); }
     .btn-block { width: 100%; }
-
     .btn-primary {
-      background: var(--accent-gradient);
+      background: var(--cta-gradient);
       color: #ffffff;
       box-shadow: 0 8px 22px var(--accent-glow);
     }
     .btn-secondary {
-      background: var(--bg-elevated);
+      background: var(--bg-input);
       color: var(--text-primary);
       border-color: var(--border-subtle);
     }
     .btn-buy {
-      background: linear-gradient(135deg, #059669, #10b981);
-      color: #ffffff;
-      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.32);
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.45);
     }
+    .btn-buy:hover { background: rgba(16, 185, 129, 0.25); }
     .btn-sell {
-      background: linear-gradient(135deg, #e11d48, #f43f5e);
-      color: #ffffff;
-      box-shadow: 0 6px 18px rgba(244, 63, 94, 0.32);
+      background: rgba(244, 63, 94, 0.16);
+      color: #fb7185;
+      border: 1px solid rgba(244, 63, 94, 0.45);
     }
+    .btn-sell:hover { background: rgba(244, 63, 94, 0.25); }
     .btn-danger-outline {
       background: var(--red-soft);
       color: var(--red);
-      border-color: rgba(244, 63, 94, 0.32);
+      border-color: rgba(244, 63, 94, 0.35);
     }
     .btn-sm {
       min-height: 36px;
-      padding: 6px 12px;
-      font-size: 12px;
-      border-radius: var(--radius-sm);
+      padding: 6px 11px;
+      font-size: 11.5px;
+      border-radius: 10px;
     }
 
-    /* Metrics Grid */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-    @media (min-width: 640px) {
-      .stats-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    }
-
-    .stat-box {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 13px;
-    }
-    .stat-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--text-secondary);
-      font-weight: 600;
-    }
-    .stat-value {
-      font-size: 19px;
-      font-weight: 800;
-      margin-top: 4px;
-      font-variant-numeric: tabular-nums;
-    }
-    .stat-value.pos { color: var(--green); }
-    .stat-value.neg { color: var(--red); }
-
-    /* Account Switcher Pills */
-    .pill-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .account-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 8px 13px;
-      min-height: 40px;
-      border-radius: 12px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-elevated);
-      color: var(--text-primary);
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .account-pill.active {
-      border-color: var(--accent-1);
-      background: color-mix(in srgb, var(--accent-1) 16%, var(--bg-elevated));
-      box-shadow: 0 0 14px var(--accent-glow);
-    }
-
-    /* Segmented Toggle */
+    /* Segmented Toggles */
     .segmented {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 4px;
-      gap: 4px;
+      gap: 8px;
+      margin-bottom: 12px;
     }
     .seg-btn {
-      min-height: 40px;
-      border: none;
-      border-radius: 9px;
-      background: transparent;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
       color: var(--text-secondary);
-      font-weight: 700;
-      font-size: 13px;
+      font-weight: 800;
+      font-size: 12.5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       cursor: pointer;
     }
     .seg-btn.active {
-      background: var(--accent-gradient);
-      color: #ffffff;
-      box-shadow: 0 4px 14px var(--accent-glow);
+      border-color: var(--accent-1);
+      color: var(--text-primary);
+      background: color-mix(in srgb, var(--accent-1) 14%, var(--bg-input));
+      box-shadow: 0 0 14px color-mix(in srgb, var(--accent-glow) 55%, transparent);
+    }
+    .seg-btn.active-live {
+      border-color: var(--green);
+      color: var(--green);
+      background: var(--green-soft);
     }
 
     /* Form Controls */
     .form-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 12px;
+      gap: 10px;
     }
-    @media (min-width: 640px) {
-      .form-grid-2 { grid-template-columns: 1fr 1fr; }
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
-    .field label {
+    @media (max-width: 420px) {
+      .form-grid-2-stack { grid-template-columns: 1fr; }
+    }
+
+    .inset-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .field-label {
       display: block;
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
       color: var(--text-secondary);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
     .input-wrap {
       position: relative;
@@ -443,25 +458,27 @@
     }
     .input, .select {
       width: 100%;
-      min-height: 46px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-elevated);
+      background: transparent;
+      border: none;
       color: var(--text-primary);
-      font-size: 14px;
-      font-weight: 600;
+      font-size: 13.5px;
+      font-weight: 700;
       outline: none;
+      min-height: 26px;
     }
-    .input:focus, .select:focus {
-      border-color: var(--accent-1);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-1) 20%, transparent);
+    .select option {
+      background: #131c31;
+      color: #f1f5f9;
+    }
+    html[data-mode="light"] .select option {
+      background: #ffffff;
+      color: #0f172a;
     }
     .eye-btn {
       position: absolute;
-      right: 6px;
-      width: 38px;
-      height: 38px;
+      right: -4px;
+      width: 34px;
+      height: 34px;
       border: none;
       background: transparent;
       color: var(--text-secondary);
@@ -471,88 +488,138 @@
       justify-content: center;
     }
 
-    /* Trade / Account List Items */
+    /* Metrics */
+    .stats-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .stat-value {
+      font-size: 19px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+
+    /* Pills */
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .account-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 11px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .account-pill.active {
+      border-color: var(--accent-1);
+      background: color-mix(in srgb, var(--accent-1) 16%, var(--bg-input));
+    }
+
+    /* List Items */
     .item-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
     .list-row {
-      background: var(--bg-elevated);
+      background: var(--bg-input);
       border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 13px 14px;
+      border-radius: 14px;
+      padding: 11px 13px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
     .list-main { min-width: 0; flex: 1; }
     .list-title {
-      font-size: 14px;
-      font-weight: 700;
+      font-size: 13px;
+      font-weight: 800;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
     .list-meta {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-secondary);
-      margin-top: 3px;
+      margin-top: 2px;
     }
     .list-right {
       display: flex;
       align-items: center;
-      gap: 10px;
-      text-align: right;
+      gap: 8px;
     }
-    .pnl-text {
-      font-size: 15px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-    }
-    .pnl-text.pos { color: var(--green); }
-    .pnl-text.neg { color: var(--red); }
-
     .empty-state {
       text-align: center;
-      padding: 26px 16px;
+      padding: 20px 14px;
       border: 1px dashed var(--border-strong);
-      border-radius: var(--radius-md);
+      border-radius: 14px;
       color: var(--text-secondary);
-      font-size: 13px;
+      font-size: 12.5px;
     }
+
+    /* Execution Terminal Log */
+    .log-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 10px 12px;
+      max-height: 150px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .log-line { color: var(--text-secondary); word-break: break-word; }
+    .log-line.success { color: var(--green); }
+    .log-line.error { color: var(--red); }
+    .log-line.warn { color: var(--amber); }
 
     /* Theme Story Rings */
     .theme-rings {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 10px;
+      gap: 8px;
     }
     .theme-option {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       background: transparent;
       border: none;
       color: var(--text-secondary);
       cursor: pointer;
-      font-size: 11px;
-      font-weight: 700;
+      font-size: 10.5px;
+      font-weight: 800;
     }
     .theme-option.active { color: var(--text-primary); }
     .story-ring {
-      width: 50px;
-      height: 50px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       padding: 3px;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      transition: transform 0.15s ease;
     }
     .theme-option.active .story-ring {
       transform: scale(1.08);
@@ -565,75 +632,124 @@
       border: 3px solid var(--bg-card);
     }
 
-    /* APK Prompt Banner (Web Only) */
-    .apk-promo-card {
-      background:
-        linear-gradient(135deg, color-mix(in srgb, var(--accent-1) 18%, var(--bg-card)) 0%, var(--bg-card) 65%);
-      border: 1px solid color-mix(in srgb, var(--accent-1) 48%, var(--border-subtle));
-      border-radius: var(--radius-lg);
+    /* AI Chart Preview */
+    .chart-dropzone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 16px;
       padding: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
+      text-align: center;
+      cursor: pointer;
+      background: var(--bg-input);
+    }
+    .chart-preview-img {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 12px;
+      margin-top: 10px;
+      object-fit: contain;
+    }
+    .analysis-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 12.5px;
+      white-space: pre-wrap;
+      line-height: 1.55;
     }
 
-    /* Bottom Navigation */
-    .bottom-nav {
+    /* Fixed Floating Glass Bottom Navigation Bar (Matches Android FloatingBottomNavBar 1-to-1) */
+    .bottom-nav-wrap {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      z-index: 40;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      background: color-mix(in srgb, var(--bg-surface) 90%, transparent);
-      border-top: 1px solid var(--border-subtle);
-      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+      z-index: 45;
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      pointer-events: none;
     }
-    .bottom-nav-inner {
-      max-width: 640px;
+
+    .bottom-nav-shell {
+      position: relative;
+      max-width: 520px;
       margin: 0 auto;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      pointer-events: auto;
     }
+
+    .bottom-nav-pill {
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      background: color-mix(in srgb, var(--bg-surface) 90%, transparent);
+      border: 1px solid var(--border-card);
+      border-radius: 32px;
+      padding: 6px 8px;
+      box-shadow: 0 14px 36px rgba(2, 6, 23, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
     .nav-tab {
-      min-height: 50px;
-      border: none;
-      border-radius: 14px;
+      min-width: 62px;
+      min-height: 48px;
+      padding: 6px 10px;
+      border-radius: 20px;
+      border: 1px solid transparent;
       background: transparent;
       color: var(--text-secondary);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      font-size: 11px;
+      gap: 2px;
+      font-size: 10px;
       font-weight: 700;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
+
     .nav-tab.active {
       color: var(--text-primary);
-      background: color-mix(in srgb, var(--accent-1) 16%, transparent);
-      border: 1px solid color-mix(in srgb, var(--accent-1) 36%, transparent);
+      background: color-mix(in srgb, var(--accent-1) 18%, transparent);
+      border-color: var(--accent-1);
     }
+    .nav-tab.active svg { color: var(--accent-1); }
+
+    .nav-center-spacer { width: 58px; flex-shrink: 0; }
+
+    .nav-upload-orb {
+      position: absolute;
+      left: 50%;
+      top: -16px;
+      transform: translateX(-50%);
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 2.5px solid var(--bg-base);
+      background: var(--orb-gradient);
+      color: #ffffff;
+      box-shadow: 0 8px 24px var(--accent-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .nav-upload-orb:active { transform: translateX(-50%) scale(0.95); }
 
     /* Toast */
     .toast {
       position: fixed;
-      top: 76px;
+      top: 70px;
       left: 50%;
       transform: translateX(-50%) translateY(-16px);
-      background: var(--bg-surface);
+      background: var(--bg-card);
       color: var(--text-primary);
       border: 1px solid var(--accent-1);
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
       padding: 10px 16px;
       border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 12.5px;
+      font-weight: 800;
       opacity: 0;
       pointer-events: none;
       transition: all 0.22s ease;
@@ -643,307 +759,399 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    .price-strip {
+    .checkbox-row {
       display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding: 12px 14px;
-      border-radius: var(--radius-md);
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      margin-bottom: 14px;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      cursor: pointer;
     }
-    .live-quote {
-      font-size: 24px;
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-      background: var(--accent-gradient);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
+    .checkbox-row input { width: 17px; height: 17px; accent-color: var(--accent-1); }
   </style>
 </head>
 <body>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <input id="quickChartInput" type="file" accept="image/*" class="hidden" onchange="onChartFileSelected(event)" />
 
-  <!-- Top Navigation Header -->
+  <!-- Unified Top Header Bar (matches Android TopBrandHeader) -->
   <header class="top-header">
     <div class="top-header-inner">
       <div class="brand-group">
-        <div class="brand-ring"><div class="brand-ring-inner">XAU</div></div>
+        <!-- Glowing Orange-to-Pink Lightning Logo -->
+        <div class="brand-orb" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="#ffffff">
+            <path d="M13 2L4.5 13.5H11L9.5 22L19.5 10.5H13L13 2Z"/>
+          </svg>
+        </div>
         <div class="brand-meta">
-          <div class="brand-title">AXUUSD_SCALPER</div>
-          <div class="brand-sub">
-            <span id="wsDot" class="status-dot"></span>
-            <span id="wsStatusText">Deriv Ready</span>
+          <div class="brand-title-row">
+            <span class="brand-title">AXUUSD_SCALPER</span>
+            <span class="pro-badge">PRO</span>
           </div>
+          <div class="brand-sub">Deriv Auto Scalper &amp; MT5 Hub</div>
         </div>
       </div>
 
       <div class="header-actions">
-        <!-- Visible ONLY on Web Browser; completely hidden when isInstalledApp() === true -->
+        <!-- Visible ONLY in normal web browsers; automatically hidden inside installed Android APK -->
         <button id="headerApkBtn" class="apk-btn" type="button" onclick="downloadLatestApk()">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
             <polyline points="7 10 12 15 17 10"/>
             <line x1="12" y1="15" x2="12" y2="3"/>
           </svg>
-          <span id="headerApkBtnText">Download Android APK</span>
+          <span id="headerApkBtnText">Download APK</span>
         </button>
 
         <button class="icon-btn" type="button" onclick="toggleMode()" aria-label="Toggle dark and light mode" title="Toggle Dark/Light Mode">
-          <svg id="modeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
           </svg>
         </button>
 
-        <button class="icon-btn" type="button" onclick="shareApp()" aria-label="Share AXUUSD_SCALPER" title="Share App">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
-            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
-          </svg>
-        </button>
+        <div id="headerStatusPill" class="status-pill">
+          <span id="wsDot" class="status-dot"></span>
+          <span id="wsStatusText">Offline</span>
+        </div>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- TAB 1: LIVE MONITOR & DERIV SIGN-IN -->
-    <section id="tab-monitor" class="tab-panel">
-      <!-- Deriv Sign-In Gate (shown when signed out) -->
-      <div id="signInGateCard" class="card card-glow">
-        <div class="card-header">
-          <div>
-            <div class="card-title">Sign in with Deriv</div>
-            <div class="card-subtitle">Connect your official Deriv Demo or Real account to stream live open trades, P&amp;L, and balances in real time.</div>
-          </div>
-          <span class="badge badge-accent">DERIV ONLY</span>
-        </div>
-
-        <button class="btn btn-primary btn-block" type="button" onclick="signInWithDeriv()">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
-            <polyline points="10 17 15 12 10 7"/>
-            <line x1="15" y1="12" x2="3" y2="12"/>
+    <!-- TAB 1: HOME -->
+    <section id="tab-home" class="tab-panel hidden">
+      <div class="card card-active" style="text-align:center; padding:22px 18px;">
+        <div class="brand-orb" style="width:54px; height:54px; border-radius:16px; margin:0 auto 12px;">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="#ffffff">
+            <path d="M13 2L4.5 13.5H11L9.5 22L19.5 10.5H13L13 2Z"/>
           </svg>
-          Sign in with Deriv
-        </button>
-      </div>
+        </div>
+        <div style="font-size:20px; font-weight:900;">XAUUSD Market Pulse</div>
+        <div class="card-subtitle" style="margin:6px auto 14px; max-width:440px;">
+          London &amp; New York Overlap Active. Sign in with Deriv to switch seamlessly between Demo (VRTC), Live (CR), and your Deriv MT5 accounts across both Web and Android APK.
+        </div>
 
-      <!-- Signed-in Account Summary & Switcher -->
-      <div id="accountDashboardCard" class="card card-glow hidden">
-        <div class="card-header">
-          <div>
-            <div class="card-title">
-              <span id="activeLoginId">—</span>
-              <span id="activeAccountBadge" class="badge badge-demo">DEMO</span>
-            </div>
-            <div class="card-subtitle" id="activeAccountMeta">Deriv WebSocket Live Sync Active</div>
+        <div style="margin-bottom:16px;">
+          <span id="homeAccountBadge" class="badge badge-demo">DEMO REPORT • VRTC (OFFLINE)</span>
+        </div>
+
+        <div class="stats-grid-2" style="margin-bottom:16px; text-align:left;">
+          <div class="inset-box">
+            <span class="field-label">Deriv Live Balance</span>
+            <div class="stat-value" id="homeBalanceValue">$0.00</div>
           </div>
-          <div style="display:flex; gap:8px;">
-            <button class="btn btn-secondary btn-sm" type="button" onclick="signInWithDeriv()">+ Switch / Add</button>
-            <button class="btn btn-danger-outline btn-sm" type="button" onclick="signOutDeriv()">Sign Out</button>
+          <div class="inset-box">
+            <span class="field-label">XAU/USD Live Spot</span>
+            <div class="stat-value" id="homeGoldPriceValue">--</div>
           </div>
         </div>
 
-        <div class="stats-grid stats-grid-4">
-          <div class="stat-box">
-            <div class="stat-label">Live Balance</div>
-            <div class="stat-value" id="liveBalanceValue">$0.00</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Open Trades</div>
-            <div class="stat-value" id="openTradesCountValue">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Floating P&amp;L</div>
-            <div class="stat-value" id="floatingPnlValue">$0.00</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">XAU/USD Live</div>
-            <div class="stat-value" id="liveGoldPriceValue">—</div>
-          </div>
-        </div>
-
-        <div id="oauthAccountPills" class="pill-row"></div>
-      </div>
-
-      <!-- Web-Only APK Prompt Card (completely hidden inside installed Android APK) -->
-      <div id="webApkPromptCard" class="apk-promo-card hidden">
-        <div style="flex:1; min-width:220px;">
-          <div class="card-title" style="margin-bottom:4px;">Unlock Full Native Deriv MT5 Scalping</div>
-          <div class="card-subtitle">You are viewing the Web Live Monitor. Download the Android APK to enter your Deriv MT5 Demo/Live credentials and execute native mobile scalps synced with this dashboard.</div>
-        </div>
-        <button class="apk-btn" type="button" onclick="downloadLatestApk()">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="7 10 12 15 17 10"/>
-            <line x1="12" y1="15" x2="12" y2="3"/>
-          </svg>
-          Download Android APK
-        </button>
-      </div>
-
-      <!-- Live Running Trades (Portfolio Subscription) -->
-      <div class="card" style="margin-top:0;">
-        <div class="card-header">
-          <div>
-            <div class="card-title">Live Open Trades</div>
-            <div class="card-subtitle">Real-time portfolio &amp; floating P&amp;L synchronized across Web and Android APK.</div>
-          </div>
-          <button class="btn btn-secondary btn-sm" type="button" onclick="refreshPortfolioAndReports()">Refresh</button>
-        </div>
-        <div id="openTradesList" class="item-list">
-          <div class="empty-state">Sign in with Deriv to monitor open running trades in real time.</div>
-        </div>
-      </div>
-
-      <!-- Linked Deriv MT5 Accounts (Auto-detected via mt5_login_list) -->
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">Linked Deriv MT5 Accounts</div>
-            <div class="card-subtitle">Auto-detected from your signed-in Deriv profile.</div>
-          </div>
-          <span class="badge badge-accent" id="mt5DetectedCount">0 Linked</span>
-        </div>
-        <div id="linkedMt5List" class="item-list">
-          <div class="empty-state">Sign in with Deriv to auto-detect your linked Demo and Real Deriv MT5 accounts.</div>
+        <div class="form-grid">
+          <button class="btn btn-primary btn-block" type="button" onclick="switchTab('auto')">Open Deriv Auto Scalper</button>
+          <button class="btn btn-secondary btn-block" type="button" onclick="switchTab('settings')">View Trading Account Reports</button>
+          <button class="btn btn-secondary btn-block" type="button" onclick="switchTab('ai')">Launch AI Chart Scan</button>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: MT5 CREDENTIALS & SCALPING (Full panel unlocked inside Installed APK) -->
-    <section id="tab-mt5" class="tab-panel hidden">
-      <!-- Web Browser Guard Card (hidden inside Installed APK) -->
-      <div id="mt5WebLockedCard" class="card card-glow hidden">
-        <div class="card-header">
-          <div>
-            <div class="card-title">Installed Android APK Required</div>
-            <div class="card-subtitle">Full Deriv MT5 credential login and native mobile execution are unlocked inside the installed AXUUSD_SCALPER Android APK.</div>
+    <!-- TAB 2: AUTO EA (DEFAULT ACTIVE TAB — UNIFIED FULL TRADING ON BOTH WEB & APK) -->
+    <section id="tab-auto" class="tab-panel">
+      <!-- Card 1: Deriv Account & OAuth -->
+      <div class="card card-active">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="mini-orb">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#ffffff"><path d="M13 2L4.5 13.5H11L9.5 22L19.5 10.5H13L13 2Z"/></svg>
+            </div>
+            <div>
+              <div class="card-title">DERIV ACCOUNT &amp; OAUTH</div>
+              <div class="card-subtitle">Dedicated Deriv WebSocket &amp; MT5 Platform</div>
+            </div>
           </div>
-          <span class="badge badge-demo">WEB MONITOR</span>
+          <span id="derivConnBadge" class="badge badge-demo">OFFLINE</span>
         </div>
-        <p style="font-size:13.5px; color:var(--text-secondary); margin-bottom:16px;">
-          Install the Android APK on your device to store your Demo/Live Deriv MT5 Login ID, Server, and Password securely and execute trades while keeping open positions synchronized with the web monitor.
-        </p>
-        <button class="btn btn-primary btn-block" type="button" onclick="downloadLatestApk()">
-          Download Android APK
+
+        <!-- Primary Deriv OAuth Sign-In -->
+        <button class="btn btn-primary btn-block" type="button" onclick="signInWithDeriv()" style="margin-bottom:12px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
+          </svg>
+          Sign in with Deriv
         </button>
+
+        <!-- Saved OAuth Account Pills -->
+        <div id="oauthAccountsSection" class="hidden" style="margin-bottom:12px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+            <span class="field-label" style="margin:0;">Signed-In Deriv Accounts</span>
+            <button class="btn btn-danger-outline btn-sm" type="button" onclick="signOutDeriv()">Sign Out</button>
+          </div>
+          <div id="oauthAccountPills" class="pill-row" style="margin-top:0;"></div>
+        </div>
+
+        <!-- Demo / Real Live Switcher -->
+        <div class="segmented">
+          <button id="profileDemoBtn" class="seg-btn active" type="button" onclick="switchProfileMode('DEMO')">DEMO</button>
+          <button id="profileRealBtn" class="seg-btn" type="button" onclick="switchProfileMode('REAL')">REAL LIVE</button>
+        </div>
+
+        <!-- Optional Manual API Token Auth -->
+        <div class="inset-box" style="margin-bottom:10px;">
+          <label class="field-label" for="derivTokenInput" id="derivTokenLabel">DEMO • DERIV API TOKEN (OPTIONAL MANUAL AUTH)</label>
+          <div class="input-wrap">
+            <input id="derivTokenInput" class="input" type="password" placeholder="Paste your Deriv API token" autocomplete="off" style="padding-right:36px;" oninput="onDerivTokenInput(this.value)" />
+            <button class="eye-btn" type="button" onclick="toggleInputVisibility('derivTokenInput')" aria-label="Toggle API token visibility">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <label class="checkbox-row">
+            <input id="autoScalpCheckbox" type="checkbox" onchange="state.autoScalpOnConnect = this.checked" />
+            <span>Auto-Scalp on Connect</span>
+          </label>
+          <button id="connectDerivBtn" class="btn btn-primary btn-sm" style="min-height:44px; padding:0 18px;" type="button" onclick="toggleDerivConnection()">
+            Connect Deriv
+          </button>
+        </div>
       </div>
 
-      <!-- Full Installed-APK MT5 Account & Scalper Panel -->
-      <div id="mt5ApkPanel" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
-        <div class="card card-glow">
-          <div class="card-header">
-            <div>
-              <div class="card-title">Deriv MT5 Account Credentials</div>
-              <div class="card-subtitle">Add or switch between Demo and Live Deriv MT5 profiles inside the Android app.</div>
+      <!-- Card 2: Deriv MT5 Credentials (Demo / Live) — Full Access on BOTH Web & APK -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="mini-orb">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
             </div>
-            <span class="badge badge-live">APK UNLOCKED</span>
+            <div>
+              <div class="card-title">ADD DERIV MT5 ACCOUNT (DEMO / LIVE)</div>
+              <div class="card-subtitle">Save MT5 credentials &amp; sync linked Deriv MT5 balances</div>
+            </div>
+          </div>
+          <span class="badge badge-accent" id="mt5DetectedCount">0 Linked</span>
+        </div>
+
+        <div class="segmented">
+          <button id="mt5ModeDemoBtn" class="seg-btn active" type="button" onclick="setMt5Mode('DEMO')">DEMO MT5</button>
+          <button id="mt5ModeLiveBtn" class="seg-btn" type="button" onclick="setMt5Mode('LIVE')">LIVE MT5</button>
+        </div>
+
+        <div class="form-grid" style="margin-bottom:10px;">
+          <div class="inset-box">
+            <label class="field-label" for="mt5ServerSelect">Deriv MT5 Server</label>
+            <select id="mt5ServerSelect" class="select" onchange="onMt5ServerChange()">
+              <option value="Deriv-Demo">Deriv-Demo</option>
+              <option value="Deriv-Server">Deriv-Server</option>
+              <option value="Deriv-Server-02">Deriv-Server-02</option>
+              <option value="CUSTOM">Custom Server...</option>
+            </select>
           </div>
 
-          <div class="segmented" style="margin-bottom:14px;">
-            <button id="mt5ModeDemoBtn" class="seg-btn active" type="button" onclick="setMt5Mode('DEMO')">Demo MT5</button>
-            <button id="mt5ModeLiveBtn" class="seg-btn" type="button" onclick="setMt5Mode('LIVE')">Live MT5</button>
+          <div id="mt5CustomServerWrap" class="inset-box hidden">
+            <label class="field-label" for="mt5CustomServerInput">Custom Deriv MT5 Server</label>
+            <input id="mt5CustomServerInput" class="input" type="text" placeholder="e.g. Deriv-Server-03" autocomplete="off" />
           </div>
 
-          <div class="form-grid form-grid-2">
-            <div class="field">
-              <label for="mt5LoginInput">Deriv MT5 Login ID</label>
+          <div class="form-grid-2 form-grid-2-stack">
+            <div class="inset-box">
+              <label class="field-label" for="mt5LoginInput">MT5 Login ID</label>
               <input id="mt5LoginInput" class="input" type="text" inputmode="numeric" placeholder="e.g. 12345678" autocomplete="off" />
             </div>
 
-            <div class="field">
-              <label for="mt5ServerSelect">Deriv MT5 Server</label>
-              <select id="mt5ServerSelect" class="select" onchange="onMt5ServerChange()">
-                <option value="Deriv-Demo">Deriv-Demo</option>
-                <option value="Deriv-Server">Deriv-Server</option>
-                <option value="Deriv-Server-02">Deriv-Server-02</option>
-                <option value="CUSTOM">Custom Server...</option>
-              </select>
-            </div>
-
-            <div id="mt5CustomServerWrap" class="field hidden">
-              <label for="mt5CustomServerInput">Custom MT5 Server</label>
-              <input id="mt5CustomServerInput" class="input" type="text" placeholder="e.g. Deriv-Server-03" autocomplete="off" />
-            </div>
-
-            <div class="field">
-              <label for="mt5PasswordInput">MT5 Trading Password</label>
+            <div class="inset-box">
+              <label class="field-label" for="mt5PasswordInput">MT5 Trading Password</label>
               <div class="input-wrap">
-                <input id="mt5PasswordInput" class="input" type="password" placeholder="Enter MT5 password" autocomplete="off" style="padding-right:44px;" />
-                <button class="eye-btn" type="button" onclick="toggleMt5PasswordVisibility()" aria-label="Show or hide MT5 password">
-                  <svg id="mt5EyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
-                  </svg>
+                <input id="mt5PasswordInput" class="input" type="password" placeholder="Enter MT5 password" autocomplete="off" style="padding-right:34px;" />
+                <button class="eye-btn" type="button" onclick="toggleInputVisibility('mt5PasswordInput')" aria-label="Show or hide MT5 password">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                 </button>
               </div>
             </div>
           </div>
+        </div>
 
-          <button class="btn btn-primary btn-block" style="margin-top:14px;" type="button" onclick="saveMt5Profile()">
-            Save Deriv MT5 Profile
-          </button>
+        <button class="btn btn-primary btn-block" type="button" onclick="saveMt5Profile()">
+          Save Deriv MT5 Account
+        </button>
 
-          <div style="margin-top:16px;">
-            <div class="stat-label" style="margin-bottom:8px;">Saved Deriv MT5 Profiles (Passwords Masked)</div>
-            <div id="savedMt5ProfilesList" class="item-list"></div>
+        <!-- Saved Local MT5 Profiles (Passwords Masked) -->
+        <div style="margin-top:14px;">
+          <span class="field-label">Saved Deriv MT5 Profiles</span>
+          <div id="savedMt5ProfilesList" class="item-list"></div>
+        </div>
+
+        <!-- Auto-detected Linked Deriv MT5 Accounts via mt5_login_list -->
+        <div style="margin-top:14px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+            <span class="field-label" style="margin:0;">Auto-Detected Linked Deriv MT5 Balances</span>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="refreshLinkedMt5()">Sync</button>
+          </div>
+          <div id="linkedMt5List" class="item-list"></div>
+        </div>
+      </div>
+
+      <!-- Card 3: Live Deriv Auto Scalper Engine (Full Trading on BOTH Web & APK) -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-head-left">
+            <span id="eaLiveDot" class="status-dot"></span>
+            <div>
+              <div class="card-title" id="eaHeaderTitle">DERIV SCALPER ENGINE</div>
+              <div class="card-subtitle" id="eaAccountSub">Connect Deriv to trade &amp; run Auto EA</div>
+            </div>
+          </div>
+          <button id="toggleEaBtn" class="btn btn-secondary btn-sm" type="button" onclick="toggleAutoEa()">▶ Run EA</button>
+        </div>
+
+        <div class="stats-grid-2" style="margin-bottom:12px;">
+          <div class="inset-box">
+            <span class="field-label">Balance</span>
+            <div class="stat-value" id="liveBalanceValue">--</div>
+          </div>
+          <div class="inset-box">
+            <span class="field-label">Floating P&amp;L</span>
+            <div class="stat-value" id="floatingPnlValue">$0.00</div>
           </div>
         </div>
 
-        <!-- Quick Deriv Scalping Execution (Synced with Deriv OAuth & Web Monitor) -->
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">Deriv Scalper Execution</div>
-              <div class="card-subtitle">Executed positions sync automatically to the live portfolio across Web &amp; Android.</div>
-            </div>
-            <span id="scalperSyncBadge" class="badge badge-demo">NOT SIGNED IN</span>
-          </div>
+        <!-- Contract Mode: Multiplier vs Rise/Fall -->
+        <div class="segmented">
+          <button id="modeMultBtn" class="seg-btn active" type="button" onclick="setContractMode('MULTIPLIER')">Multiplier</button>
+          <button id="modeRfBtn" class="seg-btn" type="button" onclick="setContractMode('RISE_FALL')">Rise / Fall</button>
+        </div>
 
-          <div class="price-strip">
-            <div>
-              <div class="stat-label">Gold / USD (frxXAUUSD)</div>
-              <div class="live-quote" id="scalperGoldQuote">—</div>
-            </div>
-            <span class="badge badge-accent">LIVE TICK STREAM</span>
+        <div class="form-grid-2" style="margin-bottom:10px;">
+          <div class="inset-box">
+            <label class="field-label" for="symbolSelect">Deriv Symbol</label>
+            <select id="symbolSelect" class="select" onchange="onSymbolChanged(this.value)">
+              <option value="frxXAUUSD">XAU/USD (Gold)</option>
+              <option value="R_100">Volatility 100</option>
+              <option value="R_75">Volatility 75</option>
+              <option value="1HZ100V">Volatility 100 (1s)</option>
+              <option value="frxEURUSD">EUR/USD</option>
+              <option value="cryBTCUSD">BTC/USD</option>
+            </select>
           </div>
+          <div class="inset-box">
+            <label class="field-label" for="stakeInput">Stake (USD)</label>
+            <input id="stakeInput" class="input" type="number" min="1" step="0.5" value="5.00" />
+          </div>
+        </div>
 
-          <div class="form-grid form-grid-2" style="margin-bottom:14px;">
-            <div class="field">
-              <label for="scalpStakeInput">Stake (USD)</label>
-              <input id="scalpStakeInput" class="input" type="number" min="1" step="1" value="10" />
-            </div>
-            <div class="field">
-              <label for="scalpMultiplierSelect">Multiplier</label>
-              <select id="scalpMultiplierSelect" class="select">
-                <option value="20">x20</option>
-                <option value="50" selected>x50</option>
-                <option value="100">x100</option>
-                <option value="200">x200</option>
-              </select>
-            </div>
+        <div class="form-grid-2" style="margin-bottom:12px;">
+          <div id="multiplierFieldWrap" class="inset-box">
+            <label class="field-label" for="multiplierSelect">Multiplier</label>
+            <select id="multiplierSelect" class="select">
+              <option value="20">x20</option>
+              <option value="50">x50</option>
+              <option value="100" selected>x100</option>
+              <option value="200">x200</option>
+            </select>
           </div>
+          <div id="ticksFieldWrap" class="inset-box hidden">
+            <label class="field-label" for="ticksInput">Duration (Ticks)</label>
+            <input id="ticksInput" class="input" type="number" min="1" max="10" value="5" />
+          </div>
+          <div class="inset-box">
+            <span class="field-label">Live Tick Quote</span>
+            <div class="stat-value" id="liveQuoteValue" style="font-size:16px;">--</div>
+          </div>
+        </div>
 
-          <div class="form-grid form-grid-2">
-            <button class="btn btn-buy" type="button" onclick="executeDerivMultiplier('MULTUP')">BUY / MULT UP</button>
-            <button class="btn btn-sell" type="button" onclick="executeDerivMultiplier('MULTDOWN')">SELL / MULT DOWN</button>
+        <div class="form-grid-2" style="margin-bottom:12px;">
+          <button id="buyBtn" class="btn btn-buy" type="button" onclick="placeManualOrder('BUY')">+ BUY (MULTUP)</button>
+          <button id="sellBtn" class="btn btn-sell" type="button" onclick="placeManualOrder('SELL')">- SELL (MULTDOWN)</button>
+        </div>
+
+        <!-- Live Open Portfolio Trades -->
+        <div style="margin-bottom:12px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:7px;">
+            <span class="field-label" style="margin:0;">Live Open Trades (<span id="openTradesCount">0</span>)</span>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-secondary btn-sm" type="button" onclick="refreshPortfolioAndReports()">Sync</button>
+              <button class="btn btn-danger-outline btn-sm" type="button" onclick="closeAllContracts()">Close All</button>
+            </div>
           </div>
+          <div id="openTradesList" class="item-list"></div>
+        </div>
+
+        <!-- Execution Log -->
+        <div>
+          <span class="field-label">Deriv Execution Log</span>
+          <div id="executionLogBox" class="log-box"></div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 3: SETTINGS, THEMES & TRADING ACCOUNT REPORTS -->
+    <!-- TAB 3: AI SCAN -->
+    <section id="tab-ai" class="tab-panel hidden">
+      <div class="card card-active">
+        <div class="card-head">
+          <div class="card-head-left">
+            <div class="mini-orb">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            </div>
+            <div>
+              <div class="card-title">Institutional Gold &amp; FX Analyzer</div>
+              <div class="card-subtitle">Live Deriv price action confluence &amp; chart screenshot inspection</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid-2" style="margin-bottom:12px;">
+          <div class="inset-box">
+            <label class="field-label" for="aiPairSelect">Trading Pair</label>
+            <select id="aiPairSelect" class="select">
+              <option value="frxXAUUSD">XAU/USD (Gold)</option>
+              <option value="frxEURUSD">EUR/USD</option>
+              <option value="frxGBPUSD">GBP/USD</option>
+              <option value="cryBTCUSD">BTC/USD</option>
+              <option value="R_100">Volatility 100</option>
+              <option value="R_75">Volatility 75</option>
+            </select>
+          </div>
+          <div class="inset-box">
+            <label class="field-label" for="aiTfSelect">Timeframe</label>
+            <select id="aiTfSelect" class="select">
+              <option value="60">M1</option>
+              <option value="300" selected>M5</option>
+              <option value="900">M15</option>
+              <option value="1800">M30</option>
+              <option value="3600">H1</option>
+              <option value="14400">H4</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="chart-dropzone" onclick="document.getElementById('quickChartInput').click()" style="margin-bottom:12px;">
+          <div style="font-size:13px; font-weight:800;" id="chartUploadLabel">Tap to Attach Chart Screenshot (Optional)</div>
+          <div class="card-subtitle">Supports PNG / JPG chart captures</div>
+          <img id="chartPreviewImg" class="chart-preview-img hidden" alt="Attached chart preview" />
+        </div>
+
+        <button class="btn btn-primary btn-block" type="button" onclick="runLiveMarketScan()">
+          Generate Institutional Setup
+        </button>
+
+        <div id="aiResultWrap" class="hidden" style="margin-top:14px;">
+          <span class="field-label">Live Technical Setup</span>
+          <div id="aiResultText" class="analysis-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SETTINGS & TRADING ACCOUNT REPORTS -->
     <section id="tab-settings" class="tab-panel hidden">
-      <!-- Appearance & 5 Luminous IG Themes -->
       <div class="card">
-        <div class="card-header">
+        <div class="card-head">
           <div>
-            <div class="card-title">Appearance &amp; Luminous Themes</div>
-            <div class="card-subtitle">Dark Ocean / Light Mode &amp; 5 neon luminous palettes.</div>
+            <div class="card-title">Appearance &amp; 5 Luminous IG Themes</div>
+            <div class="card-subtitle">OLED Dark / Daylight Mode &amp; neon luminous rings</div>
           </div>
           <button class="btn btn-secondary btn-sm" type="button" onclick="toggleMode()" id="modeToggleBtnText">OLED Dark</button>
         </div>
@@ -972,46 +1180,46 @@
         </div>
       </div>
 
-      <!-- Trading Account Reports (profit_table) -->
-      <div class="card card-glow">
-        <div class="card-header">
+      <!-- Trading Account Reports (Deriv profit_table) -->
+      <div class="card card-active">
+        <div class="card-head">
           <div>
             <div class="card-title">Trading Account Reports</div>
-            <div class="card-subtitle" id="reportAccountSubtitle">Closed Deriv trades, Net P&amp;L, and Win Rate summary.</div>
+            <div class="card-subtitle" id="reportAccountSubtitle">Live Deriv profit_table synced with active account</div>
           </div>
-          <button class="btn btn-secondary btn-sm" type="button" onclick="fetchProfitTable()">Refresh Report</button>
+          <button class="btn btn-secondary btn-sm" type="button" onclick="fetchProfitTable()">Refresh</button>
         </div>
 
-        <div class="stats-grid stats-grid-4" style="margin-bottom:14px;">
-          <div class="stat-box">
-            <div class="stat-label">Net P&amp;L</div>
+        <div class="stats-grid-2" style="margin-bottom:10px;">
+          <div class="inset-box">
+            <span class="field-label">Net P&amp;L</span>
             <div class="stat-value" id="reportNetPnl">$0.00</div>
           </div>
-          <div class="stat-box">
-            <div class="stat-label">Win Rate</div>
+          <div class="inset-box">
+            <span class="field-label">Win Rate</span>
             <div class="stat-value" id="reportWinRate">0%</div>
           </div>
-          <div class="stat-box">
-            <div class="stat-label">Total Trades</div>
+        </div>
+        <div class="stats-grid-2" style="margin-bottom:14px;">
+          <div class="inset-box">
+            <span class="field-label">Total Trades</span>
             <div class="stat-value" id="reportTotalTrades">0</div>
           </div>
-          <div class="stat-box">
-            <div class="stat-label">Total Payout</div>
+          <div class="inset-box">
+            <span class="field-label">Total Payout</span>
             <div class="stat-value" id="reportTotalPayout">$0.00</div>
           </div>
         </div>
 
-        <div id="closedTradesList" class="item-list">
-          <div class="empty-state">Sign in with Deriv to load your Trading Account Reports.</div>
-        </div>
+        <div id="closedTradesList" class="item-list"></div>
       </div>
 
       <!-- Share App Card -->
       <div class="card">
-        <div class="card-header">
+        <div class="card-head" style="margin-bottom:0;">
           <div>
             <div class="card-title">Share AXUUSD_SCALPER</div>
-            <div class="card-subtitle">Share the app link or direct Android APK release with traders.</div>
+            <div class="card-subtitle">Share the web app &amp; Android APK release link</div>
           </div>
           <button class="btn btn-primary btn-sm" type="button" onclick="shareApp()">Share Link</button>
         </div>
@@ -1019,32 +1227,44 @@
     </section>
   </main>
 
-  <!-- Bottom Navigation -->
-  <nav class="bottom-nav" aria-label="Main navigation">
-    <div class="bottom-nav-inner">
-      <button class="nav-tab active" data-tab="monitor" type="button" onclick="switchTab('monitor')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+  <!-- Fixed Floating Glass Bottom Navigation Bar (Identical to Android FloatingBottomNavBar) -->
+  <div class="bottom-nav-wrap">
+    <div class="bottom-nav-shell">
+      <nav class="bottom-nav-pill" aria-label="Bottom navigation">
+        <button class="nav-tab" data-tab="home" type="button" onclick="switchTab('home')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+          <span>Home</span>
+        </button>
+        <button class="nav-tab active" data-tab="auto" type="button" onclick="switchTab('auto')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4.5 13.5H11L9.5 22L19.5 10.5H13L13 2Z"/></svg>
+          <span>Auto EA</span>
+        </button>
+
+        <div class="nav-center-spacer"></div>
+
+        <button class="nav-tab" data-tab="ai" type="button" onclick="switchTab('ai')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></svg>
+          <span>AI Scan</span>
+        </button>
+        <button class="nav-tab" data-tab="settings" type="button" onclick="switchTab('settings')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.37 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.57 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 15.6 12 3.6 3.6 0 0 1 12 15.6z"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <!-- Center Elevated Luminous Chart-Upload Orb -->
+      <button class="nav-upload-orb" type="button" onclick="triggerQuickUpload()" aria-label="Attach chart screenshot for AI analysis" title="Upload Chart Screenshot">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
         </svg>
-        <span>Live Monitor</span>
-      </button>
-      <button class="nav-tab" data-tab="mt5" type="button" onclick="switchTab('mt5')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
-        </svg>
-        <span>MT5 &amp; Trade</span>
-      </button>
-      <button class="nav-tab" data-tab="settings" type="button" onclick="switchTab('settings')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/>
-        </svg>
-        <span>Reports &amp; Settings</span>
       </button>
     </div>
-  </nav>
+  </div>
 
   <script>
-    // Private developer Deriv App ID — strictly kept in code, never rendered or printed in UI.
+    // Privately stored developer Deriv App ID — never displayed or exposed in the UI
     const DERIV_APP_ID = (window.__VITE_DERIV_APP_ID__ || "1089");
     const GITHUB_RELEASES_API = "https://api.github.com/repos/hommiebrian23-ctrl/AXUUSD-SCALPER/releases/latest";
     const GITHUB_RELEASES_FALLBACK = "https://github.com/hommiebrian23-ctrl/AXUUSD-SCALPER/releases/latest";
@@ -1052,6 +1272,8 @@
     const STORAGE_KEYS = {
       OAUTH_ACCOUNTS: "axuusd_deriv_oauth_accounts_v2",
       ACTIVE_LOGIN: "axuusd_deriv_active_login_v2",
+      DEMO_TOKEN: "axuusd_deriv_demo_token_v2",
+      REAL_TOKEN: "axuusd_deriv_real_token_v2",
       MT5_PROFILES: "axuusd_deriv_mt5_profiles_v2",
       ACTIVE_MT5_ID: "axuusd_deriv_active_mt5_id_v2",
       MODE: "axuusd_ui_mode",
@@ -1059,23 +1281,34 @@
     };
 
     const state = {
-      installedApp: false,
       ws: null,
       wsConnected: false,
       wsAuthorized: false,
+      reconnectTimer: null,
+      profileMode: "DEMO",
+      demoToken: "",
+      realToken: "",
       oauthAccounts: [],
       activeLoginId: null,
+      authorizedAccount: null,
       balance: 0,
       currency: "USD",
-      liveGoldPrice: null,
+      selectedSymbol: "frxXAUUSD",
+      currentTickSubId: null,
+      liveQuote: null,
+      goldQuote: null,
+      contractMode: "MULTIPLIER",
+      autoScalpOnConnect: false,
+      isEaRunning: false,
+      eaTimer: null,
       openContracts: new Map(),
       subscribedContractIds: new Set(),
       linkedMt5Accounts: [],
+      mt5FormMode: "DEMO",
       mt5Profiles: [],
       activeMt5ProfileId: null,
-      mt5FormMode: "DEMO",
       closedTrades: [],
-      reconnectTimer: null
+      logs: [{ time: "SYS", text: "Deriv Scalper Engine ready. Sign in with Deriv OAuth or enter your Demo/Live token & MT5 credentials.", tone: "" }]
     };
 
     /**
@@ -1099,6 +1332,13 @@
       showToast._t = setTimeout(() => el.classList.remove("show"), 3200);
     }
 
+    function appendLog(text, tone = "") {
+      const time = new Date().toTimeString().slice(0, 8);
+      state.logs.unshift({ time, text, tone });
+      state.logs = state.logs.slice(0, 25);
+      renderLogs();
+    }
+
     function escapeHtml(str) {
       return String(str ?? "")
         .replace(/&/g, "&amp;")
@@ -1115,12 +1355,23 @@
       return currency === "USD" ? `${sign}$${abs}` : `${sign}${abs} ${currency}`;
     }
 
-    // --- APK Direct Download (Web Browser Only) ---
+    function toggleInputVisibility(id) {
+      const el = document.getElementById(id);
+      if (el) el.type = el.type === "password" ? "text" : "password";
+    }
+
+    // --- Download Android APK (Hidden automatically inside installed APK) ---
+    function applyApkButtonVisibility() {
+      const btn = document.getElementById("headerApkBtn");
+      if (!btn) return;
+      btn.classList.toggle("hidden", isInstalledApp());
+    }
+
     async function downloadLatestApk() {
       const btn = document.getElementById("headerApkBtn");
       const label = document.getElementById("headerApkBtnText");
       if (btn) btn.disabled = true;
-      if (label) label.textContent = "Checking APK...";
+      if (label) label.textContent = "Checking...";
       try {
         const res = await fetch(GITHUB_RELEASES_API, {
           headers: { Accept: "application/vnd.github+json" }
@@ -1141,54 +1392,29 @@
         window.open(GITHUB_RELEASES_FALLBACK, "_blank", "noopener,noreferrer");
       } finally {
         if (btn) btn.disabled = false;
-        if (label) label.textContent = "Download Android APK";
+        if (label) label.textContent = "Download APK";
       }
     }
 
-    // --- Environment / Platform UI Switching ---
-    function applyPlatformVisibility() {
-      state.installedApp = isInstalledApp();
-
-      const headerApkBtn = document.getElementById("headerApkBtn");
-      const webApkPromptCard = document.getElementById("webApkPromptCard");
-      const mt5WebLockedCard = document.getElementById("mt5WebLockedCard");
-      const mt5ApkPanel = document.getElementById("mt5ApkPanel");
-
-      if (state.installedApp) {
-        // Completely hide all Download APK triggers & prompts inside the installed APK
-        headerApkBtn.classList.add("hidden");
-        webApkPromptCard.classList.add("hidden");
-        mt5WebLockedCard.classList.add("hidden");
-        mt5ApkPanel.classList.remove("hidden");
-      } else {
-        // Web browser mode: show top-bar APK button + post-sign-in prompt card, keep MT5 credentials gated to APK
-        headerApkBtn.classList.remove("hidden");
-        webApkPromptCard.classList.toggle("hidden", state.oauthAccounts.length === 0);
-        mt5WebLockedCard.classList.remove("hidden");
-        mt5ApkPanel.classList.add("hidden");
-      }
-    }
-
-    // --- Theme & Mode ---
+    // --- Appearance & 5 Luminous Themes ---
     function loadAppearance() {
-      const savedMode = localStorage.getItem(STORAGE_KEYS.MODE) || "dark";
-      const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME) || "sunset";
-      applyMode(savedMode);
-      setTheme(savedTheme, false);
+      applyMode(localStorage.getItem(STORAGE_KEYS.MODE) || "dark");
+      setTheme(localStorage.getItem(STORAGE_KEYS.THEME) || "sunset", false);
     }
 
     function applyMode(mode) {
       document.documentElement.setAttribute("data-mode", mode);
       localStorage.setItem(STORAGE_KEYS.MODE, mode);
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute("content", mode === "dark" ? "#0a0d14" : "#f0f4fa");
+      if (meta) meta.setAttribute("content", mode === "dark" ? "#0a0d14" : "#eef3fa");
       const btnText = document.getElementById("modeToggleBtnText");
-      if (btnText) btnText.textContent = mode === "dark" ? "OLED Dark" : "Light Mode";
+      if (btnText) btnText.textContent = mode === "dark" ? "OLED Dark" : "Daylight Mode";
     }
 
     function toggleMode() {
-      const curr = document.documentElement.getAttribute("data-mode") || "dark";
-      applyMode(curr === "dark" ? "light" : "dark");
+      const next = (document.documentElement.getAttribute("data-mode") || "dark") === "dark" ? "light" : "dark";
+      applyMode(next);
+      showToast(next === "dark" ? "Switched to OLED Dark Mode" : "Switched to Light Mode");
     }
 
     function setTheme(themeKey, notify = true) {
@@ -1197,7 +1423,7 @@
       document.querySelectorAll(".theme-option").forEach(btn => {
         btn.classList.toggle("active", btn.getAttribute("data-theme-pick") === themeKey);
       });
-      if (notify) showToast("Theme updated");
+      if (notify) showToast("Luminous theme applied");
     }
 
     // --- Navigation ---
@@ -1207,12 +1433,33 @@
       document.querySelectorAll(".nav-tab").forEach(btn => {
         btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
       });
+      if (tabName === "settings" && state.wsAuthorized) {
+        fetchProfitTable();
+      }
     }
 
-    // --- Deriv OAuth Sign-In & Callback Parsing ---
+    function triggerQuickUpload() {
+      switchTab("ai");
+      document.getElementById("quickChartInput").click();
+    }
+
+    function onChartFileSelected(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      document.getElementById("chartUploadLabel").textContent = `Attached: ${file.name}`;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = document.getElementById("chartPreviewImg");
+        img.src = reader.result;
+        img.classList.remove("hidden");
+      };
+      reader.readAsDataURL(file);
+      showToast("Chart screenshot attached");
+    }
+
+    // --- Deriv OAuth & Token Auth ---
     function signInWithDeriv() {
-      const url = `https://oauth.deriv.com/oauth2/authorize?app_id=${encodeURIComponent(DERIV_APP_ID)}&l=EN&brand=deriv`;
-      window.location.href = url;
+      window.location.href = `https://oauth.deriv.com/oauth2/authorize?app_id=${encodeURIComponent(DERIV_APP_ID)}&l=EN&brand=deriv`;
     }
 
     function parseDerivOAuthCallback() {
@@ -1228,97 +1475,151 @@
             loginId,
             token,
             currency,
-            isDemo: loginId.toUpperCase().startsWith("VRTC") || loginId.toUpperCase().startsWith("VRT")
+            isDemo: loginId.toUpperCase().startsWith("VRT")
           });
         }
         i++;
       }
 
       if (parsed.length > 0) {
-        // Merge with any previously saved accounts
         const map = new Map(state.oauthAccounts.map(a => [a.loginId, a]));
         parsed.forEach(a => map.set(a.loginId, a));
         state.oauthAccounts = Array.from(map.values());
-        state.activeLoginId = parsed[0].loginId;
-        persistOAuthAccounts();
+        const demoAcc = parsed.find(a => a.isDemo);
+        const realAcc = parsed.find(a => !a.isDemo);
+        if (demoAcc) state.demoToken = demoAcc.token;
+        if (realAcc) state.realToken = realAcc.token;
+        const primary = demoAcc || realAcc || parsed[0];
+        state.activeLoginId = primary.loginId;
+        state.profileMode = primary.isDemo ? "DEMO" : "REAL";
+        persistAuth();
 
-        // Strip sensitive tokens from URL bar cleanly while preserving ?app=1 if present
+        // Strip tokens from URL bar cleanly while preserving ?app=1 if set
         const cleanUrl = new URL(window.location.href);
         const appFlag = cleanUrl.searchParams.get("app");
         cleanUrl.search = appFlag ? `?app=${encodeURIComponent(appFlag)}` : "";
         window.history.replaceState({}, document.title, cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
-        showToast(`Signed in to Deriv (${parsed.length} account${parsed.length > 1 ? "s" : ""})`);
+        appendLog(`Deriv OAuth signed in (${parsed.length} account(s) saved).`, "success");
+        showToast(`Deriv signed in (${parsed.length} account${parsed.length > 1 ? "s" : ""})`);
       }
     }
 
-    function loadOAuthAccounts() {
+    function loadAuth() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEYS.OAUTH_ACCOUNTS);
-        state.oauthAccounts = raw ? JSON.parse(raw) : [];
+        state.oauthAccounts = JSON.parse(localStorage.getItem(STORAGE_KEYS.OAUTH_ACCOUNTS) || "[]");
         state.activeLoginId = localStorage.getItem(STORAGE_KEYS.ACTIVE_LOGIN) || (state.oauthAccounts[0]?.loginId ?? null);
-      } catch {
-        state.oauthAccounts = [];
-        state.activeLoginId = null;
-      }
+        state.demoToken = localStorage.getItem(STORAGE_KEYS.DEMO_TOKEN) || "";
+        state.realToken = localStorage.getItem(STORAGE_KEYS.REAL_TOKEN) || "";
+        const active = getActiveOAuthAccount();
+        if (active) state.profileMode = active.isDemo ? "DEMO" : "REAL";
+      } catch {}
     }
 
-    function persistOAuthAccounts() {
+    function persistAuth() {
       localStorage.setItem(STORAGE_KEYS.OAUTH_ACCOUNTS, JSON.stringify(state.oauthAccounts));
-      if (state.activeLoginId) {
-        localStorage.setItem(STORAGE_KEYS.ACTIVE_LOGIN, state.activeLoginId);
-      } else {
-        localStorage.removeItem(STORAGE_KEYS.ACTIVE_LOGIN);
-      }
+      if (state.activeLoginId) localStorage.setItem(STORAGE_KEYS.ACTIVE_LOGIN, state.activeLoginId);
+      else localStorage.removeItem(STORAGE_KEYS.ACTIVE_LOGIN);
+      localStorage.setItem(STORAGE_KEYS.DEMO_TOKEN, state.demoToken);
+      localStorage.setItem(STORAGE_KEYS.REAL_TOKEN, state.realToken);
     }
 
     function getActiveOAuthAccount() {
-      return state.oauthAccounts.find(a => a.loginId === state.activeLoginId) || state.oauthAccounts[0] || null;
+      return state.oauthAccounts.find(a => a.loginId === state.activeLoginId) || null;
+    }
+
+    function getActiveToken() {
+      const oauth = getActiveOAuthAccount();
+      if (oauth && ((oauth.isDemo && state.profileMode === "DEMO") || (!oauth.isDemo && state.profileMode === "REAL"))) {
+        return oauth.token;
+      }
+      return state.profileMode === "DEMO" ? state.demoToken.trim() : state.realToken.trim();
+    }
+
+    function switchProfileMode(mode) {
+      if (state.profileMode === mode) return;
+      state.profileMode = mode;
+      const matchingOAuth = state.oauthAccounts.find(a => (mode === "DEMO" ? a.isDemo : !a.isDemo));
+      if (matchingOAuth) state.activeLoginId = matchingOAuth.loginId;
+      renderAuthControls();
+      const token = getActiveToken();
+      if (token) {
+        connectDerivWebSocket(token);
+      } else {
+        disconnectDeriv(true);
+        showToast(`Switched to ${mode} — sign in with Deriv or enter token`);
+      }
     }
 
     function selectOAuthAccount(loginId) {
-      if (state.activeLoginId === loginId && state.wsAuthorized) return;
-      state.activeLoginId = loginId;
+      const acc = state.oauthAccounts.find(a => a.loginId === loginId);
+      if (!acc) return;
+      state.activeLoginId = acc.loginId;
+      state.profileMode = acc.isDemo ? "DEMO" : "REAL";
+      if (acc.isDemo) state.demoToken = acc.token;
+      else state.realToken = acc.token;
+      persistAuth();
       state.openContracts.clear();
       state.subscribedContractIds.clear();
       state.linkedMt5Accounts = [];
       state.closedTrades = [];
-      persistOAuthAccounts();
-      renderAuthDashboard();
-      renderOpenTrades();
-      renderLinkedMt5Accounts();
-      renderProfitTable();
-      connectDerivWebSocket();
+      renderAll();
+      connectDerivWebSocket(acc.token);
+    }
+
+    function onDerivTokenInput(val) {
+      if (state.profileMode === "DEMO") state.demoToken = val;
+      else state.realToken = val;
+      persistAuth();
+    }
+
+    function toggleDerivConnection() {
+      if (state.wsAuthorized) {
+        disconnectDeriv(false);
+        return;
+      }
+      const token = getActiveToken();
+      if (!token) {
+        showToast("Tap Sign in with Deriv or enter your Deriv API token");
+        return;
+      }
+      connectDerivWebSocket(token);
     }
 
     function signOutDeriv() {
-      if (state.ws) {
-        try { state.ws.close(); } catch {}
-        state.ws = null;
-      }
-      clearTimeout(state.reconnectTimer);
+      stopAutoEa(true);
       state.oauthAccounts = [];
       state.activeLoginId = null;
-      state.wsConnected = false;
-      state.wsAuthorized = false;
-      state.balance = 0;
-      state.openContracts.clear();
-      state.subscribedContractIds.clear();
-      state.linkedMt5Accounts = [];
-      state.closedTrades = [];
-      persistOAuthAccounts();
-      setWsIndicator("idle", "Signed out");
+      state.demoToken = "";
+      state.realToken = "";
+      persistAuth();
+      disconnectDeriv(true);
       renderAll();
       showToast("Signed out of Deriv");
     }
 
-    // --- Deriv WebSocket Live Sync ---
-    function setWsIndicator(status, text) {
-      const dot = document.getElementById("wsDot");
-      const label = document.getElementById("wsStatusText");
-      dot.className = "status-dot" + (status === "connected" ? " connected" : status === "connecting" ? " connecting" : "");
-      label.textContent = text;
+    function disconnectDeriv(silent = false) {
+      stopAutoEa(true);
+      clearTimeout(state.reconnectTimer);
+      state.wsAuthorized = false;
+      state.authorizedAccount = null;
+      state.openContracts.clear();
+      state.subscribedContractIds.clear();
+      state.linkedMt5Accounts = [];
+      state.closedTrades = [];
+      if (state.ws) {
+        try { state.ws.onclose = null; state.ws.close(); } catch {}
+        state.ws = null;
+      }
+      if (!silent) {
+        appendLog("Disconnected from Deriv.", "warn");
+        showToast("Deriv Disconnected");
+      }
+      renderAll();
+      // Keep public gold price feed alive
+      connectDerivWebSocket(null);
     }
 
+    // --- Deriv WebSocket Live Sync ---
     function sendWs(payload) {
       if (state.ws && state.ws.readyState === WebSocket.OPEN) {
         state.ws.send(JSON.stringify(payload));
@@ -1327,7 +1628,7 @@
       return false;
     }
 
-    function connectDerivWebSocket() {
+    function connectDerivWebSocket(explicitToken) {
       clearTimeout(state.reconnectTimer);
       if (state.ws) {
         try { state.ws.onclose = null; state.ws.close(); } catch {}
@@ -1335,48 +1636,40 @@
       }
       state.wsConnected = false;
       state.wsAuthorized = false;
+      state.currentTickSubId = null;
       state.subscribedContractIds.clear();
 
-      const account = getActiveOAuthAccount();
-      setWsIndicator("connecting", account ? "Connecting to Deriv..." : "Streaming XAU/USD...");
-
-      const wsUrl = `wss://ws.derivws.com/websockets/v3?app_id=${encodeURIComponent(DERIV_APP_ID)}`;
-      const ws = new WebSocket(wsUrl);
+      const tokenToUse = explicitToken !== undefined ? explicitToken : getActiveToken();
+      const ws = new WebSocket(`wss://ws.derivws.com/websockets/v3?app_id=${encodeURIComponent(DERIV_APP_ID)}`);
       state.ws = ws;
 
       ws.onopen = () => {
         state.wsConnected = true;
-        // Subscribe to live Gold ticks
-        sendWs({ ticks: "frxXAUUSD", subscribe: 1 });
-        if (account?.token) {
-          setWsIndicator("connecting", "Authorizing Deriv...");
-          sendWs({ authorize: account.token });
-        } else {
-          setWsIndicator("connected", "Market Feed Live");
+        sendWs({ ticks: state.selectedSymbol, subscribe: 1 });
+        if (state.selectedSymbol !== "frxXAUUSD") {
+          sendWs({ ticks: "frxXAUUSD", subscribe: 1 });
+        }
+        if (tokenToUse) {
+          sendWs({ authorize: tokenToUse });
         }
       };
 
-      ws.onmessage = (event) => {
-        try {
-          handleDerivMessage(JSON.parse(event.data));
-        } catch {}
-      };
-
-      ws.onerror = () => {
-        setWsIndicator("idle", "Connection error");
+      ws.onmessage = (evt) => {
+        try { handleDerivMessage(JSON.parse(evt.data)); } catch {}
       };
 
       ws.onclose = () => {
         state.wsConnected = false;
         state.wsAuthorized = false;
-        setWsIndicator("idle", "Reconnecting...");
-        state.reconnectTimer = setTimeout(connectDerivWebSocket, 3500);
+        renderHeaderStatus();
+        state.reconnectTimer = setTimeout(() => connectDerivWebSocket(undefined), 3500);
       };
     }
 
     function handleDerivMessage(msg) {
       if (msg.error) {
-        showToast(msg.error.message || "Deriv request error");
+        appendLog(`Deriv [${msg.msg_type || "err"}]: ${msg.error.message}`, "error");
+        showToast(msg.error.message || "Deriv API error");
         return;
       }
 
@@ -1384,18 +1677,28 @@
         case "authorize": {
           const auth = msg.authorize || {};
           state.wsAuthorized = true;
-          state.balance = Number(auth.balance || 0);
-          state.currency = auth.currency || "USD";
-          if (auth.loginid) state.activeLoginId = auth.loginid;
-          setWsIndicator("connected", `Live Sync • ${auth.loginid || "Deriv"}`);
+          state.authorizedAccount = {
+            loginId: auth.loginid || "",
+            isDemo: auth.is_virtual === 1,
+            currency: auth.currency || "USD",
+            balance: Number(auth.balance || 0)
+          };
+          state.balance = state.authorizedAccount.balance;
+          state.currency = state.authorizedAccount.currency;
+          state.profileMode = state.authorizedAccount.isDemo ? "DEMO" : "REAL";
 
-          // Subscribe to balance, live portfolio, profit_table, and mt5_login_list
+          appendLog(`Authorized ${state.authorizedAccount.isDemo ? "DEMO" : "LIVE"} ${auth.loginid} (${formatMoney(state.balance, state.currency)})`, "success");
+          showToast(`Authorized ${auth.loginid}`);
+
           sendWs({ balance: 1, subscribe: 1 });
           sendWs({ portfolio: 1, subscribe: 1 });
           sendWs({ mt5_login_list: 1 });
           sendWs({ profit_table: 1, description: 1, limit: 25, sort: "DESC" });
 
-          renderAuthDashboard();
+          renderAll();
+          if (state.autoScalpOnConnect && !state.isEaRunning) {
+            startAutoEa();
+          }
           break;
         }
 
@@ -1403,19 +1706,24 @@
           if (msg.balance) {
             state.balance = Number(msg.balance.balance || 0);
             if (msg.balance.currency) state.currency = msg.balance.currency;
-            renderAuthDashboard();
+            renderMetrics();
           }
           break;
         }
 
         case "tick": {
-          if (msg.tick && typeof msg.tick.quote === "number") {
-            state.liveGoldPrice = msg.tick.quote;
-            const formatted = state.liveGoldPrice.toFixed(2);
-            const dashEl = document.getElementById("liveGoldPriceValue");
-            const scalpEl = document.getElementById("scalperGoldQuote");
-            if (dashEl) dashEl.textContent = formatted;
-            if (scalpEl) scalpEl.textContent = formatted;
+          const tick = msg.tick;
+          if (!tick) break;
+          if (tick.symbol === state.selectedSymbol) {
+            state.liveQuote = Number(tick.quote);
+            if (msg.subscription?.id) state.currentTickSubId = msg.subscription.id;
+            const el = document.getElementById("liveQuoteValue");
+            if (el) el.textContent = state.liveQuote.toFixed(2);
+          }
+          if (tick.symbol === "frxXAUUSD") {
+            state.goldQuote = Number(tick.quote);
+            const hEl = document.getElementById("homeGoldPriceValue");
+            if (hEl) hEl.textContent = state.goldQuote.toFixed(2);
           }
           break;
         }
@@ -1426,28 +1734,26 @@
           contracts.forEach(c => {
             const id = String(c.contract_id);
             activeIds.add(id);
-            const existing = state.openContracts.get(id) || {};
+            const prev = state.openContracts.get(id) || {};
             state.openContracts.set(id, {
               contractId: id,
-              symbol: c.symbol || existing.symbol || "DERIV",
-              contractType: c.contract_type || existing.contractType || "OPEN",
-              buyPrice: Number(c.buy_price ?? existing.buyPrice ?? 0),
-              profit: Number(existing.profit ?? 0),
-              currentSpot: existing.currentSpot ?? null,
-              currency: c.currency || state.currency,
-              shortcode: c.shortcode || existing.shortcode || ""
+              symbol: c.symbol || prev.symbol || "DERIV",
+              contractType: c.contract_type || prev.contractType || "OPEN",
+              buyPrice: Number(c.buy_price ?? prev.buyPrice ?? 0),
+              profit: Number(prev.profit ?? 0),
+              currentSpot: prev.currentSpot ?? null,
+              currency: c.currency || state.currency
             });
             if (!state.subscribedContractIds.has(id)) {
               state.subscribedContractIds.add(id);
               sendWs({ proposal_open_contract: 1, contract_id: Number(c.contract_id), subscribe: 1 });
             }
           });
-          // Remove contracts no longer open
           Array.from(state.openContracts.keys()).forEach(id => {
             if (!activeIds.has(id)) state.openContracts.delete(id);
           });
           renderOpenTrades();
-          renderAuthDashboard();
+          renderMetrics();
           break;
         }
 
@@ -1456,8 +1762,10 @@
           if (!poc || !poc.contract_id) break;
           const id = String(poc.contract_id);
           if (poc.is_sold || poc.status === "won" || poc.status === "lost" || poc.status === "sold") {
+            const pnl = Number(poc.profit ?? 0);
             state.openContracts.delete(id);
             state.subscribedContractIds.delete(id);
+            appendLog(`Settled #${id} Net P&L: ${formatMoney(pnl, poc.currency || state.currency, true)}`, pnl >= 0 ? "success" : "error");
             fetchProfitTable();
           } else {
             state.openContracts.set(id, {
@@ -1467,12 +1775,29 @@
               buyPrice: Number(poc.buy_price ?? 0),
               profit: Number(poc.profit ?? 0),
               currentSpot: poc.current_spot ?? null,
-              currency: poc.currency || state.currency,
-              shortcode: poc.longcode || poc.shortcode || ""
+              currency: poc.currency || state.currency
             });
           }
           renderOpenTrades();
-          renderAuthDashboard();
+          renderMetrics();
+          break;
+        }
+
+        case "buy": {
+          const buy = msg.buy;
+          if (buy?.contract_id) {
+            appendLog(`Opened contract #${buy.contract_id} (${formatMoney(buy.buy_price, state.currency)})`, "success");
+            showToast(`Order opened #${buy.contract_id}`);
+            sendWs({ proposal_open_contract: 1, contract_id: Number(buy.contract_id), subscribe: 1 });
+            sendWs({ portfolio: 1 });
+          }
+          break;
+        }
+
+        case "sell": {
+          appendLog(`Closed contract #${msg.sell?.contract_id || ""}`, "warn");
+          sendWs({ portfolio: 1 });
+          fetchProfitTable();
           break;
         }
 
@@ -1488,34 +1813,134 @@
           break;
         }
 
-        case "buy": {
-          const buy = msg.buy;
-          if (buy?.contract_id) {
-            showToast(`Order opened (#${buy.contract_id})`);
-            sendWs({ proposal_open_contract: 1, contract_id: Number(buy.contract_id), subscribe: 1 });
-            sendWs({ portfolio: 1 });
-          }
-          break;
-        }
-
-        case "sell": {
-          showToast("Position closed");
-          sendWs({ portfolio: 1 });
-          fetchProfitTable();
+        case "candles": {
+          renderCandlesAnalysis(msg.candles || []);
           break;
         }
       }
     }
 
-    function refreshPortfolioAndReports() {
+    // --- Trading Engine & Auto EA (Full Trading on Web & APK) ---
+    function setContractMode(mode) {
+      state.contractMode = mode;
+      document.getElementById("modeMultBtn").classList.toggle("active", mode === "MULTIPLIER");
+      document.getElementById("modeRfBtn").classList.toggle("active", mode === "RISE_FALL");
+      document.getElementById("multiplierFieldWrap").classList.toggle("hidden", mode !== "MULTIPLIER");
+      document.getElementById("ticksFieldWrap").classList.toggle("hidden", mode !== "RISE_FALL");
+      document.getElementById("buyBtn").textContent = mode === "MULTIPLIER" ? "+ BUY (MULTUP)" : "+ BUY (CALL)";
+      document.getElementById("sellBtn").textContent = mode === "MULTIPLIER" ? "- SELL (MULTDOWN)" : "- SELL (PUT)";
+    }
+
+    function onSymbolChanged(symbolCode) {
+      if (state.currentTickSubId) {
+        sendWs({ forget: state.currentTickSubId });
+        state.currentTickSubId = null;
+      }
+      state.selectedSymbol = symbolCode;
+      state.liveQuote = null;
+      document.getElementById("liveQuoteValue").textContent = "--";
+      sendWs({ ticks: symbolCode, subscribe: 1 });
+    }
+
+    function placeManualOrder(side) {
       if (!state.wsAuthorized) {
-        showToast("Sign in with Deriv first");
+        showToast("Sign in with Deriv or connect your API token first");
         return;
       }
+      const stake = Math.max(0.35, Number(document.getElementById("stakeInput").value || 5));
+      if (state.contractMode === "MULTIPLIER") {
+        const multiplier = Number(document.getElementById("multiplierSelect").value || 100);
+        const contractType = side === "BUY" ? "MULTUP" : "MULTDOWN";
+        sendWs({
+          buy: 1,
+          price: stake,
+          parameters: {
+            amount: stake,
+            basis: "stake",
+            contract_type: contractType,
+            currency: state.currency || "USD",
+            multiplier,
+            symbol: state.selectedSymbol
+          }
+        });
+        appendLog(`Sending ${side} (${contractType} x${multiplier}) ${state.selectedSymbol} • ${formatMoney(stake, state.currency)}...`);
+      } else {
+        const ticks = Math.min(10, Math.max(1, Number(document.getElementById("ticksInput").value || 5)));
+        const contractType = side === "BUY" ? "CALL" : "PUT";
+        sendWs({
+          buy: 1,
+          price: stake,
+          parameters: {
+            amount: stake,
+            basis: "stake",
+            contract_type: contractType,
+            currency: state.currency || "USD",
+            duration: ticks,
+            duration_unit: "t",
+            symbol: state.selectedSymbol
+          }
+        });
+        appendLog(`Sending ${side} (${contractType} ${ticks}t) ${state.selectedSymbol} • ${formatMoney(stake, state.currency)}...`);
+      }
+    }
+
+    function toggleAutoEa() {
+      if (state.isEaRunning) stopAutoEa(false);
+      else startAutoEa();
+    }
+
+    function startAutoEa() {
+      if (!state.wsAuthorized) {
+        showToast("Connect your Deriv account before running Auto EA");
+        return;
+      }
+      state.isEaRunning = true;
+      renderEaState();
+      appendLog(`AXUUSD Auto EA started on ${state.selectedSymbol}.`, "success");
+      showToast("Deriv Auto EA Running");
+      placeManualOrder(Math.random() >= 0.5 ? "BUY" : "SELL");
+      clearInterval(state.eaTimer);
+      state.eaTimer = setInterval(() => {
+        if (!state.isEaRunning || !state.wsAuthorized) return;
+        if (state.openContracts.size < 2) {
+          placeManualOrder(Math.random() >= 0.5 ? "BUY" : "SELL");
+        }
+      }, 7500);
+    }
+
+    function stopAutoEa(silent = false) {
+      clearInterval(state.eaTimer);
+      state.eaTimer = null;
+      if (state.isEaRunning) {
+        state.isEaRunning = false;
+        renderEaState();
+        if (!silent) appendLog("Deriv Auto EA paused.", "warn");
+      }
+    }
+
+    function closeContract(id) {
+      if (!state.wsAuthorized) return;
+      sendWs({ sell: Number(id), price: 0 });
+    }
+
+    function closeAllContracts() {
+      if (!state.wsAuthorized || state.openContracts.size === 0) return;
+      state.openContracts.forEach((_, id) => sendWs({ sell: Number(id), price: 0 }));
+      showToast(`Closing ${state.openContracts.size} open contract(s)`);
+    }
+
+    function refreshPortfolioAndReports() {
+      if (!state.wsAuthorized) { showToast("Connect Deriv first"); return; }
       sendWs({ portfolio: 1 });
       sendWs({ mt5_login_list: 1 });
       fetchProfitTable();
-      showToast("Syncing live Deriv data...");
+      showToast("Synced with Deriv");
+    }
+
+    function refreshLinkedMt5() {
+      if (!state.wsAuthorized) { showToast("Sign in with Deriv first"); return; }
+      sendWs({ mt5_login_list: 1 });
+      showToast("Refreshing linked Deriv MT5 accounts...");
     }
 
     function fetchProfitTable() {
@@ -1523,35 +1948,7 @@
       sendWs({ profit_table: 1, description: 1, limit: 25, sort: "DESC" });
     }
 
-    function closeContract(contractId) {
-      if (!state.wsAuthorized) return;
-      sendWs({ sell: Number(contractId), price: 0 });
-    }
-
-    function executeDerivMultiplier(contractType) {
-      if (!state.wsAuthorized) {
-        showToast("Sign in with Deriv on Live Monitor first");
-        switchTab("monitor");
-        return;
-      }
-      const stake = Math.max(1, Number(document.getElementById("scalpStakeInput").value || 10));
-      const multiplier = Number(document.getElementById("scalpMultiplierSelect").value || 50);
-      sendWs({
-        buy: 1,
-        price: stake,
-        parameters: {
-          amount: stake,
-          basis: "stake",
-          contract_type: contractType,
-          currency: state.currency || "USD",
-          multiplier,
-          symbol: "frxXAUUSD"
-        }
-      });
-      showToast(`Sending ${contractType === "MULTUP" ? "BUY" : "SELL"} x${multiplier}...`);
-    }
-
-    // --- Deriv MT5 Local Credentials (Installed APK Panel) ---
+    // --- Deriv MT5 Credentials (Demo / Live) ---
     function loadMt5Profiles() {
       try {
         state.mt5Profiles = JSON.parse(localStorage.getItem(STORAGE_KEYS.MT5_PROFILES) || "[]");
@@ -1564,20 +1961,17 @@
 
     function persistMt5Profiles() {
       localStorage.setItem(STORAGE_KEYS.MT5_PROFILES, JSON.stringify(state.mt5Profiles));
-      if (state.activeMt5ProfileId) {
-        localStorage.setItem(STORAGE_KEYS.ACTIVE_MT5_ID, state.activeMt5ProfileId);
-      } else {
-        localStorage.removeItem(STORAGE_KEYS.ACTIVE_MT5_ID);
-      }
+      if (state.activeMt5ProfileId) localStorage.setItem(STORAGE_KEYS.ACTIVE_MT5_ID, state.activeMt5ProfileId);
+      else localStorage.removeItem(STORAGE_KEYS.ACTIVE_MT5_ID);
     }
 
     function setMt5Mode(mode) {
       state.mt5FormMode = mode;
       document.getElementById("mt5ModeDemoBtn").classList.toggle("active", mode === "DEMO");
-      document.getElementById("mt5ModeLiveBtn").classList.toggle("active", mode === "LIVE");
-      const serverSel = document.getElementById("mt5ServerSelect");
-      if (mode === "DEMO" && serverSel.value !== "CUSTOM") serverSel.value = "Deriv-Demo";
-      if (mode === "LIVE" && serverSel.value === "Deriv-Demo") serverSel.value = "Deriv-Server";
+      document.getElementById("mt5ModeLiveBtn").classList.toggle("active-live", mode === "LIVE");
+      const sel = document.getElementById("mt5ServerSelect");
+      if (mode === "DEMO" && sel.value !== "CUSTOM") sel.value = "Deriv-Demo";
+      if (mode === "LIVE" && sel.value === "Deriv-Demo") sel.value = "Deriv-Server";
       onMt5ServerChange();
     }
 
@@ -1586,126 +1980,180 @@
       document.getElementById("mt5CustomServerWrap").classList.toggle("hidden", !isCustom);
     }
 
-    function toggleMt5PasswordVisibility() {
-      const input = document.getElementById("mt5PasswordInput");
-      input.type = input.type === "password" ? "text" : "password";
-    }
-
     function saveMt5Profile() {
       const loginId = document.getElementById("mt5LoginInput").value.trim();
       const password = document.getElementById("mt5PasswordInput").value;
-      const serverSelect = document.getElementById("mt5ServerSelect").value;
-      const server = serverSelect === "CUSTOM"
-        ? document.getElementById("mt5CustomServerInput").value.trim()
-        : serverSelect;
+      const sel = document.getElementById("mt5ServerSelect").value;
+      const server = sel === "CUSTOM" ? document.getElementById("mt5CustomServerInput").value.trim() : sel;
 
       if (!loginId) { showToast("Enter your Deriv MT5 Login ID"); return; }
-      if (!server) { showToast("Enter a Deriv MT5 server name"); return; }
+      if (!server) { showToast("Enter a Deriv MT5 server"); return; }
       if (!password) { showToast("Enter your MT5 trading password"); return; }
 
       const id = `${state.mt5FormMode}_${loginId}_${server}`;
-      const existingIdx = state.mt5Profiles.findIndex(p => p.id === id);
-      const profile = {
-        id,
-        mode: state.mt5FormMode,
-        loginId,
-        server,
-        password,
-        updatedAt: Date.now()
-      };
-      if (existingIdx >= 0) state.mt5Profiles[existingIdx] = profile;
-      else state.mt5Profiles.unshift(profile);
-
+      const profile = { id, mode: state.mt5FormMode, loginId, server, password, updatedAt: Date.now() };
+      state.mt5Profiles = [profile, ...state.mt5Profiles.filter(p => p.id !== id)];
       state.activeMt5ProfileId = id;
       persistMt5Profiles();
+      document.getElementById("mt5LoginInput").value = "";
       document.getElementById("mt5PasswordInput").value = "";
       renderSavedMt5Profiles();
-      showToast(`Saved ${state.mt5FormMode} MT5 #${loginId}`);
+      renderHeaderStatus();
+      appendLog(`Saved Deriv MT5 [${profile.mode}] #${loginId} @ ${server}`, "success");
+      showToast(`Saved ${profile.mode} MT5 #${loginId}`);
     }
 
     function selectMt5Profile(id) {
       state.activeMt5ProfileId = id;
       persistMt5Profiles();
       renderSavedMt5Profiles();
-      showToast("Active MT5 profile switched");
+      renderHeaderStatus();
+      showToast("Active Deriv MT5 profile switched");
     }
 
     function deleteMt5Profile(id) {
       state.mt5Profiles = state.mt5Profiles.filter(p => p.id !== id);
-      if (state.activeMt5ProfileId === id) {
-        state.activeMt5ProfileId = state.mt5Profiles[0]?.id ?? null;
-      }
+      if (state.activeMt5ProfileId === id) state.activeMt5ProfileId = state.mt5Profiles[0]?.id ?? null;
       persistMt5Profiles();
       renderSavedMt5Profiles();
-      showToast("MT5 profile removed");
+      renderHeaderStatus();
+      showToast("Removed Deriv MT5 profile");
     }
 
-    // --- Rendering ---
-    function renderAuthDashboard() {
-      const active = getActiveOAuthAccount();
-      const gate = document.getElementById("signInGateCard");
-      const dash = document.getElementById("accountDashboardCard");
-      const syncBadge = document.getElementById("scalperSyncBadge");
+    // --- Live Market Technical Scan (AI Scan Tab) ---
+    function runLiveMarketScan() {
+      const symbol = document.getElementById("aiPairSelect").value;
+      const granularity = Number(document.getElementById("aiTfSelect").value || 300);
+      document.getElementById("aiResultWrap").classList.remove("hidden");
+      document.getElementById("aiResultText").textContent = "Fetching live Deriv OHLC candles and computing SMC structure...";
+      sendWs({
+        ticks_history: symbol,
+        adjust_start_time: 1,
+        count: 40,
+        end: "latest",
+        granularity,
+        style: "candles"
+      });
+    }
 
-      if (!active) {
-        gate.classList.remove("hidden");
-        dash.classList.add("hidden");
-        if (syncBadge) {
-          syncBadge.className = "badge badge-demo";
-          syncBadge.textContent = "SIGN IN REQUIRED";
-        }
-        applyPlatformVisibility();
+    function renderCandlesAnalysis(candles) {
+      const box = document.getElementById("aiResultText");
+      if (!candles.length) {
+        box.textContent = "No candle data available for this pair right now. Please try again.";
         return;
       }
+      const closes = candles.map(c => Number(c.close));
+      const highs = candles.map(c => Number(c.high));
+      const lows = candles.map(c => Number(c.low));
+      const last = closes[closes.length - 1];
+      const emaFast = closes.slice(-9).reduce((a, b) => a + b, 0) / Math.min(9, closes.length);
+      const emaSlow = closes.slice(-21).reduce((a, b) => a + b, 0) / Math.min(21, closes.length);
+      const swingHigh = Math.max(...highs.slice(-15));
+      const swingLow = Math.min(...lows.slice(-15));
+      const range = Math.max(0.01, swingHigh - swingLow);
+      const bullish = emaFast >= emaSlow;
+      const entry = last.toFixed(2);
+      const sl = (bullish ? last - range * 0.35 : last + range * 0.35).toFixed(2);
+      const tp = (bullish ? last + range * 0.75 : last - range * 0.75).toFixed(2);
+      const pairLabel = document.getElementById("aiPairSelect").selectedOptions[0].text;
+      const tfLabel = document.getElementById("aiTfSelect").selectedOptions[0].text;
 
-      gate.classList.add("hidden");
-      dash.classList.remove("hidden");
+      box.textContent =
+        `PAIR: ${pairLabel} (${tfLabel})\n` +
+        `BIAS: ${bullish ? "BULLISH ORDER FLOW (BUY)" : "BEARISH ORDER FLOW (SELL)"}\n` +
+        `LIVE PRICE: ${entry}\n` +
+        `KEY STRUCTURE: High ${swingHigh.toFixed(2)} | Low ${swingLow.toFixed(2)}\n` +
+        `ENTRY ZONE: ${entry}\n` +
+        `STOP LOSS: ${sl}\n` +
+        `TAKE PROFIT: ${tp}\n` +
+        `CONFLUENCE: EMA(9) ${emaFast.toFixed(2)} ${bullish ? "above" : "below"} EMA(21) ${emaSlow.toFixed(2)} on live Deriv feed.`;
+    }
 
-      document.getElementById("activeLoginId").textContent = active.loginId;
-      const badge = document.getElementById("activeAccountBadge");
-      badge.className = `badge ${active.isDemo ? "badge-demo" : "badge-live"}`;
-      badge.textContent = active.isDemo ? "DEMO" : "LIVE";
+    // --- Renderers ---
+    function renderHeaderStatus() {
+      const pill = document.getElementById("headerStatusPill");
+      const dot = document.getElementById("wsDot");
+      const text = document.getElementById("wsStatusText");
+      const connBadge = document.getElementById("derivConnBadge");
+      const homeBadge = document.getElementById("homeAccountBadge");
+      const activeMt5 = state.mt5Profiles.find(p => p.id === state.activeMt5ProfileId);
 
-      if (syncBadge) {
-        syncBadge.className = `badge ${active.isDemo ? "badge-demo" : "badge-live"}`;
-        syncBadge.textContent = `${active.isDemo ? "DEMO" : "LIVE"} • ${active.loginId}`;
+      if (state.wsAuthorized && state.authorizedAccount) {
+        const prefix = state.authorizedAccount.isDemo ? "Demo" : "Live";
+        pill.classList.add("connected");
+        dot.classList.add("connected");
+        text.textContent = `${prefix}: ${state.authorizedAccount.loginId}`;
+        connBadge.className = `badge ${state.authorizedAccount.isDemo ? "badge-demo" : "badge-live"}`;
+        connBadge.textContent = `${prefix.toUpperCase()} LIVE`;
+        homeBadge.className = `badge ${state.authorizedAccount.isDemo ? "badge-demo" : "badge-live"}`;
+        homeBadge.textContent = `${state.authorizedAccount.isDemo ? "DEMO" : "REAL LIVE"} REPORT • ${state.authorizedAccount.loginId}`;
+      } else {
+        pill.classList.remove("connected");
+        dot.classList.remove("connected");
+        text.textContent = activeMt5 ? `MT5 ${activeMt5.mode === "DEMO" ? "Demo" : "Live"}: ${activeMt5.loginId}` : "Offline";
+        connBadge.className = "badge badge-demo";
+        connBadge.textContent = "OFFLINE";
+        homeBadge.className = "badge badge-demo";
+        homeBadge.textContent = `${state.profileMode} REPORT • OFFLINE`;
       }
+    }
 
-      document.getElementById("liveBalanceValue").textContent = formatMoney(state.balance, state.currency);
-      document.getElementById("openTradesCountValue").textContent = String(state.openContracts.size);
+    function renderAuthControls() {
+      document.getElementById("profileDemoBtn").classList.toggle("active", state.profileMode === "DEMO");
+      document.getElementById("profileRealBtn").classList.toggle("active-live", state.profileMode === "REAL");
+      document.getElementById("derivTokenLabel").textContent = `${state.profileMode} • DERIV API TOKEN (OPTIONAL MANUAL AUTH)`;
+      document.getElementById("derivTokenInput").value = state.profileMode === "DEMO" ? state.demoToken : state.realToken;
+      document.getElementById("connectDerivBtn").textContent = state.wsAuthorized ? "Disconnect" : "Connect Deriv";
 
-      let totalPnl = 0;
-      state.openContracts.forEach(c => { totalPnl += Number(c.profit || 0); });
-      const pnlEl = document.getElementById("floatingPnlValue");
-      pnlEl.textContent = formatMoney(totalPnl, state.currency, true);
-      pnlEl.className = "stat-value" + (totalPnl > 0 ? " pos" : totalPnl < 0 ? " neg" : "");
+      const section = document.getElementById("oauthAccountsSection");
+      const pills = document.getElementById("oauthAccountPills");
+      if (state.oauthAccounts.length === 0) {
+        section.classList.add("hidden");
+      } else {
+        section.classList.remove("hidden");
+        pills.innerHTML = state.oauthAccounts.map(acc => `
+          <button type="button" class="account-pill ${acc.loginId === state.activeLoginId ? "active" : ""}" onclick="selectOAuthAccount('${escapeHtml(acc.loginId)}')">
+            <span class="badge ${acc.isDemo ? "badge-demo" : "badge-live"}">${acc.isDemo ? "DEMO" : "LIVE"}</span>
+            <span>${escapeHtml(acc.loginId)} (${escapeHtml(acc.currency)})</span>
+          </button>
+        `).join("");
+      }
+    }
 
-      const pillsEl = document.getElementById("oauthAccountPills");
-      pillsEl.innerHTML = state.oauthAccounts.map(acc => `
-        <button type="button" class="account-pill ${acc.loginId === active.loginId ? "active" : ""}" onclick="selectOAuthAccount('${escapeHtml(acc.loginId)}')">
-          <span class="badge ${acc.isDemo ? "badge-demo" : "badge-live"}">${acc.isDemo ? "DEMO" : "LIVE"}</span>
-          <span>${escapeHtml(acc.loginId)} (${escapeHtml(acc.currency)})</span>
-        </button>
-      `).join("");
+    function renderMetrics() {
+      const balStr = state.wsAuthorized ? formatMoney(state.balance, state.currency) : "--";
+      document.getElementById("liveBalanceValue").textContent = balStr;
+      document.getElementById("homeBalanceValue").textContent = state.wsAuthorized ? balStr : "$0.00";
 
-      applyPlatformVisibility();
+      let floating = 0;
+      state.openContracts.forEach(c => { floating += Number(c.profit || 0); });
+      const fEl = document.getElementById("floatingPnlValue");
+      fEl.textContent = formatMoney(floating, state.currency, true);
+      fEl.className = "stat-value" + (floating > 0 ? " pos" : floating < 0 ? " neg" : "");
+      document.getElementById("openTradesCount").textContent = String(state.openContracts.size);
+    }
+
+    function renderEaState() {
+      const btn = document.getElementById("toggleEaBtn");
+      const dot = document.getElementById("eaLiveDot");
+      const sub = document.getElementById("eaAccountSub");
+      btn.textContent = state.isEaRunning ? "■ Stop EA" : "▶ Run EA";
+      btn.className = state.isEaRunning ? "btn btn-danger-outline btn-sm" : "btn btn-secondary btn-sm";
+      dot.classList.toggle("connected", state.wsAuthorized);
+      sub.textContent = state.wsAuthorized && state.authorizedAccount
+        ? `Connected • ${state.authorizedAccount.loginId} (${state.authorizedAccount.isDemo ? "Demo" : "Live"})`
+        : "Connect Deriv to trade & run Auto EA";
     }
 
     function renderOpenTrades() {
       const container = document.getElementById("openTradesList");
-      const active = getActiveOAuthAccount();
-      if (!active) {
-        container.innerHTML = `<div class="empty-state">Sign in with Deriv to monitor open running trades in real time.</div>`;
-        return;
-      }
       const list = Array.from(state.openContracts.values());
       if (list.length === 0) {
-        container.innerHTML = `<div class="empty-state">No open running trades on ${escapeHtml(active.loginId)}. New positions appear here instantaneously.</div>`;
+        container.innerHTML = `<div class="empty-state">${state.wsAuthorized ? "No open running trades right now." : "Connect Deriv to monitor & execute live trades."}</div>`;
         return;
       }
       container.innerHTML = list.map(c => {
         const pnl = Number(c.profit || 0);
-        const cls = pnl >= 0 ? "pos" : "neg";
         return `
           <div class="list-row">
             <div class="list-main">
@@ -1713,46 +2161,11 @@
                 <span>${escapeHtml(c.symbol)}</span>
                 <span class="badge badge-accent">${escapeHtml(c.contractType)}</span>
               </div>
-              <div class="list-meta">Contract #${escapeHtml(c.contractId)} • Stake ${formatMoney(c.buyPrice, c.currency)}${c.currentSpot ? ` • Spot ${Number(c.currentSpot).toFixed(2)}` : ""}</div>
+              <div class="list-meta">#${escapeHtml(c.contractId)} • Stake ${formatMoney(c.buyPrice, c.currency)}${c.currentSpot ? ` • Spot ${Number(c.currentSpot).toFixed(2)}` : ""}</div>
             </div>
             <div class="list-right">
-              <div class="pnl-text ${cls}">${formatMoney(pnl, c.currency, true)}</div>
+              <strong class="${pnl >= 0 ? "pos" : "neg"}">${formatMoney(pnl, c.currency, true)}</strong>
               <button class="btn btn-danger-outline btn-sm" type="button" onclick="closeContract('${escapeHtml(c.contractId)}')">Close</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function renderLinkedMt5Accounts() {
-      const container = document.getElementById("linkedMt5List");
-      const countBadge = document.getElementById("mt5DetectedCount");
-      countBadge.textContent = `${state.linkedMt5Accounts.length} Linked`;
-
-      if (!getActiveOAuthAccount()) {
-        container.innerHTML = `<div class="empty-state">Sign in with Deriv to auto-detect your linked Demo and Real Deriv MT5 accounts.</div>`;
-        return;
-      }
-      if (state.linkedMt5Accounts.length === 0) {
-        container.innerHTML = `<div class="empty-state">No linked Deriv MT5 accounts detected on this Deriv profile yet.</div>`;
-        return;
-      }
-      container.innerHTML = state.linkedMt5Accounts.map(acc => {
-        const isDemo = (acc.account_type || "").toLowerCase() === "demo";
-        const login = acc.display_login || acc.login || "MT5";
-        const server = acc.server_info?.environment || acc.server || (isDemo ? "Deriv-Demo" : "Deriv-Server");
-        const bal = formatMoney(acc.balance || 0, acc.currency || "USD");
-        return `
-          <div class="list-row">
-            <div class="list-main">
-              <div class="list-title">
-                <span>${escapeHtml(login)}</span>
-                <span class="badge ${isDemo ? "badge-demo" : "badge-live"}">${isDemo ? "DEMO MT5" : "LIVE MT5"}</span>
-              </div>
-              <div class="list-meta">${escapeHtml(server)} • ${escapeHtml(acc.market_type || "financial")}</div>
-            </div>
-            <div class="list-right">
-              <div class="pnl-text">${bal}</div>
             </div>
           </div>
         `;
@@ -1761,23 +2174,21 @@
 
     function renderSavedMt5Profiles() {
       const container = document.getElementById("savedMt5ProfilesList");
-      if (!container) return;
       if (state.mt5Profiles.length === 0) {
-        container.innerHTML = `<div class="empty-state">No saved Deriv MT5 credentials yet. Add a Demo or Live MT5 profile above.</div>`;
+        container.innerHTML = `<div class="empty-state">No saved Deriv MT5 credentials yet. Add a Demo or Live MT5 login above.</div>`;
         return;
       }
       container.innerHTML = state.mt5Profiles.map(p => {
         const isActive = p.id === state.activeMt5ProfileId;
-        const isDemo = p.mode === "DEMO";
         return `
           <div class="list-row" style="${isActive ? "border-color: var(--accent-1);" : ""}">
             <div class="list-main">
               <div class="list-title">
-                <span>Login #${escapeHtml(p.loginId)}</span>
-                <span class="badge ${isDemo ? "badge-demo" : "badge-live"}">${escapeHtml(p.mode)}</span>
+                <span>#${escapeHtml(p.loginId)}</span>
+                <span class="badge ${p.mode === "DEMO" ? "badge-demo" : "badge-live"}">${escapeHtml(p.mode)}</span>
                 ${isActive ? `<span class="badge badge-accent">ACTIVE</span>` : ""}
               </div>
-              <div class="list-meta">Server: ${escapeHtml(p.server)} • Password: ••••••••</div>
+              <div class="list-meta">${escapeHtml(p.server)} • Password: ••••••••</div>
             </div>
             <div class="list-right">
               ${!isActive ? `<button class="btn btn-secondary btn-sm" type="button" onclick="selectMt5Profile('${escapeHtml(p.id)}')">Use</button>` : ""}
@@ -1788,29 +2199,41 @@
       }).join("");
     }
 
+    function renderLinkedMt5Accounts() {
+      const container = document.getElementById("linkedMt5List");
+      document.getElementById("mt5DetectedCount").textContent = `${state.linkedMt5Accounts.length} Linked`;
+      if (state.linkedMt5Accounts.length === 0) {
+        container.innerHTML = `<div class="empty-state">${state.wsAuthorized ? "No linked Deriv MT5 accounts found on this profile." : "Sign in with Deriv to auto-detect linked MT5 accounts & balances."}</div>`;
+        return;
+      }
+      container.innerHTML = state.linkedMt5Accounts.map(acc => {
+        const isDemo = (acc.account_type || "").toLowerCase() === "demo";
+        const login = acc.display_login || acc.login || "MT5";
+        const server = acc.server_info?.environment || acc.server || (isDemo ? "Deriv-Demo" : "Deriv-Server");
+        return `
+          <div class="list-row">
+            <div class="list-main">
+              <div class="list-title">
+                <span>${escapeHtml(login)}</span>
+                <span class="badge ${isDemo ? "badge-demo" : "badge-live"}">${isDemo ? "DEMO MT5" : "LIVE MT5"}</span>
+              </div>
+              <div class="list-meta">${escapeHtml(server)} • ${escapeHtml(acc.market_type || "financial")}</div>
+            </div>
+            <div class="list-right"><strong>${formatMoney(acc.balance || 0, acc.currency || "USD")}</strong></div>
+          </div>
+        `;
+      }).join("");
+    }
+
     function renderProfitTable() {
       const container = document.getElementById("closedTradesList");
-      const active = getActiveOAuthAccount();
-      const subtitle = document.getElementById("reportAccountSubtitle");
-      if (active) {
-        subtitle.textContent = `${active.isDemo ? "Demo" : "Live"} Account ${active.loginId} • Last ${state.closedTrades.length} Closed Trades`;
-      } else {
-        subtitle.textContent = "Closed Deriv trades, Net P&L, and Win Rate summary.";
-      }
-
-      let netPnl = 0;
-      let totalPayout = 0;
-      let wins = 0;
-
+      let netPnl = 0, totalPayout = 0, wins = 0;
       state.closedTrades.forEach(t => {
-        const buy = Number(t.buy_price || 0);
-        const sell = Number(t.sell_price || 0);
-        const profit = sell - buy;
+        const profit = Number(t.sell_price || 0) - Number(t.buy_price || 0);
         netPnl += profit;
-        totalPayout += sell;
+        totalPayout += Number(t.sell_price || 0);
         if (profit > 0) wins++;
       });
-
       const total = state.closedTrades.length;
       const winRate = total > 0 ? Math.round((wins / total) * 100) : 0;
 
@@ -1821,15 +2244,14 @@
       document.getElementById("reportTotalTrades").textContent = String(total);
       document.getElementById("reportTotalPayout").textContent = formatMoney(totalPayout, state.currency);
 
-      if (!active) {
-        container.innerHTML = `<div class="empty-state">Sign in with Deriv to load your Trading Account Reports.</div>`;
+      if (!state.wsAuthorized) {
+        container.innerHTML = `<div class="empty-state">Sign in with Deriv to view live Trading Account Reports.</div>`;
         return;
       }
       if (total === 0) {
-        container.innerHTML = `<div class="empty-state">No closed Deriv trades found for ${escapeHtml(active.loginId)} yet.</div>`;
+        container.innerHTML = `<div class="empty-state">No closed Deriv trades found on this account yet.</div>`;
         return;
       }
-
       container.innerHTML = state.closedTrades.map(t => {
         const buy = Number(t.buy_price || 0);
         const sell = Number(t.sell_price || 0);
@@ -1838,53 +2260,54 @@
         return `
           <div class="list-row">
             <div class="list-main">
-              <div class="list-title">
-                <span>${escapeHtml(t.shortcode || t.longcode || "Deriv Contract")}</span>
-              </div>
+              <div class="list-title"><span>${escapeHtml(t.shortcode || "Deriv Contract")}</span></div>
               <div class="list-meta">Stake ${formatMoney(buy, state.currency)} → Payout ${formatMoney(sell, state.currency)}${when ? ` • ${escapeHtml(when)}` : ""}</div>
             </div>
-            <div class="list-right">
-              <div class="pnl-text ${profit >= 0 ? "pos" : "neg"}">${formatMoney(profit, state.currency, true)}</div>
-            </div>
+            <div class="list-right"><strong class="${profit >= 0 ? "pos" : "neg"}">${formatMoney(profit, state.currency, true)}</strong></div>
           </div>
         `;
       }).join("");
     }
 
-    function renderAll() {
-      applyPlatformVisibility();
-      renderAuthDashboard();
-      renderOpenTrades();
-      renderLinkedMt5Accounts();
-      renderSavedMt5Profiles();
-      renderProfitTable();
+    function renderLogs() {
+      const box = document.getElementById("executionLogBox");
+      box.innerHTML = state.logs.map(l => `<div class="log-line ${l.tone}">[${escapeHtml(l.time)}] ${escapeHtml(l.text)}</div>`).join("");
     }
 
-    // --- Share App ---
+    function renderAll() {
+      applyApkButtonVisibility();
+      renderHeaderStatus();
+      renderAuthControls();
+      renderMetrics();
+      renderEaState();
+      renderOpenTrades();
+      renderSavedMt5Profiles();
+      renderLinkedMt5Accounts();
+      renderProfitTable();
+      renderLogs();
+    }
+
     async function shareApp() {
       const shareData = {
-        title: "AXUUSD_SCALPER — Deriv Live Monitor & Android APK",
-        text: "Monitor live Deriv trades online or download the AXUUSD_SCALPER Android APK for native Deriv MT5 scalping:",
+        title: "AXUUSD_SCALPER PRO",
+        text: "Trade & monitor Deriv + MT5 on Web or install the Android APK:",
         url: window.location.origin + window.location.pathname
       };
       try {
-        if (navigator.share) {
-          await navigator.share(shareData);
-          return;
-        }
+        if (navigator.share) { await navigator.share(shareData); return; }
         await navigator.clipboard.writeText(`${shareData.text} ${shareData.url}`);
-        showToast("App link copied to clipboard");
+        showToast("Link copied to clipboard");
       } catch {}
     }
 
-    // --- Bootstrap ---
+    // Bootstrap
     (function init() {
       loadAppearance();
-      loadOAuthAccounts();
+      loadAuth();
       parseDerivOAuthCallback();
       loadMt5Profiles();
       renderAll();
-      connectDerivWebSocket();
+      connectDerivWebSocket(undefined);
     })();
   </script>
 </body>

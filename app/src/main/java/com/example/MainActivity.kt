@@ -19,11 +19,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -59,7 +57,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.AppTab
-import com.example.ui.components.AdaptiveSideNavRail
 import com.example.ui.components.AiCopilotDialog
 import com.example.ui.components.AmbientLuminousBackground
 import com.example.ui.components.FloatingBottomNavBar
@@ -149,45 +146,29 @@ private fun AxuUsdScalperRoot(viewModel: ScalperViewModel) {
     }
 
     AmbientLuminousBackground {
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            val isExpandedLayout = maxWidth >= 640.dp
+        Box(modifier = Modifier.fillMaxSize()) {
+            val scrollState = rememberScrollState()
 
-            Row(modifier = Modifier.fillMaxSize()) {
-                if (isExpandedLayout) {
-                    AdaptiveSideNavRail(
-                        activeTab = state.activeTab,
-                        onSelectTab = viewModel::selectTab,
-                        onQuickUploadClick = launchChartPicker,
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .statusBarsPadding()
-                            .navigationBarsPadding()
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .statusBarsPadding()
+                    .verticalScroll(scrollState)
+                    .padding(
+                        start = 14.dp,
+                        end = 14.dp,
+                        top = 8.dp,
+                        bottom = 118.dp
+                    ),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Column(modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth()) {
+                    TopBrandHeader(
+                        isDarkMode = state.isDarkMode,
+                        isConnected = state.isDerivConnected,
+                        statusLabel = state.headerStatusText,
+                        onToggleColorMode = viewModel::toggleDarkMode
                     )
-                }
-
-                Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                    val scrollState = rememberScrollState()
-
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .statusBarsPadding()
-                            .verticalScroll(scrollState)
-                            .padding(
-                                start = 14.dp,
-                                end = 14.dp,
-                                top = 8.dp,
-                                bottom = if (isExpandedLayout) 28.dp else 118.dp
-                            ),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Column(modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth()) {
-                            TopBrandHeader(
-                                isDarkMode = state.isDarkMode,
-                                isConnected = state.isDerivConnected,
-                                statusLabel = state.headerStatusText,
-                                onToggleColorMode = viewModel::toggleDarkMode
-                            )
 
                             Spacer(modifier = Modifier.height(10.dp))
 
@@ -267,7 +248,7 @@ private fun AxuUsdScalperRoot(viewModel: ScalperViewModel) {
                             .navigationBarsPadding()
                             .padding(
                                 end = 12.dp,
-                                bottom = if (isExpandedLayout) 20.dp else 94.dp
+                                bottom = 94.dp
                             ),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
@@ -316,17 +297,15 @@ private fun AxuUsdScalperRoot(viewModel: ScalperViewModel) {
                         }
                     }
 
-                    // Bottom floating glass navigation bar on compact screens
-                    if (!isExpandedLayout) {
-                        FloatingBottomNavBar(
-                            activeTab = state.activeTab,
-                            onSelectTab = viewModel::selectTab,
-                            onQuickUploadClick = launchChartPicker,
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .widthIn(max = 520.dp)
-                        )
-                    }
+                    // Fixed bottom floating glass navigation bar
+                    FloatingBottomNavBar(
+                        activeTab = state.activeTab,
+                        onSelectTab = viewModel::selectTab,
+                        onQuickUploadClick = launchChartPicker,
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .widthIn(max = 520.dp)
+                    )
 
                     // Top floating toast notification
                     androidx.compose.animation.AnimatedVisibility(
@@ -366,8 +345,6 @@ private fun AxuUsdScalperRoot(viewModel: ScalperViewModel) {
                             }
                         }
                     }
-                }
-            }
         }
     }
 
