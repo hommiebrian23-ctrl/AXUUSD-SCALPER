@@ -73,4 +73,8 @@
     <string name="cd_refresh_mt5_list">Refresh linked Deriv MT5 accounts</string>
     <string name="cd_send_message">Send message to AI copilot</string>
     <string name="cd_refresh_reports">Refresh Deriv trading account reports</string>
+
+    <string name="auth_welcome_subtitle">Sign in with Google to isolate your Deriv &amp; multi-broker MT5 accounts, per-account risk controls, and Test Mode verification.</string>
+    <string name="auth_security_note">Broker passwords are encrypted server-side and never stored on your device or exposed in app code.</string>
+    <string name="auth_sign_in_google">Sign in with Google</string>
 </resources>

@@ -1,0 +1,300 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated trader profile and active provider preferences.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the account owner."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Trader display name from Google Sign-In."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Trader email address isolated to the owner."
+        },
+        "activeProvider": {
+          "type": "string",
+          "enum": ["DERIV", "MT5"],
+          "description": "Currently selected trading connection provider."
+        },
+        "activeMt5AccountId": {
+          "type": "string",
+          "description": "Optional active MT5 account metadata document ID."
+        },
+        "mt5BackendUrl": {
+          "type": "string",
+          "description": "Optional user-configured HTTPS URL for their deployed MT5 Bridge backend proxy (never contains secrets)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "activeProvider", "createdAt", "updatedAt"]
+    },
+    "Mt5AccountMetadata": {
+      "title": "Mt5AccountMetadata",
+      "description": "Non-secret metadata for a connected MT5 broker account. Broker passwords are NEVER stored here; they are encrypted at rest by the backend in server-only mt5_credential_vault.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "brokerName": {
+          "type": "string",
+          "description": "Broker name (e.g., JustMarkets, Exness, XM, Valetax, IC Markets, or any MT5 broker)."
+        },
+        "accountNumberMasked": {
+          "type": "string",
+          "description": "Masked MT5 account login number for display (e.g., ••••5678)."
+        },
+        "accountNumberLast4": {
+          "type": "string",
+          "description": "Last 4 digits of MT5 login number."
+        },
+        "server": {
+          "type": "string",
+          "description": "MT5 broker server hostname or cluster name."
+        },
+        "environment": {
+          "type": "string",
+          "enum": ["DEMO", "LIVE"],
+          "description": "Whether the MT5 account is Demo or Live."
+        },
+        "connectionStatus": {
+          "type": "string",
+          "enum": ["DISCONNECTED", "CONNECTED", "ERROR"],
+          "description": "Latest bridge connection verification state."
+        },
+        "lastError": {
+          "type": "string",
+          "description": "Optional sanitized error message from the latest bridge check."
+        },
+        "testModePassed": {
+          "type": "boolean",
+          "description": "Indicates whether required demo verification tests have passed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "brokerName",
+        "accountNumberMasked",
+        "accountNumberLast4",
+        "server",
+        "environment",
+        "connectionStatus",
+        "testModePassed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AccountRiskSettings": {
+      "title": "AccountRiskSettings",
+      "description": "Per-account risk limits and emergency stop lock for Deriv or MT5 accounts.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "provider": {
+          "type": "string",
+          "enum": ["DERIV", "MT5"],
+          "description": "Trading provider this risk profile applies to."
+        },
+        "accountKey": {
+          "type": "string",
+          "description": "Stable account key or document ID."
+        },
+        "maxDailyLoss": {
+          "type": "number",
+          "description": "Maximum allowed daily loss in account currency."
+        },
+        "dailyProfitTarget": {
+          "type": "number",
+          "description": "Daily profit target in account currency."
+        },
+        "maxOpenPositions": {
+          "type": "integer",
+          "description": "Maximum concurrent open trades allowed."
+        },
+        "defaultLotSize": {
+          "type": "number",
+          "description": "Default MT5 lot size or Deriv stake."
+        },
+        "stopLossPoints": {
+          "type": "number",
+          "description": "Default stop loss distance in points."
+        },
+        "takeProfitPoints": {
+          "type": "number",
+          "description": "Default take profit distance in points."
+        },
+        "trailingStopPoints": {
+          "type": "number",
+          "description": "Trailing stop distance in points (0 disables)."
+        },
+        "emergencyStopActive": {
+          "type": "boolean",
+          "description": "Emergency stop kill switch blocking all trading when true."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "provider",
+        "accountKey",
+        "maxDailyLoss",
+        "dailyProfitTarget",
+        "maxOpenPositions",
+        "defaultLotSize",
+        "stopLossPoints",
+        "takeProfitPoints",
+        "trailingStopPoints",
+        "emergencyStopActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VerificationRun": {
+      "title": "VerificationRun",
+      "description": "Test Mode checklist audit record gating live MT5 trading.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "accountKey": {
+          "type": "string",
+          "description": "MT5 account ID or provider scope tested."
+        },
+        "derivLoginPassed": {
+          "type": "boolean"
+        },
+        "derivTradePassed": {
+          "type": "boolean"
+        },
+        "mt5DemoConnectPassed": {
+          "type": "boolean"
+        },
+        "mt5AccountInfoPassed": {
+          "type": "boolean"
+        },
+        "mt5PricePassed": {
+          "type": "boolean"
+        },
+        "mt5DemoOrderPassed": {
+          "type": "boolean"
+        },
+        "mt5PositionMonitorPassed": {
+          "type": "boolean"
+        },
+        "mt5ReconnectPassed": {
+          "type": "boolean"
+        },
+        "allPassed": {
+          "type": "boolean"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "accountKey",
+        "derivLoginPassed",
+        "derivTradePassed",
+        "mt5DemoConnectPassed",
+        "mt5AccountInfoPassed",
+        "mt5PricePassed",
+        "mt5DemoOrderPassed",
+        "mt5PositionMonitorPassed",
+        "mt5ReconnectPassed",
+        "allPassed",
+        "summary",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EncryptedMt5CredentialVault": {
+      "title": "EncryptedMt5CredentialVault",
+      "description": "Server-only AES-256-GCM encrypted MT5 broker credentials accessed exclusively by Firebase Admin SDK. All client SDK reads and writes are permanently denied.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "accountId": { "type": "string" },
+        "ciphertext": { "type": "string" },
+        "iv": { "type": "string" },
+        "authTag": { "type": "string" },
+        "keyVersion": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "accountId", "ciphertext", "iv", "authTag", "keyVersion", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user trader profile isolated strictly to the authenticated owner."
+    },
+    "/users/{userId}/mt5_accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/Mt5AccountMetadata" },
+      "description": "User-owned MT5 broker account metadata (zero plaintext passwords)."
+    },
+    "/users/{userId}/risk_settings/{accountKey}": {
+      "schema": { "$ref": "#/entities/AccountRiskSettings" },
+      "description": "Per-account risk limits and emergency stop kill switch."
+    },
+    "/users/{userId}/test_runs/{runId}": {
+      "schema": { "$ref": "#/entities/VerificationRun" },
+      "description": "Test Mode verification history gating Live MT5 execution."
+    },
+    "/mt5_credential_vault/{vaultId}": {
+      "schema": { "$ref": "#/entities/EncryptedMt5CredentialVault" },
+      "description": "Server-only encrypted broker credential vault; completely inaccessible to client SDKs."
+    }
+  }
+}

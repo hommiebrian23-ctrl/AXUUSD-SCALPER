@@ -45,9 +45,11 @@ jobs:
           cp -f public/assets/aistudio/index.html app/src/main/assets/index.html
           cp -f public/assets/aistudio/*.png app/src/main/assets/ 2>/dev/null || true
 
-      - name: Generate CI debug signing keystore
+      - name: Restore consistent debug signing keystore
         run: |
-          if [ ! -f debug.keystore ]; then
+          if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
+            base64 -d debug.keystore.base64 > debug.keystore
+          elif [ ! -f debug.keystore ]; then
             keytool -genkey -v \
               -keystore debug.keystore \
               -storepass android \

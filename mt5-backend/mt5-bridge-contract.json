@@ -1,0 +1,86 @@
+{
+  "description": "Auditable Universal MT5 Bridge endpoint contract. When autoDiscoverOpenApi is true, the adapter inspects GET <MT5_BRIDGE_URL>/openapi.json and /health on startup/refresh to verify which routes actually exist on your self-hosted bridge. Operations whose endpoints are not verified on the live bridge return OPERATION_NOT_SUPPORTED instead of simulating data.",
+  "autoDiscoverOpenApi": true,
+  "openApiPaths": ["/openapi.json", "/swagger.json"],
+  "strictVerifiedEndpointsOnly": true,
+  "operations": {
+    "checkTerminalHealth": {
+      "method": "GET",
+      "path": "/health",
+      "candidatePaths": ["/health", "/api/health", "/status", "/terminal/health"],
+      "verified": false
+    },
+    "connect": {
+      "method": "POST",
+      "path": "/connect",
+      "candidatePaths": ["/connect", "/api/connect", "/account/connect", "/mt5/connect"],
+      "verified": false
+    },
+    "disconnect": {
+      "method": "POST",
+      "path": "/disconnect",
+      "candidatePaths": ["/disconnect", "/api/disconnect", "/account/disconnect", "/mt5/disconnect"],
+      "verified": false
+    },
+    "getAccountInfo": {
+      "method": "GET",
+      "path": "/account",
+      "candidatePaths": ["/account", "/account/info", "/api/account", "/mt5/account"],
+      "verified": false
+    },
+    "getBalanceEquity": {
+      "method": "GET",
+      "path": "/account/balance",
+      "candidatePaths": ["/account/balance", "/balance", "/account", "/account/info"],
+      "verified": false
+    },
+    "getMarketPrices": {
+      "method": "GET",
+      "path": "/tick",
+      "candidatePaths": ["/tick", "/ticks", "/price", "/quote", "/market/prices", "/symbols/{symbol}/tick"],
+      "verified": false
+    },
+    "getAvailableSymbols": {
+      "method": "GET",
+      "path": "/symbols",
+      "candidatePaths": ["/symbols", "/api/symbols", "/market/symbols", "/mt5/symbols"],
+      "verified": false
+    },
+    "getOpenPositions": {
+      "method": "GET",
+      "path": "/positions",
+      "candidatePaths": ["/positions", "/api/positions", "/trades/open", "/orders/open"],
+      "verified": false
+    },
+    "placeMarketOrder": {
+      "method": "POST",
+      "path": "/trade",
+      "candidatePaths": ["/trade", "/order", "/orders", "/orders/market", "/api/trade", "/positions/open"],
+      "verified": false
+    },
+    "closePosition": {
+      "method": "POST",
+      "path": "/positions/close",
+      "candidatePaths": ["/positions/close", "/close", "/trade/close", "/positions/{ticket}/close"],
+      "verified": false
+    },
+    "modifyStopLoss": {
+      "method": "POST",
+      "path": "/positions/modify",
+      "candidatePaths": ["/positions/modify", "/positions/sl", "/modify", "/positions/{ticket}/modify"],
+      "verified": false
+    },
+    "modifyTakeProfit": {
+      "method": "POST",
+      "path": "/positions/modify",
+      "candidatePaths": ["/positions/modify", "/positions/tp", "/modify", "/positions/{ticket}/modify"],
+      "verified": false
+    },
+    "getTradingHistory": {
+      "method": "GET",
+      "path": "/history",
+      "candidatePaths": ["/history", "/deals", "/history/deals", "/trades/history"],
+      "verified": false
+    }
+  }
+}

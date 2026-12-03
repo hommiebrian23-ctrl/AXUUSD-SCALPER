@@ -16,3 +16,6 @@
 local.properties
 .env
 debug.keystore
+*-debug.log
+mt5-backend/.env
+mt5-backend/node_modules/

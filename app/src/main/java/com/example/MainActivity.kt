@@ -6,6 +6,8 @@ import android.graphics.Bitmap
 import android.graphics.Color as AndroidColor
 import android.net.Uri
 import android.os.Bundle
+import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
@@ -46,27 +48,60 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.credentials.CredentialManager
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.data.AccountRiskSettings
+import com.example.data.TradingFirestoreRepository
+import com.example.data.VerificationRun
+import com.example.ui.auth.GoogleAuthScreen
+import com.example.ui.auth.signOutGoogleAccount
 import com.example.ui.theme.AxuUsdScalperTheme
+import com.example.viewmodel.FirestoreUiState
+import com.example.viewmodel.TradingAccountViewModel
+import com.google.firebase.Firebase
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.auth
+import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.callbackFlow
+import org.json.JSONArray
+import org.json.JSONObject
 
 private const val LIVE_WEB_APP_URL = "https://hommiebrian23-ctrl.github.io/AXUUSD-SCALPER/?app=1"
 private const val LOCAL_ASSET_APP_URL = "file:///android_asset/index.html?app=1"
+
+internal fun FirebaseAuth.authStateFlow(): Flow<FirebaseUser?> = callbackFlow {
+    val listener = FirebaseAuth.AuthStateListener { firebaseAuth ->
+        trySend(firebaseAuth.currentUser)
+    }
+    addAuthStateListener(listener)
+    awaitClose { removeAuthStateListener(listener) }
+}
 
 class MainActivity : ComponentActivity() {
 
@@ -91,7 +126,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             AxuUsdScalperTheme(darkTheme = true) {
                 val oauthQuery by pendingOAuthQuery.collectAsStateWithLifecycle()
-                UnifiedAxuUsdWebViewScreen(
+                AppNavigation(
                     oauthCallbackQuery = oauthQuery,
                     onConsumeOAuthQuery = { _pendingOAuthQuery.value = null }
                 )
@@ -115,11 +150,123 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@Composable
+private fun AppNavigation(
+    oauthCallbackQuery: String?,
+    onConsumeOAuthQuery: () -> Unit,
+    auth: FirebaseAuth = Firebase.auth,
+) {
+    val currentUser by auth.authStateFlow().collectAsStateWithLifecycle(initialValue = auth.currentUser)
+    val user = currentUser
+    if (user == null) {
+        GoogleAuthScreen(onAuthSuccess = {})
+    } else {
+        key(user.uid) {
+            AuthenticatedScalperHost(
+                currentUser = user,
+                oauthCallbackQuery = oauthCallbackQuery,
+                onConsumeOAuthQuery = onConsumeOAuthQuery,
+            )
+        }
+    }
+}
+
+@Composable
+private fun AuthenticatedScalperHost(
+    currentUser: FirebaseUser,
+    oauthCallbackQuery: String?,
+    onConsumeOAuthQuery: () -> Unit,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val credentialManager = remember(context) { CredentialManager.create(context) }
+
+    val tradingViewModel: TradingAccountViewModel = viewModel(
+        key = currentUser.uid,
+        factory = viewModelFactory {
+            initializer {
+                val app = checkNotNull(this[APPLICATION_KEY]) {
+                    "APPLICATION_KEY missing from CreationExtras"
+                }
+                val databaseId = app.getString(R.string.firestore_database_id)
+                val db = FirebaseFirestore.getInstance(databaseId)
+                TradingAccountViewModel(
+                    repository = TradingFirestoreRepository(db),
+                    currentUserId = currentUser.uid,
+                )
+            }
+        }
+    )
+
+    val profileState by tradingViewModel.userProfileState.collectAsStateWithLifecycle()
+    val mt5AccountsState by tradingViewModel.mt5AccountsState.collectAsStateWithLifecycle()
+    val riskSettingsState by tradingViewModel.riskSettingsState.collectAsStateWithLifecycle()
+    val testRunsState by tradingViewModel.testRunsState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(currentUser.uid) {
+        tradingViewModel.ensureProfile(currentUser.displayName, currentUser.email)
+    }
+
+    val firestoreSyncPayload = remember(profileState, mt5AccountsState, riskSettingsState, testRunsState) {
+        val root = JSONObject()
+        root.put(
+            "user",
+            JSONObject().apply {
+                put("uid", currentUser.uid)
+                put("displayName", currentUser.displayName ?: "")
+                put("email", currentUser.email ?: "")
+            }
+        )
+        val profile = (profileState as? FirestoreUiState.Success)?.data
+        if (profile != null) {
+            root.put("profile", profile.toJson())
+        }
+        val accounts = (mt5AccountsState as? FirestoreUiState.Success)?.data.orEmpty()
+        root.put("mt5Accounts", JSONArray().apply { accounts.forEach { put(it.toJson()) } })
+
+        val risks = (riskSettingsState as? FirestoreUiState.Success)?.data.orEmpty()
+        root.put("riskSettings", JSONArray().apply { risks.forEach { put(it.toJson()) } })
+
+        val runs = (testRunsState as? FirestoreUiState.Success)?.data.orEmpty()
+        root.put("testRuns", JSONArray().apply { runs.take(5).forEach { put(it.toJson()) } })
+        root.toString()
+    }
+
+    UnifiedAxuUsdWebViewScreen(
+        currentUser = currentUser,
+        firestoreSyncPayload = firestoreSyncPayload,
+        oauthCallbackQuery = oauthCallbackQuery,
+        onConsumeOAuthQuery = onConsumeOAuthQuery,
+        onUpdatePreferences = { provider, activeMt5Id, backendUrl ->
+            tradingViewModel.updatePreferences(provider, activeMt5Id, backendUrl)
+        },
+        onSaveRiskSettings = { settings ->
+            tradingViewModel.saveRiskSettings(settings)
+        },
+        onRecordVerificationRun = { run ->
+            tradingViewModel.recordVerificationRun(run)
+        },
+        onDeleteMt5Account = { accountId ->
+            tradingViewModel.deleteMt5Account(accountId)
+        },
+        onSignOutGoogle = {
+            signOutGoogleAccount(credentialManager = credentialManager, scope = scope)
+        },
+    )
+}
+
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 private fun UnifiedAxuUsdWebViewScreen(
+    currentUser: FirebaseUser,
+    firestoreSyncPayload: String,
     oauthCallbackQuery: String?,
-    onConsumeOAuthQuery: () -> Unit
+    onConsumeOAuthQuery: () -> Unit,
+    onUpdatePreferences: (String?, String?, String?) -> Unit,
+    onSaveRiskSettings: (AccountRiskSettings) -> Unit,
+    onRecordVerificationRun: (VerificationRun) -> Unit,
+    onDeleteMt5Account: (String) -> Unit,
+    onSignOutGoogle: () -> Unit,
 ) {
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
     var canGoBack by remember { mutableStateOf(false) }
@@ -138,6 +285,18 @@ private fun UnifiedAxuUsdWebViewScreen(
 
     BackHandler(enabled = canGoBack) {
         webViewRef?.goBack()
+    }
+
+    // Push live Firestore state into the WebView whenever profile, MT5 metadata, risk limits, or test runs change
+    LaunchedEffect(firestoreSyncPayload, webViewRef, isInitialLoading) {
+        val wv = webViewRef ?: return@LaunchedEffect
+        if (!isInitialLoading) {
+            val quoted = JSONObject.quote(firestoreSyncPayload)
+            wv.evaluateJavascript(
+                "window.__onAndroidFirestoreSync && window.__onAndroidFirestoreSync(JSON.parse($quoted));",
+                null
+            )
+        }
     }
 
     // Forward deep-link Deriv OAuth callback tokens directly into the WebView if received
@@ -188,6 +347,148 @@ private fun UnifiedAxuUsdWebViewScreen(
                     settings.useWideViewPort = true
                     settings.loadWithOverviewMode = true
 
+                    val currentWebView = this
+                    CookieManager.getInstance().apply {
+                        setAcceptCookie(true)
+                        setAcceptThirdPartyCookies(currentWebView, true)
+                    }
+
+                    // Secure JS bridge for authenticated Firebase session, ID token refresh, and Firestore sync
+                    addJavascriptInterface(
+                        object {
+                            private fun isTrustedOrigin(): Boolean {
+                                val currentUrl = currentWebView.url.orEmpty()
+                                return currentUrl.startsWith("https://hommiebrian23-ctrl.github.io/") ||
+                                    currentUrl.startsWith("file:///android_asset/")
+                            }
+
+                            @JavascriptInterface
+                            fun getUserSessionJson(): String {
+                                if (!isTrustedOrigin()) return "{}"
+                                return JSONObject().apply {
+                                    put("uid", currentUser.uid)
+                                    put("displayName", currentUser.displayName ?: "")
+                                    put("email", currentUser.email ?: "")
+                                }.toString()
+                            }
+
+                            @JavascriptInterface
+                            fun requestFirebaseIdToken(requestId: String) {
+                                currentWebView.post {
+                                    if (!isTrustedOrigin()) return@post
+                                    currentUser.getIdToken(false)
+                                        .addOnSuccessListener { result ->
+                                            val payload = JSONObject().apply {
+                                                put("requestId", requestId)
+                                                put("ok", true)
+                                                put("token", result.token ?: "")
+                                            }.toString()
+                                            val quoted = JSONObject.quote(payload)
+                                            currentWebView.evaluateJavascript(
+                                                "window.__onAndroidIdToken && window.__onAndroidIdToken(JSON.parse($quoted));",
+                                                null
+                                            )
+                                        }
+                                        .addOnFailureListener { err ->
+                                            val payload = JSONObject().apply {
+                                                put("requestId", requestId)
+                                                put("ok", false)
+                                                put("error", err.localizedMessage ?: "Token refresh failed")
+                                            }.toString()
+                                            val quoted = JSONObject.quote(payload)
+                                            currentWebView.evaluateJavascript(
+                                                "window.__onAndroidIdToken && window.__onAndroidIdToken(JSON.parse($quoted));",
+                                                null
+                                            )
+                                        }
+                                }
+                            }
+
+                            @JavascriptInterface
+                            fun updatePreferences(jsonStr: String) {
+                                currentWebView.post {
+                                    if (!isTrustedOrigin()) return@post
+                                    runCatching {
+                                        val obj = JSONObject(jsonStr)
+                                        onUpdatePreferences(
+                                            obj.optString("activeProvider").takeIf { it.isNotBlank() },
+                                            obj.optString("activeMt5AccountId").takeIf { it.isNotBlank() },
+                                            obj.optString("mt5BackendUrl").takeIf { it.isNotBlank() },
+                                        )
+                                    }
+                                }
+                            }
+
+                            @JavascriptInterface
+                            fun saveRiskSettings(jsonStr: String) {
+                                currentWebView.post {
+                                    if (!isTrustedOrigin()) return@post
+                                    runCatching {
+                                        val obj = JSONObject(jsonStr)
+                                        onSaveRiskSettings(
+                                            AccountRiskSettings(
+                                                userId = currentUser.uid,
+                                                provider = obj.optString("provider", "MT5"),
+                                                accountKey = obj.optString("accountKey", "default"),
+                                                maxDailyLoss = obj.optDouble("maxDailyLoss", 50.0),
+                                                dailyProfitTarget = obj.optDouble("dailyProfitTarget", 150.0),
+                                                maxOpenPositions = obj.optLong("maxOpenPositions", 3L),
+                                                defaultLotSize = obj.optDouble("defaultLotSize", 0.01),
+                                                stopLossPoints = obj.optDouble("stopLossPoints", 250.0),
+                                                takeProfitPoints = obj.optDouble("takeProfitPoints", 500.0),
+                                                trailingStopPoints = obj.optDouble("trailingStopPoints", 0.0),
+                                                emergencyStopActive = obj.optBoolean("emergencyStopActive", false),
+                                            )
+                                        )
+                                    }
+                                }
+                            }
+
+                            @JavascriptInterface
+                            fun recordVerificationRun(jsonStr: String) {
+                                currentWebView.post {
+                                    if (!isTrustedOrigin()) return@post
+                                    runCatching {
+                                        val obj = JSONObject(jsonStr)
+                                        onRecordVerificationRun(
+                                            VerificationRun(
+                                                userId = currentUser.uid,
+                                                accountKey = obj.optString("accountKey", "default"),
+                                                derivLoginPassed = obj.optBoolean("derivLoginPassed", false),
+                                                derivTradePassed = obj.optBoolean("derivTradePassed", false),
+                                                mt5DemoConnectPassed = obj.optBoolean("mt5DemoConnectPassed", false),
+                                                mt5AccountInfoPassed = obj.optBoolean("mt5AccountInfoPassed", false),
+                                                mt5PricePassed = obj.optBoolean("mt5PricePassed", false),
+                                                mt5DemoOrderPassed = obj.optBoolean("mt5DemoOrderPassed", false),
+                                                mt5PositionMonitorPassed = obj.optBoolean("mt5PositionMonitorPassed", false),
+                                                mt5ReconnectPassed = obj.optBoolean("mt5ReconnectPassed", false),
+                                                allPassed = obj.optBoolean("allPassed", false),
+                                                summary = obj.optString("summary", ""),
+                                            )
+                                        )
+                                    }
+                                }
+                            }
+
+                            @JavascriptInterface
+                            fun deleteMt5Account(accountId: String) {
+                                currentWebView.post {
+                                    if (!isTrustedOrigin()) return@post
+                                    if (accountId.isNotBlank()) onDeleteMt5Account(accountId)
+                                }
+                            }
+
+                            @JavascriptInterface
+                            fun signOutGoogle() {
+                                currentWebView.post {
+                                    if (!isTrustedOrigin()) return@post
+                                    onSignOutGoogle()
+                                }
+                            }
+                        },
+                        "AndroidTradingBridge"
+                    )
+
                     webChromeClient = object : WebChromeClient() {
                         override fun onShowFileChooser(
                             webView: WebView?,
@@ -217,6 +518,11 @@ private fun UnifiedAxuUsdWebViewScreen(
                         override fun onPageFinished(view: WebView?, url: String?) {
                             canGoBack = view?.canGoBack() == true
                             isInitialLoading = false
+                            val quoted = JSONObject.quote(firestoreSyncPayload)
+                            view?.evaluateJavascript(
+                                "window.__onAndroidFirestoreSync && window.__onAndroidFirestoreSync(JSON.parse($quoted));",
+                                null
+                            )
                         }
 
                         override fun shouldOverrideUrlLoading(
@@ -282,13 +588,19 @@ private fun UnifiedAxuUsdWebViewScreen(
                     }
 
                     clearCache(true)
+                    clearHistory()
+                    val cacheBuster = System.currentTimeMillis()
                     val initialQuery = oauthCallbackQuery
                     val startUrl = if (!initialQuery.isNullOrBlank()) {
-                        "$LIVE_WEB_APP_URL&$initialQuery"
+                        "$LIVE_WEB_APP_URL&v=$cacheBuster&$initialQuery"
                     } else {
-                        LIVE_WEB_APP_URL
+                        "$LIVE_WEB_APP_URL&v=$cacheBuster"
                     }
-                    loadUrl(startUrl)
+                    val noCacheHeaders = mapOf(
+                        "Cache-Control" to "no-cache, no-store, must-revalidate",
+                        "Pragma" to "no-cache"
+                    )
+                    loadUrl(startUrl, noCacheHeaders)
                     webViewRef = this
                 }
             }
