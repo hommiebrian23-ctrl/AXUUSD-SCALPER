@@ -39,6 +39,12 @@ jobs:
           unzip -q /tmp/gradle.zip -d /tmp/gradle
           echo "/tmp/gradle/gradle-9.3.1/bin" >> "$GITHUB_PATH"
 
+      - name: Sync Web UI and PNG assets into Android assets
+        run: |
+          mkdir -p app/src/main/assets
+          cp -f public/assets/aistudio/index.html app/src/main/assets/index.html
+          cp -f public/assets/aistudio/*.png app/src/main/assets/ 2>/dev/null || true
+
       - name: Generate CI debug signing keystore
         run: |
           if [ ! -f debug.keystore ]; then
@@ -53,11 +59,17 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US"
           fi
 
-      - name: Build Debug APK
-        run: gradle :app:assembleDebug --no-daemon --stacktrace
-
-      - name: Prepare downloadable APK file
-        run: cp app/build/outputs/apk/debug/app-debug.apk AxuUsd_Scalper.apk
+      - name: Build Android APK
+        run: |
+          if [ -n "${KEYSTORE_PATH:-}" ] && [ -f "${KEYSTORE_PATH}" ] && [ -n "${STORE_PASSWORD:-}" ] && [ -n "${KEY_PASSWORD:-}" ]; then
+            echo "Release signing configured — building Release APK"
+            gradle :app:assembleRelease --no-daemon --stacktrace
+            cp app/build/outputs/apk/release/app-release.apk AxuUsd_Scalper.apk
+          else
+            echo "No release keystore configured — building Debug APK"
+            gradle :app:assembleDebug --no-daemon --stacktrace
+            cp app/build/outputs/apk/debug/app-debug.apk AxuUsd_Scalper.apk
+          fi
 
       - name: Upload APK build artifact
         uses: actions/upload-artifact@v4

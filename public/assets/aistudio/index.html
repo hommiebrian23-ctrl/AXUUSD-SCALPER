@@ -1320,7 +1320,8 @@
         Boolean(window.Capacitor?.isNativePlatform?.()) ||
         /; wv\)/.test(navigator.userAgent) ||
         window.matchMedia("(display-mode: standalone)").matches ||
-        new URLSearchParams(window.location.search).get("app") === "1"
+        new URLSearchParams(window.location.search).get("app") === "1" ||
+        window.location.protocol === "file:"
       );
     }
 
@@ -1495,10 +1496,12 @@
         persistAuth();
 
         // Strip tokens from URL bar cleanly while preserving ?app=1 if set
-        const cleanUrl = new URL(window.location.href);
-        const appFlag = cleanUrl.searchParams.get("app");
-        cleanUrl.search = appFlag ? `?app=${encodeURIComponent(appFlag)}` : "";
-        window.history.replaceState({}, document.title, cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+        try {
+          const cleanUrl = new URL(window.location.href);
+          const appFlag = cleanUrl.searchParams.get("app");
+          cleanUrl.search = appFlag ? `?app=${encodeURIComponent(appFlag)}` : "";
+          window.history.replaceState({}, document.title, cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+        } catch {}
         appendLog(`Deriv OAuth signed in (${parsed.length} account(s) saved).`, "success");
         showToast(`Deriv signed in (${parsed.length} account${parsed.length > 1 ? "s" : ""})`);
       }

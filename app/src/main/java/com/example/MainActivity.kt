@@ -1,50 +1,54 @@
 package com.example
 
+import android.annotation.SuppressLint
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Color as AndroidColor
 import android.net.Uri
 import android.os.Bundle
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.viewModels
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.HeadsetMic
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,29 +57,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.data.AppTab
-import com.example.ui.components.AiCopilotDialog
-import com.example.ui.components.AmbientLuminousBackground
-import com.example.ui.components.FloatingBottomNavBar
-import com.example.ui.components.SupportDeskDialog
-import com.example.ui.components.TopBrandHeader
-import com.example.ui.screens.AiScanScreen
-import com.example.ui.screens.AutoDerivScreen
-import com.example.ui.screens.HomeScreen
-import com.example.ui.screens.SettingsScreen
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import com.example.ui.theme.AxuUsdScalperTheme
-import com.example.ui.theme.EmeraldDeep
-import com.example.ui.theme.EmeraldProfit
-import com.example.ui.theme.LocalLuminousPalette
-import com.example.ui.theme.LocalScalperSurfaces
-import com.example.viewmodel.ScalperViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
+private const val LIVE_WEB_APP_URL = "https://hommiebrian23-ctrl.github.io/AXUUSD-SCALPER/?app=1"
+private const val LOCAL_ASSET_APP_URL = "file:///android_asset/index.html?app=1"
 
 class MainActivity : ComponentActivity() {
 
-    private val scalperViewModel: ScalperViewModel by viewModels()
+    private val _pendingOAuthQuery = MutableStateFlow<String?>(null)
+    private val pendingOAuthQuery = _pendingOAuthQuery.asStateFlow()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -83,20 +79,22 @@ class MainActivity : ComponentActivity() {
         // STEP 1: Configure Firebase App Check with launch intent before any UI or Firebase calls
         configureAppCheck(this, intent)
 
-        // STEP 2: Parse any Deriv OAuth callback tokens from incoming deep link and strip them from the intent
+        // STEP 2: Capture any incoming Deriv OAuth deep-link callback tokens and strip them from intent
         consumeOAuthCallbackIntent(intent)
 
-        // STEP 3: Enable edge-to-edge layout
-        enableEdgeToEdge()
+        // STEP 3: Enable edge-to-edge layout with dark ocean system bars
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(AndroidColor.parseColor("#070B14")),
+            navigationBarStyle = SystemBarStyle.dark(AndroidColor.parseColor("#070B14"))
+        )
 
         setContent {
-            val state by scalperViewModel.uiState.collectAsStateWithLifecycle()
-
-            AxuUsdScalperTheme(
-                darkTheme = state.isDarkMode,
-                luminousThemeId = state.themeId
-            ) {
-                AxuUsdScalperRoot(viewModel = scalperViewModel)
+            AxuUsdScalperTheme(darkTheme = true) {
+                val oauthQuery by pendingOAuthQuery.collectAsStateWithLifecycle()
+                UnifiedAxuUsdWebViewScreen(
+                    oauthCallbackQuery = oauthQuery,
+                    onConsumeOAuthQuery = { _pendingOAuthQuery.value = null }
+                )
             }
         }
     }
@@ -110,258 +108,247 @@ class MainActivity : ComponentActivity() {
     private fun consumeOAuthCallbackIntent(incomingIntent: Intent?) {
         val data: Uri = incomingIntent?.data ?: return
         if (data.getQueryParameter("token1") != null || data.getQueryParameter("acct1") != null) {
-            scalperViewModel.handleOAuthCallbackUri(data)
-            // Strip OAuth tokens from intent URI (native equivalent of history.replaceState)
+            _pendingOAuthQuery.value = data.encodedQuery
             val cleanedIntent = Intent(incomingIntent).apply { setData(null) }
             setIntent(cleanedIntent)
         }
     }
 }
 
+@SuppressLint("SetJavaScriptEnabled")
 @Composable
-private fun AxuUsdScalperRoot(viewModel: ScalperViewModel) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val palette = LocalLuminousPalette.current
-    val surfaces = LocalScalperSurfaces.current
+private fun UnifiedAxuUsdWebViewScreen(
+    oauthCallbackQuery: String?,
+    onConsumeOAuthQuery: () -> Unit
+) {
+    var webViewRef by remember { mutableStateOf<WebView?>(null) }
+    var canGoBack by remember { mutableStateOf(false) }
+    var isInitialLoading by remember { mutableStateOf(true) }
+    var hasFallenBackToLocal by remember { mutableStateOf(false) }
+    var filePathCallback by remember { mutableStateOf<ValueCallback<Array<Uri>>?>(null) }
 
-    // Handle system Back navigation cleanly across secondary tabs
-    BackHandler(enabled = state.activeTab != AppTab.AUTO_TRADER) {
-        viewModel.selectTab(AppTab.AUTO_TRADER)
-    }
-
-    // Zero-permission Android Photo Picker for chart screenshots
+    // Zero-permission Android Photo Picker for AI Scan chart screenshot uploads
     val chartPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
-        if (uri != null) {
-            viewModel.onChartPicked(uri, uri.lastPathSegment?.substringAfterLast("/"))
+        val callback = filePathCallback
+        filePathCallback = null
+        callback?.onReceiveValue(if (uri != null) arrayOf(uri) else null)
+    }
+
+    BackHandler(enabled = canGoBack) {
+        webViewRef?.goBack()
+    }
+
+    // Forward deep-link Deriv OAuth callback tokens directly into the WebView if received
+    LaunchedEffect(oauthCallbackQuery, webViewRef) {
+        val query = oauthCallbackQuery ?: return@LaunchedEffect
+        val wv = webViewRef ?: return@LaunchedEffect
+        val baseUrl = if (hasFallenBackToLocal) LOCAL_ASSET_APP_URL else LIVE_WEB_APP_URL
+        wv.loadUrl("$baseUrl&$query")
+        onConsumeOAuthQuery()
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            filePathCallback?.onReceiveValue(null)
+            filePathCallback = null
+            webViewRef?.apply {
+                stopLoading()
+                destroy()
+            }
+            webViewRef = null
         }
     }
 
-    val launchChartPicker = {
-        viewModel.selectTab(AppTab.AI_SCAN)
-        chartPickerLauncher.launch(
-            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFF070B14))
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .testTag("axuusd_unified_webview_container")
+    ) {
+        AndroidView(
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag("axuusd_webview"),
+            factory = { ctx ->
+                WebView(ctx).apply {
+                    setBackgroundColor(AndroidColor.parseColor("#070B14"))
+
+                    settings.javaScriptEnabled = true
+                    settings.domStorageEnabled = true
+                    settings.databaseEnabled = true
+                    settings.cacheMode = WebSettings.LOAD_NO_CACHE
+                    settings.allowFileAccess = true
+                    settings.allowContentAccess = true
+                    settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                    settings.setSupportZoom(false)
+                    settings.useWideViewPort = true
+                    settings.loadWithOverviewMode = true
+
+                    webChromeClient = object : WebChromeClient() {
+                        override fun onShowFileChooser(
+                            webView: WebView?,
+                            callback: ValueCallback<Array<Uri>>?,
+                            fileChooserParams: FileChooserParams?
+                        ): Boolean {
+                            filePathCallback?.onReceiveValue(null)
+                            filePathCallback = callback
+                            return try {
+                                chartPickerLauncher.launch(
+                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                )
+                                true
+                            } catch (_: Exception) {
+                                filePathCallback?.onReceiveValue(null)
+                                filePathCallback = null
+                                false
+                            }
+                        }
+                    }
+
+                    webViewClient = object : WebViewClient() {
+                        override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+                            canGoBack = view?.canGoBack() == true
+                        }
+
+                        override fun onPageFinished(view: WebView?, url: String?) {
+                            canGoBack = view?.canGoBack() == true
+                            isInitialLoading = false
+                        }
+
+                        override fun shouldOverrideUrlLoading(
+                            view: WebView?,
+                            request: WebResourceRequest?
+                        ): Boolean {
+                            val targetUri = request?.url ?: return false
+                            val scheme = targetUri.scheme?.lowercase().orEmpty()
+                            val host = targetUri.host?.lowercase().orEmpty()
+
+                            // Handle custom OAuth deep-link redirects seamlessly inside WebView
+                            if (scheme == "axuusdscalper") {
+                                val query = targetUri.encodedQuery
+                                if (!query.isNullOrBlank()) {
+                                    val base = if (hasFallenBackToLocal) LOCAL_ASSET_APP_URL else LIVE_WEB_APP_URL
+                                    view?.loadUrl("$base&$query")
+                                }
+                                return true
+                            }
+
+                            // Keep app pages and official Deriv OAuth / login flows inside WebView
+                            if (
+                                scheme == "file" ||
+                                scheme == "about" ||
+                                host == "hommiebrian23-ctrl.github.io" ||
+                                host == "deriv.com" ||
+                                host.endsWith(".deriv.com")
+                            ) {
+                                return false
+                            }
+
+                            // Open unrelated external links in the system browser
+                            return try {
+                                ctx.startActivity(Intent(Intent.ACTION_VIEW, targetUri))
+                                true
+                            } catch (_: Exception) {
+                                false
+                            }
+                        }
+
+                        override fun onReceivedError(
+                            view: WebView?,
+                            request: WebResourceRequest?,
+                            error: WebResourceError?
+                        ) {
+                            if (request?.isForMainFrame == true && !hasFallenBackToLocal) {
+                                hasFallenBackToLocal = true
+                                view?.loadUrl(LOCAL_ASSET_APP_URL)
+                            }
+                        }
+
+                        override fun onReceivedHttpError(
+                            view: WebView?,
+                            request: WebResourceRequest?,
+                            errorResponse: WebResourceResponse?
+                        ) {
+                            val code = errorResponse?.statusCode ?: 0
+                            if (request?.isForMainFrame == true && code >= 400 && !hasFallenBackToLocal) {
+                                hasFallenBackToLocal = true
+                                view?.loadUrl(LOCAL_ASSET_APP_URL)
+                            }
+                        }
+                    }
+
+                    clearCache(true)
+                    val initialQuery = oauthCallbackQuery
+                    val startUrl = if (!initialQuery.isNullOrBlank()) {
+                        "$LIVE_WEB_APP_URL&$initialQuery"
+                    } else {
+                        LIVE_WEB_APP_URL
+                    }
+                    loadUrl(startUrl)
+                    webViewRef = this
+                }
+            }
         )
-    }
 
-    AmbientLuminousBackground {
-        Box(modifier = Modifier.fillMaxSize()) {
-            val scrollState = rememberScrollState()
-
-            Column(
+        // Sleek Dark Ocean Splash Overlay while WebView initializes
+        AnimatedVisibility(
+            visible = isInitialLoading,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier.fillMaxSize()
+        ) {
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .statusBarsPadding()
-                    .verticalScroll(scrollState)
-                    .padding(
-                        start = 14.dp,
-                        end = 14.dp,
-                        top = 8.dp,
-                        bottom = 118.dp
-                    ),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .background(Color(0xFF070B14)),
+                contentAlignment = Alignment.Center
             ) {
-                Column(modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth()) {
-                    TopBrandHeader(
-                        isDarkMode = state.isDarkMode,
-                        isConnected = state.isDerivConnected,
-                        statusLabel = state.headerStatusText,
-                        onToggleColorMode = viewModel::toggleDarkMode
-                    )
-
-                            Spacer(modifier = Modifier.height(10.dp))
-
-                            when (state.activeTab) {
-                                AppTab.HOME -> HomeScreen(
-                                    isDerivConnected = state.isDerivConnected,
-                                    accountBadgeText = state.reportAccountBadgeText,
-                                    onOpenScalper = { viewModel.selectTab(AppTab.AUTO_TRADER) },
-                                    onOpenAiScan = { viewModel.selectTab(AppTab.AI_SCAN) },
-                                    onOpenReports = { viewModel.selectTab(AppTab.SETTINGS) }
-                                )
-
-                                AppTab.AUTO_TRADER -> AutoDerivScreen(
-                                    state = state,
-                                    onSwitchProfile = viewModel::switchProfile,
-                                    onSelectOAuthAccount = viewModel::selectOAuthAccount,
-                                    onApiTokenChange = viewModel::updateActiveDerivToken,
-                                    onToggleTokenVisibility = viewModel::toggleTokenVisibility,
-                                    onAutoScalpChange = viewModel::setAutoScalpOnConnect,
-                                    onToggleDerivConnection = viewModel::toggleDerivConnection,
-                                    onSetMt5FormMode = viewModel::setMt5FormMode,
-                                    onMt5FormLoginIdChange = viewModel::updateMt5FormLoginId,
-                                    onMt5FormPasswordChange = viewModel::updateMt5FormPassword,
-                                    onToggleMt5FormPasswordVisibility = viewModel::toggleMt5FormPasswordVisibility,
-                                    onSelectMt5FormServer = viewModel::selectMt5FormServer,
-                                    onMt5FormCustomServerChange = viewModel::updateMt5FormCustomServer,
-                                    onSaveDerivMt5Profile = viewModel::saveDerivMt5Profile,
-                                    onSelectSavedMt5Profile = viewModel::selectSavedMt5Profile,
-                                    onDeleteSavedMt5Profile = viewModel::deleteSavedMt5Profile,
-                                    onRefreshLinkedMt5 = viewModel::refreshLinkedMt5Accounts,
-                                    onSelectDerivContractMode = viewModel::selectDerivContractMode,
-                                    onSelectSymbol = viewModel::selectSymbol,
-                                    onStakeChange = viewModel::updateStake,
-                                    onMultiplierChange = viewModel::updateMultiplier,
-                                    onDurationTicksChange = viewModel::updateDurationTicks,
-                                    onToggleEa = viewModel::toggleScalpingEa,
-                                    onManualTrade = viewModel::placeManualOrder,
-                                    onSellContract = viewModel::sellOpenContract,
-                                    onCloseAllContracts = viewModel::closeAllContracts,
-                                    onNotify = viewModel::showToast
-                                )
-
-                                AppTab.AI_SCAN -> AiScanScreen(
-                                    selectedPair = state.analyzerPair,
-                                    selectedTimeframe = state.analyzerTimeframe,
-                                    pickedChartUri = state.pickedChartUri,
-                                    pickedChartName = state.pickedChartName,
-                                    aiScanState = state.aiScanState,
-                                    onSelectPair = viewModel::selectAnalyzerPair,
-                                    onSelectTimeframe = viewModel::selectAnalyzerTimeframe,
-                                    onPickChartClick = launchChartPicker,
-                                    onClearChart = viewModel::clearPickedChart,
-                                    onRunAnalysis = viewModel::runAiChartAnalysis
-                                )
-
-                                AppTab.SETTINGS -> SettingsScreen(
-                                    isDarkMode = state.isDarkMode,
-                                    activeTheme = state.themeId,
-                                    isDerivConnected = state.isDerivConnected,
-                                    isDemoAccount = state.isActiveAccountDemo,
-                                    reportBadgeText = state.reportAccountBadgeText,
-                                    accountCurrency = state.activeCurrency,
-                                    reportSummary = state.accountReport,
-                                    onSetDarkMode = viewModel::setDarkMode,
-                                    onSelectTheme = viewModel::selectTheme,
-                                    onRefreshReports = viewModel::refreshAccountReport,
-                                    onNotify = viewModel::showToast
-                                )
-                            }
-                        }
-                    }
-
-                    // Right-side Floating Action Buttons (AI Copilot + Support)
-                    Column(
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Box(
                         modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .navigationBarsPadding()
-                            .padding(
-                                end = 12.dp,
-                                bottom = 94.dp
+                            .size(64.dp)
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(
+                                Brush.linearGradient(
+                                    listOf(
+                                        Color(0xFFF09433),
+                                        Color(0xFFDC2743),
+                                        Color(0xFFBC1888)
+                                    )
+                                )
                             ),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                        contentAlignment = Alignment.Center
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(50.dp)
-                                .clip(CircleShape)
-                                .background(Brush.linearGradient(palette.orbGradient))
-                                .clickable { viewModel.setCopilotSheetVisible(true) }
-                                .testTag("fab_ai_copilot"),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.AutoAwesome,
-                                contentDescription = stringResource(R.string.cd_ai_copilot),
-                                tint = Color.White,
-                                modifier = Modifier.size(22.dp)
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .padding(4.dp)
-                                    .size(10.dp)
-                                    .clip(CircleShape)
-                                    .background(EmeraldProfit)
-                                    .border(1.5.dp, surfaces.bgMain, CircleShape)
-                            )
-                        }
-
-                        Box(
-                            modifier = Modifier
-                                .size(50.dp)
-                                .clip(CircleShape)
-                                .background(Brush.linearGradient(listOf(EmeraldProfit, EmeraldDeep)))
-                                .clickable { viewModel.setSupportDialogVisible(true) }
-                                .testTag("fab_support_desk"),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.HeadsetMic,
-                                contentDescription = stringResource(R.string.cd_support_desk),
-                                tint = Color.White,
-                                modifier = Modifier.size(22.dp)
-                            )
-                        }
+                        Icon(
+                            imageVector = Icons.Filled.Bolt,
+                            contentDescription = stringResource(R.string.brand_title),
+                            tint = Color.White,
+                            modifier = Modifier.size(34.dp)
+                        )
                     }
-
-                    // Fixed bottom floating glass navigation bar
-                    FloatingBottomNavBar(
-                        activeTab = state.activeTab,
-                        onSelectTab = viewModel::selectTab,
-                        onQuickUploadClick = launchChartPicker,
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .widthIn(max = 520.dp)
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Text(
+                        text = "${stringResource(R.string.brand_title)} ${stringResource(R.string.brand_pro_badge)}",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Color(0xFFF1F5F9),
+                        letterSpacing = 0.5.sp
                     )
-
-                    // Top floating toast notification
-                    androidx.compose.animation.AnimatedVisibility(
-                        visible = state.toastMessage != null,
-                        enter = fadeIn(),
-                        exit = fadeOut(),
-                        modifier = Modifier
-                            .align(Alignment.TopCenter)
-                            .statusBarsPadding()
-                            .padding(top = 12.dp, start = 16.dp, end = 16.dp)
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(999.dp),
-                            color = surfaces.bgCard,
-                            border = BorderStroke(1.dp, palette.accent),
-                            shadowElevation = 10.dp
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.CheckCircle,
-                                    contentDescription = null,
-                                    tint = EmeraldProfit,
-                                    modifier = Modifier.size(17.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text = state.toastMessage.orEmpty(),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = surfaces.textPrimary,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                    }
+                    Spacer(modifier = Modifier.height(14.dp))
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(26.dp),
+                        strokeWidth = 2.5.dp,
+                        color = Color(0xFFFF2E93)
+                    )
+                }
+            }
         }
-    }
-
-    // Gemini AI Copilot Modal
-    if (state.showCopilotSheet) {
-        AiCopilotDialog(
-            messages = state.copilotMessages,
-            isReplying = state.isCopilotReplying,
-            onSendMessage = viewModel::sendCopilotMessage,
-            onDismiss = { viewModel.setCopilotSheetVisible(false) }
-        )
-    }
-
-    // Support Desk Dialog
-    if (state.showSupportDialog) {
-        SupportDeskDialog(
-            onDismiss = { viewModel.setSupportDialogVisible(false) }
-        )
     }
 }

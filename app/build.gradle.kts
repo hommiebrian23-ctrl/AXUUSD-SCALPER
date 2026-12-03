@@ -82,6 +82,17 @@ secrets {
 
 googleServices { missingGoogleServicesStrategy = MissingGoogleServicesStrategy.WARN }
 
+val syncWebAssetsToAndroid by tasks.registering(Copy::class) {
+  from(rootProject.layout.projectDirectory.dir("public/assets/aistudio")) {
+    include("index.html", "*.png")
+  }
+  into(layout.projectDirectory.dir("src/main/assets"))
+}
+
+tasks.named("preBuild") {
+  dependsOn(syncWebAssetsToAndroid)
+}
+
 // Some unused dependencies are commented out below instead of being removed.
 // This makes it easy to add them back in the future if needed.
 dependencies {
