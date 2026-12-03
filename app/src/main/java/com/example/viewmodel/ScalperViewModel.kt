@@ -1,7 +1,6 @@
 package com.example.viewmodel
 
 import android.app.Application
-import android.content.Context
 import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
@@ -11,7 +10,6 @@ import com.example.data.ANALYZER_TIMEFRAMES
 import com.example.data.AccountProfileType
 import com.example.data.AccountReportSummary
 import com.example.data.AiScanUiState
-import com.example.data.ApkReleaseHelper
 import com.example.data.AppTab
 import com.example.data.CUSTOM_MT5_SERVER_OPTION
 import com.example.data.CopilotMessage
@@ -54,7 +52,6 @@ data class ScalperUiState(
     val activeTab: AppTab = AppTab.AUTO_TRADER,
     val isDarkMode: Boolean = true,
     val themeId: LuminousThemeId = LuminousThemeId.SUNSET,
-    val isCheckingApkRelease: Boolean = false,
 
     // Deriv OAuth & WebSocket Account State
     val activeProfileType: AccountProfileType = AccountProfileType.DEMO,
@@ -202,27 +199,6 @@ class ScalperViewModel(application: Application) : AndroidViewModel(application)
         pingJob?.cancel()
         eaJob?.cancel()
         derivClient.disconnect(notify = false)
-    }
-
-    // --- Top Header Android APK Download Action ---
-
-    fun downloadAndroidApk(context: Context) {
-        if (_uiState.value.isCheckingApkRelease) return
-        _uiState.update { it.copy(isCheckingApkRelease = true) }
-        viewModelScope.launch {
-            val resolvedUrl = ApkReleaseHelper.resolveApkDownloadUrl()
-            _uiState.update { it.copy(isCheckingApkRelease = false) }
-            val opened = ApkReleaseHelper.openDownloadUrl(context, resolvedUrl)
-            if (opened) {
-                val isDirectApk = resolvedUrl.endsWith(".apk", ignoreCase = true)
-                showToast(
-                    if (isDirectApk) "Downloading latest Android APK..."
-                    else "Opening latest Android APK release page..."
-                )
-            } else {
-                showToast("Could not open browser for APK download.")
-            }
-        }
     }
 
     // --- Navigation & Appearance ---
@@ -574,8 +550,9 @@ class ScalperViewModel(application: Application) : AndroidViewModel(application)
                     )
                     showToast("Authorized ${event.account.loginId} ($accountLabel)")
 
-                    // Subscribe to balance, ticks, linked MT5 accounts (mt5_login_list), and profit_table
+                    // Subscribe to balance, live portfolio, ticks, linked MT5 accounts (mt5_login_list), and profit_table
                     derivClient.subscribeBalance()
+                    derivClient.subscribePortfolio()
                     derivClient.subscribeTicks(_uiState.value.selectedSymbol.code)
                     derivClient.fetchMt5LoginList()
                     derivClient.fetchProfitTable()
@@ -663,6 +640,29 @@ class ScalperViewModel(application: Application) : AndroidViewModel(application)
                         if (event.profit >= 0) LogTone.SUCCESS else LogTone.ERROR
                     )
                     derivClient.fetchProfitTable()
+                }
+
+                is DerivWsEvent.PortfolioReceived -> {
+                    _uiState.update { state ->
+                        val existingById = state.openContracts.associateBy { it.contractId }
+                        val merged = event.contracts.map { incoming ->
+                            existingById[incoming.contractId]?.let { existing ->
+                                incoming.copy(
+                                    entrySpot = existing.entrySpot,
+                                    currentSpot = existing.currentSpot,
+                                    profit = existing.profit,
+                                    isValidToSell = existing.isValidToSell
+                                )
+                            } ?: incoming
+                        }
+                        state.copy(openContracts = merged)
+                    }
+                    if (event.contracts.isNotEmpty()) {
+                        appendLog(
+                            "Synced ${event.contracts.size} open Deriv portfolio trade(s).",
+                            LogTone.NEUTRAL
+                        )
+                    }
                 }
 
                 is DerivWsEvent.ProfitTableReceived -> {

@@ -23,17 +23,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Upload
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -240,8 +237,6 @@ fun TopBrandHeader(
     isDarkMode: Boolean,
     isConnected: Boolean,
     statusLabel: String,
-    isCheckingApkRelease: Boolean,
-    onDownloadApkClick: () -> Unit,
     onToggleColorMode: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -313,51 +308,6 @@ fun TopBrandHeader(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                // Sleek "Download Android APK" button in top navigation bar
-                Box(
-                    modifier = Modifier
-                        .defaultMinSize(minHeight = 42.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Brush.horizontalGradient(palette.ctaGradient))
-                        .clickable(enabled = !isCheckingApkRelease, onClick = onDownloadApkClick)
-                        .padding(horizontal = 10.dp, vertical = 8.dp)
-                        .testTag("header_download_apk_button"),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        if (isCheckingApkRelease) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(15.dp),
-                                strokeWidth = 2.dp,
-                                color = palette.accentOnCta
-                            )
-                        } else {
-                            Icon(
-                                imageVector = Icons.Filled.Android,
-                                contentDescription = stringResource(R.string.cd_download_android_apk),
-                                tint = palette.accentOnCta,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Icon(
-                                imageVector = Icons.Filled.Download,
-                                contentDescription = null,
-                                tint = palette.accentOnCta,
-                                modifier = Modifier.size(14.dp)
-                            )
-                        }
-                        Text(
-                            text = stringResource(R.string.header_download_apk),
-                            fontSize = 10.5.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = palette.accentOnCta,
-                            maxLines = 1
-                        )
-                    }
-                }
-
                 // Dark / Light quick toggle
                 Surface(
                     modifier = Modifier

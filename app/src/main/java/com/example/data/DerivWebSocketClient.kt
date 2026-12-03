@@ -24,6 +24,7 @@ sealed interface DerivWsEvent {
     data class ContractOpened(val contract: OpenContract) : DerivWsEvent
     data class ContractUpdated(val contract: OpenContract) : DerivWsEvent
     data class ContractSettled(val contractId: Long, val profit: Double, val sellPrice: Double, val buyPrice: Double) : DerivWsEvent
+    data class PortfolioReceived(val contracts: List<OpenContract>) : DerivWsEvent
     data class ProfitTableReceived(val trades: List<ClosedTradeReportItem>) : DerivWsEvent
     data class Mt5LoginListReceived(val accounts: List<LinkedDerivMt5Account>) : DerivWsEvent
     data class Pong(val latencyMs: Int) : DerivWsEvent
@@ -101,6 +102,7 @@ class DerivWebSocketClient(
     private var activeCurrency: String = "USD"
     @Volatile
     private var currentTickSubId: String? = null
+    private val subscribedContractIds = java.util.Collections.synchronizedSet(mutableSetOf<Long>())
     private val dateFormatter = SimpleDateFormat("MMM dd, HH:mm:ss", Locale.US)
 
     fun connect(apiToken: String) {
@@ -136,6 +138,7 @@ class DerivWebSocketClient(
 
     fun disconnect(notify: Boolean = true) {
         currentTickSubId = null
+        subscribedContractIds.clear()
         val ws = webSocket
         webSocket = null
         ws?.close(1000, "User disconnected")
@@ -151,6 +154,14 @@ class DerivWebSocketClient(
 
     fun subscribeBalance() {
         sendJson(JSONObject().put("balance", 1).put("subscribe", 1))
+    }
+
+    /**
+     * Subscribes to Deriv's live portfolio stream so open trades stay synced across Web and Android APK:
+     * {"portfolio": 1, "subscribe": 1}
+     */
+    fun subscribePortfolio() {
+        sendJson(JSONObject().put("portfolio", 1).put("subscribe", 1))
     }
 
     fun subscribeTicks(symbolCode: String) {
@@ -230,6 +241,7 @@ class DerivWebSocketClient(
     }
 
     fun subscribeOpenContract(contractId: Long) {
+        if (!subscribedContractIds.add(contractId)) return
         val payload = JSONObject()
             .put("proposal_open_contract", 1)
             .put("contract_id", contractId)
@@ -394,6 +406,7 @@ class DerivWebSocketClient(
                     val profit = poc.optDouble("profit", sellPrice - buyPrice)
 
                     if (isSold) {
+                        subscribedContractIds.remove(contractId)
                         onEvent(
                             DerivWsEvent.ContractSettled(
                                 contractId = contractId,
@@ -436,6 +449,7 @@ class DerivWebSocketClient(
                     val contractId = sellObj.optLong("contract_id", 0L)
                     val soldFor = sellObj.optDouble("sold_for", 0.0)
                     if (contractId > 0L) {
+                        subscribedContractIds.remove(contractId)
                         onEvent(
                             DerivWsEvent.ContractSettled(
                                 contractId = contractId,
@@ -445,6 +459,55 @@ class DerivWebSocketClient(
                             )
                         )
                     }
+                }
+
+                "portfolio" -> {
+                    val portfolioObj = json.optJSONObject("portfolio")
+                    val contractsArr = portfolioObj?.optJSONArray("contracts")
+                    val openList = mutableListOf<OpenContract>()
+                    val activeIds = mutableSetOf<Long>()
+                    if (contractsArr != null) {
+                        for (i in 0 until contractsArr.length()) {
+                            val item = contractsArr.optJSONObject(i) ?: continue
+                            val contractId = item.optLong("contract_id", 0L)
+                            if (contractId <= 0L) continue
+                            activeIds.add(contractId)
+
+                            val symbolCode = item.optString("symbol", "")
+                                .ifBlank { extractSymbolCodeFromShortcode(item.optString("shortcode", "")) }
+                            val contractType = item.optString("contract_type", "")
+                            val shortcode = item.optString("shortcode", "")
+                            val side = if (
+                                contractType.contains("PUT", ignoreCase = true) ||
+                                contractType.contains("DOWN", ignoreCase = true) ||
+                                shortcode.startsWith("PUT", ignoreCase = true) ||
+                                shortcode.contains("MULTDOWN", ignoreCase = true)
+                            ) {
+                                TradeSide.SELL
+                            } else {
+                                TradeSide.BUY
+                            }
+                            openList.add(
+                                OpenContract(
+                                    contractId = contractId,
+                                    symbolCode = symbolCode,
+                                    symbolName = friendlySymbolName(symbolCode),
+                                    side = side,
+                                    stake = item.optDouble("buy_price", 0.0),
+                                    entrySpot = 0.0,
+                                    currentSpot = 0.0,
+                                    profit = 0.0,
+                                    currency = item.optString("currency", activeCurrency).ifBlank { activeCurrency },
+                                    isValidToSell = true
+                                )
+                            )
+                            subscribeOpenContract(contractId)
+                        }
+                    }
+                    synchronized(subscribedContractIds) {
+                        subscribedContractIds.retainAll(activeIds)
+                    }
+                    onEvent(DerivWsEvent.PortfolioReceived(openList))
                 }
 
                 "profit_table" -> {

@@ -52,7 +52,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -124,7 +123,6 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun AxuUsdScalperRoot(viewModel: ScalperViewModel) {
-    val context = LocalContext.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val palette = LocalLuminousPalette.current
     val surfaces = LocalScalperSurfaces.current
@@ -188,8 +186,6 @@ private fun AxuUsdScalperRoot(viewModel: ScalperViewModel) {
                                 isDarkMode = state.isDarkMode,
                                 isConnected = state.isDerivConnected,
                                 statusLabel = state.headerStatusText,
-                                isCheckingApkRelease = state.isCheckingApkRelease,
-                                onDownloadApkClick = { viewModel.downloadAndroidApk(context) },
                                 onToggleColorMode = viewModel::toggleDarkMode
                             )
 
