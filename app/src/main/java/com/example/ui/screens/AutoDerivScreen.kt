@@ -7,6 +7,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,12 +24,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.DesktopWindows
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.LinkOff
-import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Power
 import androidx.compose.material.icons.filled.Science
@@ -48,7 +48,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -65,11 +64,12 @@ import com.example.R
 import com.example.data.AccountProfileType
 import com.example.data.DERIV_SYMBOLS
 import com.example.data.DerivContractMode
+import com.example.data.DerivOAuthAccount
 import com.example.data.DerivSymbolOption
 import com.example.data.DerivWebSocketClient
-import com.example.data.EngineMode
 import com.example.data.LogTone
 import com.example.data.OpenContract
+import com.example.data.SavedDerivMt5Profile
 import com.example.data.TradeSide
 import com.example.ui.components.LuminousGradientButton
 import com.example.ui.components.LuminousOrbIcon
@@ -93,33 +93,33 @@ import java.util.Locale
 @Composable
 fun AutoDerivScreen(
     state: ScalperUiState,
-    onSelectEngineMode: (EngineMode) -> Unit,
     onSwitchProfile: (AccountProfileType) -> Unit,
-    onAutoScalpChange: (Boolean) -> Unit,
-    // Mode 1: Deriv Direct
-    onDerivAppIdChange: (String) -> Unit,
+    onSelectOAuthAccount: (DerivOAuthAccount) -> Unit,
     onApiTokenChange: (String) -> Unit,
     onToggleTokenVisibility: () -> Unit,
+    onAutoScalpChange: (Boolean) -> Unit,
     onToggleDerivConnection: () -> Unit,
+    // Deriv MT5 Account Form & Profiles
+    onSetMt5FormMode: (AccountProfileType) -> Unit,
+    onMt5FormLoginIdChange: (String) -> Unit,
+    onMt5FormPasswordChange: (String) -> Unit,
+    onToggleMt5FormPasswordVisibility: () -> Unit,
+    onSelectMt5FormServer: (String) -> Unit,
+    onMt5FormCustomServerChange: (String) -> Unit,
+    onSaveDerivMt5Profile: () -> Unit,
+    onSelectSavedMt5Profile: (SavedDerivMt5Profile) -> Unit,
+    onDeleteSavedMt5Profile: (String) -> Unit,
+    onRefreshLinkedMt5: () -> Unit,
+    // Deriv Scalper Engine
     onSelectDerivContractMode: (DerivContractMode) -> Unit,
     onSelectSymbol: (DerivSymbolOption) -> Unit,
     onStakeChange: (String) -> Unit,
     onMultiplierChange: (String) -> Unit,
     onDurationTicksChange: (String) -> Unit,
-    onSellContract: (Long) -> Unit,
-    onCloseAllContracts: () -> Unit,
-    // Mode 2: PC MT5 Bridge
-    onMt5BridgeUrlChange: (String) -> Unit,
-    onMt5ServerChange: (String) -> Unit,
-    onMt5LoginIdChange: (String) -> Unit,
-    onMt5PasswordChange: (String) -> Unit,
-    onToggleMt5PasswordVisibility: () -> Unit,
-    onToggleMt5Connection: () -> Unit,
-    onSelectMt5Symbol: (String) -> Unit,
-    onMt5VolumeChange: (String) -> Unit,
-    // Shared EA & Toast
     onToggleEa: () -> Unit,
     onManualTrade: (TradeSide) -> Unit,
+    onSellContract: (Long) -> Unit,
+    onCloseAllContracts: () -> Unit,
     onNotify: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -127,74 +127,64 @@ fun AutoDerivScreen(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        DualEngineConnectionCard(
+        DerivOAuthConnectionCard(
             state = state,
-            onSelectEngineMode = onSelectEngineMode,
             onSwitchProfile = onSwitchProfile,
-            onAutoScalpChange = onAutoScalpChange,
-            onDerivAppIdChange = onDerivAppIdChange,
+            onSelectOAuthAccount = onSelectOAuthAccount,
             onApiTokenChange = onApiTokenChange,
             onToggleTokenVisibility = onToggleTokenVisibility,
+            onAutoScalpChange = onAutoScalpChange,
             onToggleDerivConnection = onToggleDerivConnection,
-            onMt5BridgeUrlChange = onMt5BridgeUrlChange,
-            onMt5ServerChange = onMt5ServerChange,
-            onMt5LoginIdChange = onMt5LoginIdChange,
-            onMt5PasswordChange = onMt5PasswordChange,
-            onToggleMt5PasswordVisibility = onToggleMt5PasswordVisibility,
-            onToggleMt5Connection = onToggleMt5Connection,
             onNotify = onNotify
         )
 
-        when (state.engineMode) {
-            EngineMode.DERIV_DIRECT -> DerivScalpingEngineCard(
-                state = state,
-                onToggleEa = onToggleEa,
-                onSelectDerivContractMode = onSelectDerivContractMode,
-                onSelectSymbol = onSelectSymbol,
-                onStakeChange = onStakeChange,
-                onMultiplierChange = onMultiplierChange,
-                onDurationTicksChange = onDurationTicksChange,
-                onManualTrade = onManualTrade,
-                onSellContract = onSellContract,
-                onCloseAllContracts = onCloseAllContracts
-            )
+        DerivMt5AccountsCard(
+            state = state,
+            onSetMt5FormMode = onSetMt5FormMode,
+            onLoginIdChange = onMt5FormLoginIdChange,
+            onPasswordChange = onMt5FormPasswordChange,
+            onTogglePasswordVisibility = onToggleMt5FormPasswordVisibility,
+            onSelectServer = onSelectMt5FormServer,
+            onCustomServerChange = onMt5FormCustomServerChange,
+            onSaveMt5Profile = onSaveDerivMt5Profile,
+            onSelectSavedProfile = onSelectSavedMt5Profile,
+            onDeleteSavedProfile = onDeleteSavedMt5Profile,
+            onRefreshLinkedMt5 = onRefreshLinkedMt5
+        )
 
-            EngineMode.PC_MT5_BRIDGE -> PcMt5ScalpingEngineCard(
-                state = state,
-                onToggleEa = onToggleEa,
-                onSelectMt5Symbol = onSelectMt5Symbol,
-                onVolumeChange = onMt5VolumeChange,
-                onManualTrade = onManualTrade
-            )
-        }
+        DerivScalpingEngineCard(
+            state = state,
+            onToggleEa = onToggleEa,
+            onSelectDerivContractMode = onSelectDerivContractMode,
+            onSelectSymbol = onSelectSymbol,
+            onStakeChange = onStakeChange,
+            onMultiplierChange = onMultiplierChange,
+            onDurationTicksChange = onDurationTicksChange,
+            onManualTrade = onManualTrade,
+            onSellContract = onSellContract,
+            onCloseAllContracts = onCloseAllContracts
+        )
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DualEngineConnectionCard(
+private fun DerivOAuthConnectionCard(
     state: ScalperUiState,
-    onSelectEngineMode: (EngineMode) -> Unit,
     onSwitchProfile: (AccountProfileType) -> Unit,
-    onAutoScalpChange: (Boolean) -> Unit,
-    onDerivAppIdChange: (String) -> Unit,
+    onSelectOAuthAccount: (DerivOAuthAccount) -> Unit,
     onApiTokenChange: (String) -> Unit,
     onToggleTokenVisibility: () -> Unit,
+    onAutoScalpChange: (Boolean) -> Unit,
     onToggleDerivConnection: () -> Unit,
-    onMt5BridgeUrlChange: (String) -> Unit,
-    onMt5ServerChange: (String) -> Unit,
-    onMt5LoginIdChange: (String) -> Unit,
-    onMt5PasswordChange: (String) -> Unit,
-    onToggleMt5PasswordVisibility: () -> Unit,
-    onToggleMt5Connection: () -> Unit,
     onNotify: (String) -> Unit
 ) {
     val context = LocalContext.current
     val surfaces = LocalScalperSurfaces.current
     val palette = LocalLuminousPalette.current
-    val isConnected = state.isActiveEngineConnected
 
-    ScalperCard(activeHighlight = isConnected) {
-        // Card Title + Latency + Live Status Badge
+    ScalperCard(activeHighlight = state.isDerivConnected) {
+        // Deriv-only Header (App ID strictly hidden from UI)
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -202,11 +192,7 @@ private fun DualEngineConnectionCard(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                 LuminousOrbIcon(
-                    icon = if (state.engineMode == EngineMode.DERIV_DIRECT) {
-                        Icons.Filled.Bolt
-                    } else {
-                        Icons.Filled.DesktopWindows
-                    },
+                    icon = Icons.Filled.Bolt,
                     contentDescription = null,
                     size = 32.dp,
                     iconSize = 18.dp
@@ -214,20 +200,14 @@ private fun DualEngineConnectionCard(
                 Spacer(modifier = Modifier.width(8.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = stringResource(R.string.engine_connection_title).uppercase(),
+                        text = stringResource(R.string.deriv_connection_title).uppercase(),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.ExtraBold,
                         color = surfaces.textPrimary
                     )
-                    val endpointSubtitle = if (state.engineMode == EngineMode.DERIV_DIRECT) {
-                        DerivWebSocketClient.buildWsUrl(state.derivAppId)
-                    } else {
-                        state.activeMt5Profile.bridgeUrl.ifBlank { "POST /connect • GET /tick • POST /trade" }
-                    }
                     Text(
-                        text = endpointSubtitle,
-                        fontFamily = JetBrainsMonoFontFamily,
-                        fontSize = 9.sp,
+                        text = stringResource(R.string.deriv_connection_subtitle),
+                        style = MaterialTheme.typography.labelSmall,
                         color = surfaces.textSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -241,7 +221,7 @@ private fun DualEngineConnectionCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(5.dp)
             ) {
-                if (isConnected && state.pingMs > 0) {
+                if (state.isDerivConnected && state.pingMs > 0) {
                     Surface(
                         shape = RoundedCornerShape(999.dp),
                         color = EmeraldBg,
@@ -257,17 +237,14 @@ private fun DualEngineConnectionCard(
                         )
                     }
                 }
-                val badgeBg = if (isConnected) EmeraldBg else AmberBg
-                val badgeColor = if (isConnected) EmeraldProfit else AmberWarn
+                val auth = state.authorizedAccount
+                val badgeBg = if (state.isDerivConnected) EmeraldBg else AmberBg
+                val badgeColor = if (state.isDerivConnected) EmeraldProfit else AmberWarn
                 val badgeText = when {
                     state.isConnecting -> "CONNECTING..."
-                    state.engineMode == EngineMode.DERIV_DIRECT && state.isDerivConnected && state.authorizedAccount != null -> {
-                        val mode = if (state.authorizedAccount.isVirtual) "DEMO" else "REAL"
-                        "$mode • ${state.authorizedAccount.loginId}"
-                    }
-                    state.engineMode == EngineMode.PC_MT5_BRIDGE && state.isMt5Connected && state.mt5Account != null -> {
-                        val mode = if (state.mt5Account.isDemo) "DEMO" else "LIVE"
-                        "$mode • #${state.mt5Account.login}"
+                    state.isDerivConnected && auth != null -> {
+                        val mode = if (auth.isVirtual) "DEMO" else "LIVE"
+                        "$mode • ${auth.loginId}"
                     }
                     else -> "OFFLINE"
                 }
@@ -289,40 +266,66 @@ private fun DualEngineConnectionCard(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // Prominent 2-Tab Dual-Engine Switcher:
-        // [1. Deriv Direct (Mobile)] vs [2. PC MT5 Bridge (All Brokers)]
-        Row(
+        // Clean Primary "Sign in with Deriv" OAuth Button
+        LuminousGradientButton(
+            text = stringResource(R.string.deriv_sign_in_oauth),
+            icon = Icons.AutoMirrored.Filled.Login,
+            onClick = {
+                val launched = DerivWebSocketClient.launchDerivOAuth(context)
+                if (!launched) {
+                    onNotify("Could not open browser for Deriv OAuth.")
+                }
+            },
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(surfaces.bgInput)
-                .border(1.dp, surfaces.borderSubtle, RoundedCornerShape(16.dp))
-                .padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            EngineModeTab(
-                label = stringResource(R.string.engine_tab_deriv),
-                icon = Icons.Filled.PhoneAndroid,
-                selected = state.engineMode == EngineMode.DERIV_DIRECT,
-                onClick = { onSelectEngineMode(EngineMode.DERIV_DIRECT) },
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("engine_tab_deriv_direct")
+                .testTag("deriv_sign_in_oauth_button")
+        )
+
+        // Saved OAuth accounts switcher chips (if returned via OAuth callback)
+        if (state.oauthAccounts.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(10.dp))
+            Text(
+                text = "DERIV OAUTH ACCOUNTS",
+                fontSize = 9.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = surfaces.textSecondary
             )
-            EngineModeTab(
-                label = stringResource(R.string.engine_tab_mt5),
-                icon = Icons.Filled.DesktopWindows,
-                selected = state.engineMode == EngineMode.PC_MT5_BRIDGE,
-                onClick = { onSelectEngineMode(EngineMode.PC_MT5_BRIDGE) },
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("engine_tab_pc_mt5_bridge")
-            )
+            Spacer(modifier = Modifier.height(5.dp))
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                state.oauthAccounts.forEach { acc ->
+                    val isSelected = state.authorizedAccount?.loginId == acc.acct
+                    Surface(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable { onSelectOAuthAccount(acc) }
+                            .testTag("oauth_account_${acc.acct}"),
+                        shape = RoundedCornerShape(10.dp),
+                        color = if (isSelected) palette.glowPrimary else surfaces.bgInput,
+                        border = BorderStroke(
+                            1.dp,
+                            if (isSelected) palette.accent else surfaces.borderSubtle
+                        )
+                    ) {
+                        Text(
+                            text = "${if (acc.isDemo) "DEMO" else "LIVE"} • ${acc.acct} (${acc.currency})",
+                            fontFamily = JetBrainsMonoFontFamily,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (isSelected) palette.accent else surfaces.textPrimary,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
+                        )
+                    }
+                }
+            }
         }
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Demo vs. Real Live profile switcher (active for BOTH modes, stored separately)
+        // Demo vs. Live Switcher
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -352,162 +355,79 @@ private fun DualEngineConnectionCard(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Mode-Specific Connection Inputs
-        when (state.engineMode) {
-            EngineMode.DERIV_DIRECT -> {
-                // Configurable DERIV_APP_ID + "Login with Deriv" OAuth row
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    CompactNumberInput(
-                        label = stringResource(R.string.deriv_app_id_label),
-                        value = state.derivAppId,
-                        onValueChange = onDerivAppIdChange,
-                        placeholder = DerivWebSocketClient.DEFAULT_APP_ID,
-                        keyboardType = KeyboardType.Number,
-                        modifier = Modifier.weight(0.85f),
-                        testTag = "deriv_app_id_input"
-                    )
-
-                    Surface(
+        // Optional Deriv API Token input (for direct token auth alongside OAuth)
+        ScalperInsetBox(
+            modifier = Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = 54.dp),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+        ) {
+            Text(
+                text = "${state.activeProfileType.label} • ${stringResource(R.string.deriv_token_label).uppercase()}",
+                fontSize = 8.5.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = surfaces.textSecondary
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Key,
+                    contentDescription = null,
+                    tint = palette.accent,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Box(modifier = Modifier.weight(1f)) {
+                    if (state.activeDerivToken.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.deriv_token_placeholder),
+                            fontFamily = JetBrainsMonoFontFamily,
+                            fontSize = 12.sp,
+                            color = surfaces.textMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    BasicTextField(
+                        value = state.activeDerivToken,
+                        onValueChange = onApiTokenChange,
+                        singleLine = true,
+                        visualTransformation = if (state.showApiToken) {
+                            VisualTransformation.None
+                        } else {
+                            PasswordVisualTransformation()
+                        },
+                        textStyle = TextStyle(
+                            fontFamily = JetBrainsMonoFontFamily,
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = surfaces.textPrimary
+                        ),
+                        cursorBrush = SolidColor(palette.accent),
                         modifier = Modifier
-                            .weight(1.15f)
-                            .defaultMinSize(minHeight = 52.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .clickable {
-                                val launched = DerivWebSocketClient.launchDerivOAuth(
-                                    context = context,
-                                    appId = state.derivAppId
-                                )
-                                if (!launched) {
-                                    onNotify("Could not open browser for Deriv OAuth.")
-                                }
-                            }
-                            .testTag("deriv_oauth_login_button"),
-                        shape = RoundedCornerShape(14.dp),
-                        color = surfaces.bgInput,
-                        border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.6f))
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-                                contentDescription = null,
-                                tint = palette.accent,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = stringResource(R.string.deriv_oauth_login),
-                                style = MaterialTheme.typography.labelLarge,
-                                fontSize = 12.sp,
-                                color = surfaces.textPrimary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Deriv API Token input
-                ScalperInsetBox(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .defaultMinSize(minHeight = 54.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
-                ) {
-                    Text(
-                        text = "${state.activeProfileType.label} • ${stringResource(R.string.deriv_token_label).uppercase()}",
-                        fontSize = 8.5.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = surfaces.textSecondary
+                            .fillMaxWidth()
+                            .testTag("deriv_api_token_input")
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Key,
-                            contentDescription = null,
-                            tint = palette.accent,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Box(modifier = Modifier.weight(1f)) {
-                            if (state.activeDerivToken.isEmpty()) {
-                                Text(
-                                    text = stringResource(R.string.deriv_token_placeholder),
-                                    fontFamily = JetBrainsMonoFontFamily,
-                                    fontSize = 12.sp,
-                                    color = surfaces.textMuted,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                            BasicTextField(
-                                value = state.activeDerivToken,
-                                onValueChange = onApiTokenChange,
-                                singleLine = true,
-                                visualTransformation = if (state.showApiToken) {
-                                    VisualTransformation.None
-                                } else {
-                                    PasswordVisualTransformation()
-                                },
-                                textStyle = TextStyle(
-                                    fontFamily = JetBrainsMonoFontFamily,
-                                    fontSize = 12.5.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = surfaces.textPrimary
-                                ),
-                                cursorBrush = SolidColor(palette.accent),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .testTag("deriv_api_token_input")
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Icon(
-                            imageVector = if (state.showApiToken) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                            contentDescription = stringResource(R.string.cd_toggle_token),
-                            tint = surfaces.textSecondary,
-                            modifier = Modifier
-                                .size(20.dp)
-                                .clickable(onClick = onToggleTokenVisibility)
-                                .testTag("toggle_token_visibility_button")
-                        )
-                    }
                 }
-            }
-
-            EngineMode.PC_MT5_BRIDGE -> {
-                PcMt5BridgeConnectionInputs(
-                    state = state,
-                    onBridgeUrlChange = onMt5BridgeUrlChange,
-                    onServerChange = onMt5ServerChange,
-                    onLoginIdChange = onMt5LoginIdChange,
-                    onPasswordChange = onMt5PasswordChange,
-                    onTogglePasswordVisibility = onToggleMt5PasswordVisibility
+                Spacer(modifier = Modifier.width(8.dp))
+                Icon(
+                    imageVector = if (state.showApiToken) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                    contentDescription = stringResource(R.string.cd_toggle_token),
+                    tint = surfaces.textSecondary,
+                    modifier = Modifier
+                        .size(20.dp)
+                        .clickable(onClick = onToggleTokenVisibility)
+                        .testTag("toggle_token_visibility_button")
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(10.dp))
 
         // Auto-Scalp checkbox + Connect / Disconnect button
-        val onToggleConnect = if (state.engineMode == EngineMode.DERIV_DIRECT) {
-            onToggleDerivConnection
-        } else {
-            onToggleMt5Connection
-        }
-
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -538,13 +458,13 @@ private fun DualEngineConnectionCard(
                 )
             }
 
-            if (isConnected) {
+            if (state.isDerivConnected) {
                 Surface(
                     modifier = Modifier
                         .defaultMinSize(minHeight = 48.dp)
                         .clip(RoundedCornerShape(14.dp))
-                        .clickable(onClick = onToggleConnect)
-                        .testTag("engine_disconnect_button"),
+                        .clickable(onClick = onToggleDerivConnection)
+                        .testTag("deriv_disconnect_button"),
                     shape = RoundedCornerShape(14.dp),
                     color = RoseDeep
                 ) {
@@ -567,65 +487,36 @@ private fun DualEngineConnectionCard(
                     }
                 }
             } else {
-                val connectLabel = when {
-                    state.isConnecting -> "Connecting..."
-                    state.engineMode == EngineMode.DERIV_DIRECT -> stringResource(R.string.deriv_connect)
-                    else -> stringResource(R.string.mt5_connect)
+                Surface(
+                    modifier = Modifier
+                        .defaultMinSize(minHeight = 48.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable(enabled = !state.isConnecting, onClick = onToggleDerivConnection)
+                        .testTag("deriv_connect_button"),
+                    shape = RoundedCornerShape(14.dp),
+                    color = surfaces.bgInput,
+                    border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.7f))
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Power,
+                            contentDescription = null,
+                            tint = palette.accent,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = if (state.isConnecting) "Connecting..." else stringResource(R.string.deriv_connect),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = surfaces.textPrimary
+                        )
+                    }
                 }
-                LuminousGradientButton(
-                    text = connectLabel,
-                    icon = Icons.Filled.Power,
-                    enabled = !state.isConnecting,
-                    onClick = onToggleConnect,
-                    modifier = Modifier.testTag("engine_connect_button")
-                )
             }
         }
-    }
-}
-
-@Composable
-private fun EngineModeTab(
-    label: String,
-    icon: ImageVector,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val palette = LocalLuminousPalette.current
-    val surfaces = LocalScalperSurfaces.current
-    val shape = RoundedCornerShape(12.dp)
-
-    Row(
-        modifier = modifier
-            .defaultMinSize(minHeight = 48.dp)
-            .clip(shape)
-            .then(
-                if (selected) Modifier.background(Brush.horizontalGradient(palette.ctaGradient))
-                else Modifier
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = if (selected) palette.accentOnCta else surfaces.textSecondary,
-            modifier = Modifier.size(15.dp)
-        )
-        Spacer(modifier = Modifier.width(5.dp))
-        Text(
-            text = label,
-            fontSize = 10.5.sp,
-            lineHeight = 13.sp,
-            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Bold,
-            color = if (selected) palette.accentOnCta else surfaces.textSecondary,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center
-        )
     }
 }
 
@@ -666,7 +557,7 @@ private fun AccountModeTab(
         )
         Spacer(modifier = Modifier.width(6.dp))
         Text(
-            text = type.label,
+            text = if (type == AccountProfileType.DEMO) "DEMO (VRTC)" else "LIVE (CR)",
             fontSize = 11.sp,
             fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Bold,
             color = if (selected) surfaces.textPrimary else surfaces.textSecondary,
@@ -712,7 +603,7 @@ private fun DerivScalpingEngineCard(
                     text = if (state.isEaRunning) {
                         "DERIV SCALPING (${state.activeProfileType.shortLabel.uppercase()})"
                     } else {
-                        "DERIV DIRECT STANDBY"
+                        "DERIV SCALPER STANDBY"
                     },
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.ExtraBold,
@@ -755,7 +646,7 @@ private fun DerivScalpingEngineCard(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = if (account != null) "(${account.loginId})" else "(Not Authorized)",
+                            text = if (account != null) "(${account.loginId})" else "(Not Signed In)",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = palette.accent
@@ -823,7 +714,7 @@ private fun DerivScalpingEngineCard(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Contract Mode Toggle: Multiplier (MULTUP/MULTDOWN) vs Rise/Fall (CALL/PUT)
+        // Contract Mode Toggle: Multiplier vs Rise/Fall
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1018,9 +909,9 @@ private fun DerivScalpingEngineCard(
             ScalperInsetBox(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = if (state.isDerivConnected) {
-                        "Authorized on Deriv. Tap BUY / SELL or Run EA to execute live contracts."
+                        "Authorized on Deriv. Tap BUY / SELL or Run EA to open live contracts."
                     } else {
-                        "Connect via Deriv OAuth or your Demo / Real Live API token above."
+                        "Sign in with Deriv or connect your Demo / Live API token above to trade."
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = surfaces.textMuted,
@@ -1049,7 +940,7 @@ private fun DerivScalpingEngineCard(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "DERIV WEBSOCKET LOG",
+                text = "DERIV EXECUTION LOG",
                 fontSize = 10.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = surfaces.textSecondary

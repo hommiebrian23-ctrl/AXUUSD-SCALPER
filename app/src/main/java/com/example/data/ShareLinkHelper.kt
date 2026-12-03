@@ -17,7 +17,7 @@ object ShareLinkHelper {
                 putExtra(Intent.EXTRA_SUBJECT, "AXUUSD_SCALPER — Android APK Download")
                 putExtra(
                     Intent.EXTRA_TEXT,
-                    "Download & install AXUUSD_SCALPER (Dual-Engine Deriv & PC MT5 Scalper) on Android:\n$LIVE_APP_URL"
+                    "Download & install AXUUSD_SCALPER (Deriv Auto Scalper & MT5 Hub) on Android:\n$LIVE_APP_URL"
                 )
             }
             context.startActivity(Intent.createChooser(intent, "Share AXUUSD_SCALPER"))

@@ -9,6 +9,8 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import org.json.JSONArray
+import org.json.JSONObject
 
 private val Context.scalperDataStore: DataStore<Preferences> by preferencesDataStore(
     name = "axuusd_scalper_prefs"
@@ -17,12 +19,11 @@ private val Context.scalperDataStore: DataStore<Preferences> by preferencesDataS
 data class StoredAppSettings(
     val isDarkMode: Boolean = true,
     val themeId: LuminousThemeId = LuminousThemeId.SUNSET,
-    val engineMode: EngineMode = EngineMode.DERIV_DIRECT,
-    val derivAppId: String = DerivWebSocketClient.DEFAULT_APP_ID,
     val derivDemoToken: String = "",
     val derivRealToken: String = "",
-    val mt5DemoProfile: PcMt5CredentialProfile = PcMt5CredentialProfile(),
-    val mt5RealProfile: PcMt5CredentialProfile = PcMt5CredentialProfile()
+    val oauthAccounts: List<DerivOAuthAccount> = emptyList(),
+    val savedMt5Profiles: List<SavedDerivMt5Profile> = emptyList(),
+    val selectedMt5ProfileId: String? = null
 )
 
 class PreferencesRepository(private val context: Context) {
@@ -30,44 +31,22 @@ class PreferencesRepository(private val context: Context) {
     private object Keys {
         val IS_DARK_MODE = booleanPreferencesKey("is_dark_mode")
         val THEME_ID = stringPreferencesKey("theme_id")
-        val ENGINE_MODE = stringPreferencesKey("engine_mode")
-
-        val DERIV_APP_ID = stringPreferencesKey("deriv_app_id")
         val DERIV_DEMO_TOKEN = stringPreferencesKey("deriv_demo_api_token")
         val DERIV_REAL_TOKEN = stringPreferencesKey("deriv_real_api_token")
-
-        val MT5_DEMO_URL = stringPreferencesKey("mt5_demo_bridge_url")
-        val MT5_DEMO_SERVER = stringPreferencesKey("mt5_demo_server")
-        val MT5_DEMO_LOGIN = stringPreferencesKey("mt5_demo_login")
-        val MT5_DEMO_PASSWORD = stringPreferencesKey("mt5_demo_password")
-
-        val MT5_REAL_URL = stringPreferencesKey("mt5_real_bridge_url")
-        val MT5_REAL_SERVER = stringPreferencesKey("mt5_real_server")
-        val MT5_REAL_LOGIN = stringPreferencesKey("mt5_real_login")
-        val MT5_REAL_PASSWORD = stringPreferencesKey("mt5_real_password")
+        val DERIV_OAUTH_ACCOUNTS_JSON = stringPreferencesKey("deriv_oauth_accounts_json")
+        val DERIV_MT5_PROFILES_JSON = stringPreferencesKey("deriv_mt5_profiles_json")
+        val SELECTED_MT5_PROFILE_ID = stringPreferencesKey("selected_mt5_profile_id")
     }
 
     val settingsFlow: Flow<StoredAppSettings> = context.scalperDataStore.data.map { prefs ->
         StoredAppSettings(
             isDarkMode = prefs[Keys.IS_DARK_MODE] ?: true,
             themeId = LuminousThemeId.fromKey(prefs[Keys.THEME_ID]),
-            engineMode = EngineMode.fromKey(prefs[Keys.ENGINE_MODE]),
-            derivAppId = prefs[Keys.DERIV_APP_ID]?.takeIf { it.isNotBlank() }
-                ?: DerivWebSocketClient.DEFAULT_APP_ID,
             derivDemoToken = prefs[Keys.DERIV_DEMO_TOKEN] ?: "",
             derivRealToken = prefs[Keys.DERIV_REAL_TOKEN] ?: "",
-            mt5DemoProfile = PcMt5CredentialProfile(
-                bridgeUrl = prefs[Keys.MT5_DEMO_URL] ?: "",
-                server = prefs[Keys.MT5_DEMO_SERVER] ?: "",
-                loginId = prefs[Keys.MT5_DEMO_LOGIN] ?: "",
-                password = prefs[Keys.MT5_DEMO_PASSWORD] ?: ""
-            ),
-            mt5RealProfile = PcMt5CredentialProfile(
-                bridgeUrl = prefs[Keys.MT5_REAL_URL] ?: "",
-                server = prefs[Keys.MT5_REAL_SERVER] ?: "",
-                loginId = prefs[Keys.MT5_REAL_LOGIN] ?: "",
-                password = prefs[Keys.MT5_REAL_PASSWORD] ?: ""
-            )
+            oauthAccounts = parseOAuthAccounts(prefs[Keys.DERIV_OAUTH_ACCOUNTS_JSON]),
+            savedMt5Profiles = parseMt5Profiles(prefs[Keys.DERIV_MT5_PROFILES_JSON]),
+            selectedMt5ProfileId = prefs[Keys.SELECTED_MT5_PROFILE_ID]?.takeIf { it.isNotBlank() }
         )
     }
 
@@ -79,14 +58,6 @@ class PreferencesRepository(private val context: Context) {
         context.scalperDataStore.edit { it[Keys.THEME_ID] = themeId.key }
     }
 
-    suspend fun setEngineMode(mode: EngineMode) {
-        context.scalperDataStore.edit { it[Keys.ENGINE_MODE] = mode.key }
-    }
-
-    suspend fun setDerivAppId(appId: String) {
-        context.scalperDataStore.edit { it[Keys.DERIV_APP_ID] = appId.trim() }
-    }
-
     suspend fun saveDerivToken(type: AccountProfileType, token: String) {
         context.scalperDataStore.edit { prefs ->
             when (type) {
@@ -96,22 +67,98 @@ class PreferencesRepository(private val context: Context) {
         }
     }
 
-    suspend fun saveMt5Profile(type: AccountProfileType, profile: PcMt5CredentialProfile) {
+    suspend fun saveOAuthAccounts(accounts: List<DerivOAuthAccount>) {
+        val array = JSONArray()
+        accounts.forEach { acc ->
+            array.put(
+                JSONObject()
+                    .put("acct", acc.acct)
+                    .put("token", acc.token)
+                    .put("currency", acc.currency)
+                    .put("isDemo", acc.isDemo)
+            )
+        }
         context.scalperDataStore.edit { prefs ->
-            when (type) {
-                AccountProfileType.DEMO -> {
-                    prefs[Keys.MT5_DEMO_URL] = profile.bridgeUrl.trim()
-                    prefs[Keys.MT5_DEMO_SERVER] = profile.server.trim()
-                    prefs[Keys.MT5_DEMO_LOGIN] = profile.loginId.trim()
-                    prefs[Keys.MT5_DEMO_PASSWORD] = profile.password
-                }
-                AccountProfileType.REAL -> {
-                    prefs[Keys.MT5_REAL_URL] = profile.bridgeUrl.trim()
-                    prefs[Keys.MT5_REAL_SERVER] = profile.server.trim()
-                    prefs[Keys.MT5_REAL_LOGIN] = profile.loginId.trim()
-                    prefs[Keys.MT5_REAL_PASSWORD] = profile.password
+            prefs[Keys.DERIV_OAUTH_ACCOUNTS_JSON] = array.toString()
+            accounts.firstOrNull { it.isDemo }?.let { prefs[Keys.DERIV_DEMO_TOKEN] = it.token }
+            accounts.firstOrNull { !it.isDemo }?.let { prefs[Keys.DERIV_REAL_TOKEN] = it.token }
+        }
+    }
+
+    suspend fun saveMt5Profiles(profiles: List<SavedDerivMt5Profile>, selectedId: String?) {
+        val array = JSONArray()
+        profiles.forEach { p ->
+            array.put(
+                JSONObject()
+                    .put("id", p.id)
+                    .put("loginId", p.loginId)
+                    .put("password", p.password)
+                    .put("server", p.server)
+                    .put("isDemo", p.isDemo)
+            )
+        }
+        context.scalperDataStore.edit { prefs ->
+            prefs[Keys.DERIV_MT5_PROFILES_JSON] = array.toString()
+            prefs[Keys.SELECTED_MT5_PROFILE_ID] = selectedId.orEmpty()
+        }
+    }
+
+    suspend fun setSelectedMt5ProfileId(profileId: String?) {
+        context.scalperDataStore.edit { prefs ->
+            prefs[Keys.SELECTED_MT5_PROFILE_ID] = profileId.orEmpty()
+        }
+    }
+
+    private fun parseOAuthAccounts(raw: String?): List<DerivOAuthAccount> {
+        if (raw.isNullOrBlank()) return emptyList()
+        return try {
+            val arr = JSONArray(raw)
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val obj = arr.optJSONObject(i) ?: continue
+                    val acct = obj.optString("acct", "")
+                    val token = obj.optString("token", "")
+                    if (acct.isNotBlank() && token.isNotBlank()) {
+                        add(
+                            DerivOAuthAccount(
+                                acct = acct,
+                                token = token,
+                                currency = obj.optString("currency", "USD").ifBlank { "USD" },
+                                isDemo = obj.optBoolean("isDemo", acct.startsWith("VRT", ignoreCase = true))
+                            )
+                        )
+                    }
                 }
             }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    private fun parseMt5Profiles(raw: String?): List<SavedDerivMt5Profile> {
+        if (raw.isNullOrBlank()) return emptyList()
+        return try {
+            val arr = JSONArray(raw)
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val obj = arr.optJSONObject(i) ?: continue
+                    val id = obj.optString("id", "")
+                    val loginId = obj.optString("loginId", "")
+                    if (id.isNotBlank() && loginId.isNotBlank()) {
+                        add(
+                            SavedDerivMt5Profile(
+                                id = id,
+                                loginId = loginId,
+                                password = obj.optString("password", ""),
+                                server = obj.optString("server", "Deriv-Demo"),
+                                isDemo = obj.optBoolean("isDemo", true)
+                            )
+                        )
+                    }
+                }
+            }
+        } catch (_: Exception) {
+            emptyList()
         }
     }
 }

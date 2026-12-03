@@ -1,6 +1,7 @@
 package com.example.viewmodel
 
 import android.app.Application
+import android.content.Context
 import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
@@ -10,29 +11,26 @@ import com.example.data.ANALYZER_TIMEFRAMES
 import com.example.data.AccountProfileType
 import com.example.data.AccountReportSummary
 import com.example.data.AiScanUiState
+import com.example.data.ApkReleaseHelper
 import com.example.data.AppTab
+import com.example.data.CUSTOM_MT5_SERVER_OPTION
 import com.example.data.CopilotMessage
+import com.example.data.DERIV_MT5_SERVERS
 import com.example.data.DERIV_SYMBOLS
 import com.example.data.DerivAccountInfo
 import com.example.data.DerivContractMode
+import com.example.data.DerivOAuthAccount
 import com.example.data.DerivSymbolOption
 import com.example.data.DerivWebSocketClient
 import com.example.data.DerivWsEvent
-import com.example.data.EngineMode
 import com.example.data.ExecutionLogEntry
 import com.example.data.GeminiTradingRepository
+import com.example.data.LinkedDerivMt5Account
 import com.example.data.LogTone
 import com.example.data.LuminousThemeId
-import com.example.data.MT5_SYMBOLS
-import com.example.data.Mt5AccountInfo
-import com.example.data.Mt5ConnectResult
-import com.example.data.Mt5HistoryResult
-import com.example.data.Mt5TickQuote
-import com.example.data.Mt5TradeResult
 import com.example.data.OpenContract
-import com.example.data.PcMt5BridgeClient
-import com.example.data.PcMt5CredentialProfile
 import com.example.data.PreferencesRepository
+import com.example.data.SavedDerivMt5Profile
 import com.example.data.TradeSide
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -56,51 +54,54 @@ data class ScalperUiState(
     val activeTab: AppTab = AppTab.AUTO_TRADER,
     val isDarkMode: Boolean = true,
     val themeId: LuminousThemeId = LuminousThemeId.SUNSET,
+    val isCheckingApkRelease: Boolean = false,
 
-    // Dual-Engine Connection Mode & Shared Profile Switcher
-    val engineMode: EngineMode = EngineMode.DERIV_DIRECT,
+    // Deriv OAuth & WebSocket Account State
     val activeProfileType: AccountProfileType = AccountProfileType.DEMO,
-    val autoScalpOnConnect: Boolean = false,
-    val isConnecting: Boolean = false,
-    val pingMs: Int = 0,
-
-    // Mode 1: Deriv Direct (Mobile)
-    val derivAppId: String = DerivWebSocketClient.DEFAULT_APP_ID,
     val derivDemoToken: String = "",
     val derivRealToken: String = "",
+    val oauthAccounts: List<DerivOAuthAccount> = emptyList(),
     val showApiToken: Boolean = false,
+    val autoScalpOnConnect: Boolean = false,
+    val isConnecting: Boolean = false,
     val isDerivConnected: Boolean = false,
     val authorizedAccount: DerivAccountInfo? = null,
+    val pingMs: Int = 0,
+
+    // Linked Deriv MT5 Accounts (auto-detected via {"mt5_login_list": 1})
+    val linkedMt5Accounts: List<LinkedDerivMt5Account> = emptyList(),
+    val isLoadingLinkedMt5: Boolean = false,
+
+    // Add Deriv MT5 Account (Demo / Live) Form & Saved Profiles
+    val mt5FormMode: AccountProfileType = AccountProfileType.DEMO,
+    val mt5FormLoginId: String = "",
+    val mt5FormPassword: String = "",
+    val mt5FormShowPassword: Boolean = false,
+    val mt5FormSelectedServer: String = DERIV_MT5_SERVERS.first(),
+    val mt5FormCustomServer: String = "",
+    val savedMt5Profiles: List<SavedDerivMt5Profile> = emptyList(),
+    val selectedMt5ProfileId: String? = null,
+
+    // Deriv Trading Engine state
     val derivContractMode: DerivContractMode = DerivContractMode.MULTIPLIER,
+    val isEaRunning: Boolean = false,
     val selectedSymbol: DerivSymbolOption = DERIV_SYMBOLS.first(),
     val latestQuote: Double? = null,
     val stakeInput: String = "5.00",
     val multiplierInput: String = "100",
     val durationTicksInput: String = "5",
-    val openContracts: List<OpenContract> = emptyList(),
-
-    // Mode 2: PC MT5 Bridge (All Brokers)
-    val mt5DemoProfile: PcMt5CredentialProfile = PcMt5CredentialProfile(),
-    val mt5RealProfile: PcMt5CredentialProfile = PcMt5CredentialProfile(),
-    val showMt5Password: Boolean = false,
-    val isMt5Connected: Boolean = false,
-    val mt5Account: Mt5AccountInfo? = null,
-    val selectedMt5Symbol: String = MT5_SYMBOLS.first(),
-    val mt5VolumeInput: String = "0.10",
-    val mt5Tick: Mt5TickQuote? = null,
-    val isMt5OrderSubmitting: Boolean = false,
-
-    // Shared Execution & Reports State
-    val isEaRunning: Boolean = false,
     val sessionPnl: Double = 0.0,
+    val openContracts: List<OpenContract> = emptyList(),
     val executionLogs: List<ExecutionLogEntry> = listOf(
         ExecutionLogEntry(
             id = 1L,
             timestamp = "SYS",
-            message = "Dual-Engine ready. Choose Deriv Direct (Mobile) or PC MT5 Bridge (All Brokers) to connect.",
+            message = "Deriv Scalper Engine ready. Sign in with Deriv OAuth or enter your Demo/Live token to connect.",
             tone = LogTone.NEUTRAL
         )
     ),
+
+    // Trading Account Reports (Deriv profit_table)
     val accountReport: AccountReportSummary = AccountReportSummary(),
 
     // AI Chart Analyzer state
@@ -116,7 +117,7 @@ data class ScalperUiState(
         CopilotMessage(
             id = 1L,
             isUser = false,
-            text = "Welcome to AXUUSD_SCALPER! Connect via Deriv Direct (OAuth or API Token) or PC MT5 Bridge (All Brokers), view Trading Account Reports in Settings, or scan charts with Gemini AI."
+            text = "Welcome to AXUUSD_SCALPER! Sign in with Deriv to auto-detect your Deriv MT5 accounts, save Demo/Live MT5 profiles, execute Multiplier or Rise/Fall scalps, or scan charts with Gemini AI."
         )
     ),
     val isCopilotReplying: Boolean = false,
@@ -126,68 +127,40 @@ data class ScalperUiState(
     val activeDerivToken: String
         get() = if (activeProfileType == AccountProfileType.DEMO) derivDemoToken else derivRealToken
 
-    val activeMt5Profile: PcMt5CredentialProfile
-        get() = if (activeProfileType == AccountProfileType.DEMO) mt5DemoProfile else mt5RealProfile
-
-    val isActiveEngineConnected: Boolean
-        get() = when (engineMode) {
-            EngineMode.DERIV_DIRECT -> isDerivConnected
-            EngineMode.PC_MT5_BRIDGE -> isMt5Connected
-        }
+    val activeMt5Profile: SavedDerivMt5Profile?
+        get() = savedMt5Profiles.firstOrNull { it.id == selectedMt5ProfileId }
 
     val isActiveAccountDemo: Boolean
-        get() = when (engineMode) {
-            EngineMode.DERIV_DIRECT -> authorizedAccount?.isVirtual ?: (activeProfileType == AccountProfileType.DEMO)
-            EngineMode.PC_MT5_BRIDGE -> mt5Account?.isDemo ?: (activeProfileType == AccountProfileType.DEMO)
-        }
+        get() = authorizedAccount?.isVirtual ?: (activeProfileType == AccountProfileType.DEMO)
 
     val activeCurrency: String
-        get() = when (engineMode) {
-            EngineMode.DERIV_DIRECT -> authorizedAccount?.currency ?: "USD"
-            EngineMode.PC_MT5_BRIDGE -> mt5Account?.currency ?: "USD"
-        }
+        get() = authorizedAccount?.currency ?: "USD"
 
     val reportAccountBadgeText: String
-        get() = when (engineMode) {
-            EngineMode.DERIV_DIRECT -> {
-                val auth = authorizedAccount
-                when {
-                    auth != null && auth.isVirtual -> "DEMO REPORT • ${auth.loginId}"
-                    auth != null && !auth.isVirtual -> "REAL LIVE REPORT • ${auth.loginId}"
-                    activeProfileType == AccountProfileType.DEMO -> "DEMO REPORT • VRTC (OFFLINE)"
-                    else -> "REAL LIVE REPORT • CR (OFFLINE)"
-                }
-            }
-            EngineMode.PC_MT5_BRIDGE -> {
-                val mt5 = mt5Account
-                when {
-                    mt5 != null && mt5.isDemo -> "MT5 DEMO REPORT • #${mt5.login} (${mt5.server})"
-                    mt5 != null && !mt5.isDemo -> "MT5 LIVE REPORT • #${mt5.login} (${mt5.server})"
-                    activeProfileType == AccountProfileType.DEMO -> "MT5 DEMO REPORT • BRIDGE OFFLINE"
-                    else -> "MT5 LIVE REPORT • BRIDGE OFFLINE"
-                }
+        get() {
+            val auth = authorizedAccount
+            return when {
+                auth != null && auth.isVirtual -> "DEMO REPORT • ${auth.loginId}"
+                auth != null && !auth.isVirtual -> "REAL LIVE REPORT • ${auth.loginId}"
+                activeProfileType == AccountProfileType.DEMO -> "DEMO REPORT • VRTC (OFFLINE)"
+                else -> "REAL LIVE REPORT • CR (OFFLINE)"
             }
         }
 
     val headerStatusText: String
-        get() = when (engineMode) {
-            EngineMode.DERIV_DIRECT -> {
-                val auth = authorizedAccount
-                if (isDerivConnected && auth != null) {
-                    val prefix = if (auth.isVirtual) "Demo" else "Real"
+        get() {
+            val auth = authorizedAccount
+            return when {
+                isDerivConnected && auth != null -> {
+                    val prefix = if (auth.isVirtual) "Demo" else "Live"
                     "$prefix: ${auth.loginId}"
-                } else {
-                    "Offline"
                 }
-            }
-            EngineMode.PC_MT5_BRIDGE -> {
-                val mt5 = mt5Account
-                if (isMt5Connected && mt5 != null) {
+                activeMt5Profile != null -> {
+                    val mt5 = activeMt5Profile!!
                     val prefix = if (mt5.isDemo) "MT5 Demo" else "MT5 Live"
-                    "$prefix: #${mt5.login}"
-                } else {
-                    "MT5 Offline"
+                    "$prefix: ${mt5.loginId}"
                 }
+                else -> "Offline"
             }
         }
 }
@@ -197,13 +170,11 @@ class ScalperViewModel(application: Application) : AndroidViewModel(application)
     private val prefsRepo = PreferencesRepository(application.applicationContext)
     private val geminiRepo = GeminiTradingRepository()
     private val derivClient = DerivWebSocketClient(onEvent = ::handleDerivEvent)
-    private val pcMt5Client = PcMt5BridgeClient()
 
     private val _uiState = MutableStateFlow(ScalperUiState())
     val uiState: StateFlow<ScalperUiState> = _uiState.asStateFlow()
 
     private var pingJob: Job? = null
-    private var mt5TickJob: Job? = null
     private var eaJob: Job? = null
     private var toastJob: Job? = null
     private var nextId = 100L
@@ -216,12 +187,11 @@ class ScalperViewModel(application: Application) : AndroidViewModel(application)
                 it.copy(
                     isDarkMode = stored.isDarkMode,
                     themeId = stored.themeId,
-                    engineMode = stored.engineMode,
-                    derivAppId = stored.derivAppId,
                     derivDemoToken = stored.derivDemoToken,
                     derivRealToken = stored.derivRealToken,
-                    mt5DemoProfile = stored.mt5DemoProfile,
-                    mt5RealProfile = stored.mt5RealProfile
+                    oauthAccounts = stored.oauthAccounts,
+                    savedMt5Profiles = stored.savedMt5Profiles,
+                    selectedMt5ProfileId = stored.selectedMt5ProfileId
                 )
             }
         }
@@ -230,16 +200,36 @@ class ScalperViewModel(application: Application) : AndroidViewModel(application)
     override fun onCleared() {
         super.onCleared()
         pingJob?.cancel()
-        mt5TickJob?.cancel()
         eaJob?.cancel()
         derivClient.disconnect(notify = false)
+    }
+
+    // --- Top Header Android APK Download Action ---
+
+    fun downloadAndroidApk(context: Context) {
+        if (_uiState.value.isCheckingApkRelease) return
+        _uiState.update { it.copy(isCheckingApkRelease = true) }
+        viewModelScope.launch {
+            val resolvedUrl = ApkReleaseHelper.resolveApkDownloadUrl()
+            _uiState.update { it.copy(isCheckingApkRelease = false) }
+            val opened = ApkReleaseHelper.openDownloadUrl(context, resolvedUrl)
+            if (opened) {
+                val isDirectApk = resolvedUrl.endsWith(".apk", ignoreCase = true)
+                showToast(
+                    if (isDirectApk) "Downloading latest Android APK..."
+                    else "Opening latest Android APK release page..."
+                )
+            } else {
+                showToast("Could not open browser for APK download.")
+            }
+        }
     }
 
     // --- Navigation & Appearance ---
 
     fun selectTab(tab: AppTab) {
         _uiState.update { it.copy(activeTab = tab) }
-        if (tab == AppTab.SETTINGS && _uiState.value.isActiveEngineConnected) {
+        if (tab == AppTab.SETTINGS && _uiState.value.isDerivConnected) {
             refreshAccountReport()
         }
     }
@@ -270,96 +260,75 @@ class ScalperViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    // --- Dual-Engine Mode & Profile Switching ---
+    // --- Deriv OAuth Callback & Account Switching ---
 
-    fun selectEngineMode(mode: EngineMode) {
-        if (_uiState.value.engineMode == mode) return
+    fun handleOAuthCallbackUri(uri: Uri?) {
+        val parsedAccounts = DerivWebSocketClient.parseOAuthCallbackUri(uri)
+        if (parsedAccounts.isEmpty()) return
 
-        // Cleanly disconnect whichever engine is currently running
-        if (_uiState.value.isDerivConnected || _uiState.value.isConnecting) {
-            disconnectDeriv(silent = true)
+        val demoAcct = parsedAccounts.firstOrNull { it.isDemo }
+        val realAcct = parsedAccounts.firstOrNull { !it.isDemo }
+        val primary = demoAcct ?: realAcct ?: parsedAccounts.first()
+
+        _uiState.update { state ->
+            state.copy(
+                oauthAccounts = parsedAccounts,
+                derivDemoToken = demoAcct?.token ?: state.derivDemoToken,
+                derivRealToken = realAcct?.token ?: state.derivRealToken,
+                activeProfileType = if (primary.isDemo) AccountProfileType.DEMO else AccountProfileType.REAL
+            )
         }
-        if (_uiState.value.isMt5Connected) {
-            disconnectPcMt5(silent = true)
-        }
 
-        _uiState.update {
-            it.copy(
-                engineMode = mode,
-                isConnecting = false,
-                pingMs = 0,
+        viewModelScope.launch { prefsRepo.saveOAuthAccounts(parsedAccounts) }
+        appendLog(
+            "Deriv OAuth received ${parsedAccounts.size} account(s). Authorizing ${primary.acct}...",
+            LogTone.SUCCESS
+        )
+        showToast("Deriv OAuth signed in (${parsedAccounts.size} account(s) saved)")
+        connectDerivWithToken(primary.token)
+    }
+
+    fun selectOAuthAccount(account: DerivOAuthAccount) {
+        val type = if (account.isDemo) AccountProfileType.DEMO else AccountProfileType.REAL
+        _uiState.update { state ->
+            state.copy(
+                activeProfileType = type,
+                derivDemoToken = if (account.isDemo) account.token else state.derivDemoToken,
+                derivRealToken = if (!account.isDemo) account.token else state.derivRealToken,
+                openContracts = emptyList(),
                 sessionPnl = 0.0,
                 accountReport = AccountReportSummary()
             )
         }
-        viewModelScope.launch { prefsRepo.setEngineMode(mode) }
-        appendLog("Switched engine to ${mode.fullLabel}.", LogTone.NEUTRAL)
-        showToast("Mode: ${mode.fullLabel}")
+        viewModelScope.launch { prefsRepo.saveDerivToken(type, account.token) }
+        appendLog("Switching Deriv account to ${account.acct} (${type.label})...", LogTone.WARNING)
+        connectDerivWithToken(account.token)
     }
 
     fun switchProfile(type: AccountProfileType) {
         if (_uiState.value.activeProfileType == type) return
 
-        when (_uiState.value.engineMode) {
-            EngineMode.DERIV_DIRECT -> {
-                val wasConnected = _uiState.value.isDerivConnected || _uiState.value.isConnecting
-                if (wasConnected) disconnectDeriv(silent = true)
-
-                _uiState.update {
-                    it.copy(
-                        activeProfileType = type,
-                        authorizedAccount = null,
-                        openContracts = emptyList(),
-                        sessionPnl = 0.0,
-                        accountReport = AccountReportSummary()
-                    )
-                }
-
-                val tokenForType = _uiState.value.activeDerivToken.trim()
-                if (tokenForType.isNotEmpty()) {
-                    showToast("Switched to ${type.label} — authorizing Deriv WebSocket...")
-                    connectDeriv()
-                } else {
-                    showToast("Switched to ${type.label} — enter your Deriv API token")
-                }
-            }
-
-            EngineMode.PC_MT5_BRIDGE -> {
-                val wasConnected = _uiState.value.isMt5Connected || _uiState.value.isConnecting
-                if (wasConnected) disconnectPcMt5(silent = true)
-
-                _uiState.update {
-                    it.copy(
-                        activeProfileType = type,
-                        mt5Account = null,
-                        mt5Tick = null,
-                        sessionPnl = 0.0,
-                        accountReport = AccountReportSummary()
-                    )
-                }
-
-                val urlForType = _uiState.value.activeMt5Profile.bridgeUrl.trim()
-                if (urlForType.isNotEmpty()) {
-                    showToast("Switched to MT5 ${type.label} — connecting PC Bridge...")
-                    connectPcMt5()
-                } else {
-                    showToast("Switched to MT5 ${type.label} — enter your Bridge HTTPS URL")
-                }
-            }
+        val wasConnected = _uiState.value.isDerivConnected || _uiState.value.isConnecting
+        if (wasConnected) {
+            disconnectDeriv(silent = true)
         }
-    }
 
-    fun setAutoScalpOnConnect(enabled: Boolean) {
-        _uiState.update { it.copy(autoScalpOnConnect = enabled) }
-    }
+        _uiState.update {
+            it.copy(
+                activeProfileType = type,
+                authorizedAccount = null,
+                openContracts = emptyList(),
+                sessionPnl = 0.0,
+                accountReport = AccountReportSummary()
+            )
+        }
 
-    // --- Mode 1: Deriv Direct (Mobile) ---
-
-    fun updateDerivAppId(appId: String) {
-        val cleaned = appId.filter { it.isDigit() }.take(10)
-        _uiState.update { it.copy(derivAppId = cleaned) }
-        viewModelScope.launch {
-            prefsRepo.setDerivAppId(cleaned.ifBlank { DerivWebSocketClient.DEFAULT_APP_ID })
+        val tokenForType = _uiState.value.activeDerivToken.trim()
+        if (tokenForType.isNotEmpty()) {
+            showToast("Switched to ${type.label} — authorizing Deriv...")
+            connectDerivWithToken(tokenForType)
+        } else {
+            showToast("Switched to ${type.label} — sign in with Deriv or enter token")
         }
     }
 
@@ -378,41 +347,38 @@ class ScalperViewModel(application: Application) : AndroidViewModel(application)
         _uiState.update { it.copy(showApiToken = !it.showApiToken) }
     }
 
-    fun selectDerivContractMode(mode: DerivContractMode) {
-        _uiState.update { it.copy(derivContractMode = mode) }
-    }
-
-    fun updateMultiplier(value: String) {
-        _uiState.update { it.copy(multiplierInput = value.filter { ch -> ch.isDigit() }.take(4)) }
+    fun setAutoScalpOnConnect(enabled: Boolean) {
+        _uiState.update { it.copy(autoScalpOnConnect = enabled) }
     }
 
     fun toggleDerivConnection() {
         if (_uiState.value.isDerivConnected || _uiState.value.isConnecting) {
             disconnectDeriv(silent = false)
         } else {
-            connectDeriv()
+            val token = _uiState.value.activeDerivToken.trim()
+            if (token.isEmpty()) {
+                showToast("Tap Sign in with Deriv or enter your ${_uiState.value.activeProfileType.label} API token")
+                return
+            }
+            connectDerivWithToken(token)
         }
     }
 
-    private fun connectDeriv() {
-        val state = _uiState.value
-        val token = state.activeDerivToken.trim()
-        val appId = state.derivAppId.trim().ifBlank { DerivWebSocketClient.DEFAULT_APP_ID }
-        if (token.isEmpty()) {
-            showToast("Enter your ${state.activeProfileType.label} Deriv API token")
-            return
-        }
+    private fun connectDerivWithToken(token: String) {
+        val clean = token.trim()
+        if (clean.isEmpty()) return
         appendLog(
-            "Connecting to Deriv WS (app_id=$appId, ${state.activeProfileType.label})...",
+            "Authorizing Deriv WebSocket (${_uiState.value.activeProfileType.label})...",
             LogTone.WARNING
         )
         _uiState.update {
             it.copy(
                 isConnecting = true,
+                isLoadingLinkedMt5 = true,
                 accountReport = it.accountReport.copy(isLoading = true, errorMessage = null)
             )
         }
-        derivClient.connect(apiToken = token, appId = appId)
+        derivClient.connect(clean)
     }
 
     private fun disconnectDeriv(silent: Boolean) {
@@ -424,16 +390,159 @@ class ScalperViewModel(application: Application) : AndroidViewModel(application)
                 isConnecting = false,
                 isDerivConnected = false,
                 authorizedAccount = null,
+                isLoadingLinkedMt5 = false,
                 latestQuote = null,
                 pingMs = 0,
                 accountReport = it.accountReport.copy(isLoading = false)
             )
         }
         if (!silent) {
-            appendLog("Disconnected from Deriv Direct WebSocket.", LogTone.WARNING)
-            showToast("Deriv WebSocket Disconnected")
+            appendLog("Disconnected from Deriv WebSocket.", LogTone.WARNING)
+            showToast("Deriv Disconnected")
         }
     }
+
+    // --- Add Deriv MT5 Account (Demo / Live) Form & Saved Profiles ---
+
+    fun setMt5FormMode(mode: AccountProfileType) {
+        val defaultServer = if (mode == AccountProfileType.DEMO) "Deriv-Demo" else "Deriv-Server"
+        _uiState.update {
+            it.copy(
+                mt5FormMode = mode,
+                mt5FormSelectedServer = if (it.mt5FormSelectedServer == CUSTOM_MT5_SERVER_OPTION) {
+                    CUSTOM_MT5_SERVER_OPTION
+                } else {
+                    defaultServer
+                }
+            )
+        }
+    }
+
+    fun updateMt5FormLoginId(value: String) {
+        _uiState.update { it.copy(mt5FormLoginId = value.trim()) }
+    }
+
+    fun updateMt5FormPassword(value: String) {
+        _uiState.update { it.copy(mt5FormPassword = value) }
+    }
+
+    fun toggleMt5FormPasswordVisibility() {
+        _uiState.update { it.copy(mt5FormShowPassword = !it.mt5FormShowPassword) }
+    }
+
+    fun selectMt5FormServer(server: String) {
+        _uiState.update { it.copy(mt5FormSelectedServer = server) }
+    }
+
+    fun updateMt5FormCustomServer(server: String) {
+        _uiState.update { it.copy(mt5FormCustomServer = server) }
+    }
+
+    fun saveDerivMt5Profile() {
+        val state = _uiState.value
+        val loginId = state.mt5FormLoginId.trim()
+        val password = state.mt5FormPassword
+        val resolvedServer = if (state.mt5FormSelectedServer == CUSTOM_MT5_SERVER_OPTION) {
+            state.mt5FormCustomServer.trim()
+        } else {
+            state.mt5FormSelectedServer
+        }
+
+        if (loginId.isEmpty()) {
+            showToast("Enter your Deriv MT5 Login ID (e.g. 12345678)")
+            return
+        }
+        if (password.isEmpty()) {
+            showToast("Enter your Deriv MT5 Trading Password")
+            return
+        }
+        if (resolvedServer.isEmpty()) {
+            showToast("Enter a custom Deriv MT5 Server name")
+            return
+        }
+
+        val isDemo = state.mt5FormMode == AccountProfileType.DEMO
+        val existingId = state.savedMt5Profiles
+            .firstOrNull { it.loginId == loginId && it.server.equals(resolvedServer, ignoreCase = true) }
+            ?.id
+        val newProfile = SavedDerivMt5Profile(
+            id = existingId ?: "mt5_${System.currentTimeMillis()}",
+            loginId = loginId,
+            password = password,
+            server = resolvedServer,
+            isDemo = isDemo
+        )
+        val updatedList = listOf(newProfile) + state.savedMt5Profiles.filterNot { it.id == newProfile.id }
+
+        _uiState.update {
+            it.copy(
+                savedMt5Profiles = updatedList,
+                selectedMt5ProfileId = newProfile.id,
+                mt5FormLoginId = "",
+                mt5FormPassword = "",
+                mt5FormShowPassword = false,
+                mt5FormCustomServer = ""
+            )
+        }
+        viewModelScope.launch { prefsRepo.saveMt5Profiles(updatedList, newProfile.id) }
+
+        val badge = if (isDemo) "DEMO" else "LIVE"
+        appendLog("Saved Deriv MT5 [$badge] #$loginId @ $resolvedServer", LogTone.SUCCESS)
+        showToast("Saved Deriv MT5 $badge #$loginId")
+    }
+
+    fun selectSavedMt5Profile(profile: SavedDerivMt5Profile) {
+        _uiState.update { it.copy(selectedMt5ProfileId = profile.id) }
+        viewModelScope.launch { prefsRepo.setSelectedMt5ProfileId(profile.id) }
+
+        val targetType = if (profile.isDemo) AccountProfileType.DEMO else AccountProfileType.REAL
+        val badge = if (profile.isDemo) "DEMO" else "LIVE"
+        appendLog("Selected Deriv MT5 [$badge] #${profile.loginId} (${profile.server})", LogTone.SUCCESS)
+        showToast("Active MT5: #${profile.loginId} ($badge • ${profile.server})")
+
+        if (_uiState.value.activeProfileType != targetType) {
+            switchProfile(targetType)
+        }
+    }
+
+    fun deleteSavedMt5Profile(profileId: String) {
+        val state = _uiState.value
+        val updated = state.savedMt5Profiles.filterNot { it.id == profileId }
+        val nextSelected = if (state.selectedMt5ProfileId == profileId) {
+            updated.firstOrNull()?.id
+        } else {
+            state.selectedMt5ProfileId
+        }
+        _uiState.update {
+            it.copy(savedMt5Profiles = updated, selectedMt5ProfileId = nextSelected)
+        }
+        viewModelScope.launch { prefsRepo.saveMt5Profiles(updated, nextSelected) }
+        showToast("Removed saved Deriv MT5 profile")
+    }
+
+    fun refreshLinkedMt5Accounts() {
+        if (!_uiState.value.isDerivConnected) {
+            showToast("Sign in with Deriv first to sync linked MT5 accounts")
+            return
+        }
+        _uiState.update { it.copy(isLoadingLinkedMt5 = true) }
+        derivClient.fetchMt5LoginList()
+    }
+
+    // --- Trading Account Reports (Deriv profit_table) ---
+
+    fun refreshAccountReport() {
+        if (!_uiState.value.isDerivConnected) {
+            showToast("Authorize your Deriv account to load Trading Account Reports")
+            return
+        }
+        _uiState.update {
+            it.copy(accountReport = it.accountReport.copy(isLoading = true, errorMessage = null))
+        }
+        derivClient.fetchProfitTable()
+    }
+
+    // --- Deriv WebSocket Event Handler ---
 
     private fun handleDerivEvent(event: DerivWsEvent) {
         viewModelScope.launch {
@@ -454,24 +563,40 @@ class ScalperViewModel(application: Application) : AndroidViewModel(application)
                             isDerivConnected = true,
                             activeProfileType = detectedType,
                             authorizedAccount = event.account,
+                            isLoadingLinkedMt5 = true,
                             accountReport = it.accountReport.copy(isLoading = true, errorMessage = null)
                         )
                     }
-                    val accountLabel = if (event.account.isVirtual) "DEMO" else "REAL LIVE"
+                    val accountLabel = if (event.account.isVirtual) "DEMO" else "LIVE"
                     appendLog(
-                        "Authorized $accountLabel ${event.account.loginId} (${event.account.currency} ${String.format(Locale.US, "%.2f", event.account.balance)})",
+                        "Authorized Deriv $accountLabel ${event.account.loginId} (${event.account.currency} ${String.format(Locale.US, "%.2f", event.account.balance)})",
                         LogTone.SUCCESS
                     )
                     showToast("Authorized ${event.account.loginId} ($accountLabel)")
 
+                    // Subscribe to balance, ticks, linked MT5 accounts (mt5_login_list), and profit_table
                     derivClient.subscribeBalance()
                     derivClient.subscribeTicks(_uiState.value.selectedSymbol.code)
+                    derivClient.fetchMt5LoginList()
                     derivClient.fetchProfitTable()
                     startPingLoop()
 
                     if (_uiState.value.autoScalpOnConnect && !_uiState.value.isEaRunning) {
                         startScalpingEa()
                     }
+                }
+
+                is DerivWsEvent.Mt5LoginListReceived -> {
+                    _uiState.update {
+                        it.copy(
+                            linkedMt5Accounts = event.accounts,
+                            isLoadingLinkedMt5 = false
+                        )
+                    }
+                    appendLog(
+                        "Auto-detected ${event.accounts.size} linked Deriv MT5 account(s).",
+                        LogTone.SUCCESS
+                    )
                 }
 
                 is DerivWsEvent.BalanceUpdated -> {
@@ -551,18 +676,19 @@ class ScalperViewModel(application: Application) : AndroidViewModel(application)
                         )
                     }
                     appendLog(
-                        "Loaded ${event.trades.size} Deriv closed contracts into Reports.",
+                        "Loaded ${event.trades.size} closed Deriv contracts into Trading Account Reports.",
                         LogTone.NEUTRAL
                     )
                 }
 
                 is DerivWsEvent.ApiError -> {
                     appendLog("Deriv [${event.msgType}]: ${event.message}", LogTone.ERROR)
-                    showToast(event.message)
                     if (event.msgType == "authorize") {
+                        showToast(event.message)
                         disconnectDeriv(silent = true)
-                    }
-                    if (event.msgType == "profit_table") {
+                    } else if (event.msgType == "mt5_login_list") {
+                        _uiState.update { it.copy(isLoadingLinkedMt5 = false) }
+                    } else if (event.msgType == "profit_table") {
                         _uiState.update {
                             it.copy(
                                 accountReport = it.accountReport.copy(
@@ -571,6 +697,8 @@ class ScalperViewModel(application: Application) : AndroidViewModel(application)
                                 )
                             )
                         }
+                    } else {
+                        showToast(event.message)
                     }
                 }
 
@@ -583,6 +711,7 @@ class ScalperViewModel(application: Application) : AndroidViewModel(application)
                             isConnecting = false,
                             isDerivConnected = false,
                             authorizedAccount = null,
+                            isLoadingLinkedMt5 = false,
                             latestQuote = null,
                             pingMs = 0,
                             accountReport = it.accountReport.copy(isLoading = false)
@@ -606,243 +735,11 @@ class ScalperViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    // --- Mode 2: PC MT5 Bridge (All Brokers) ---
+    // --- Deriv Scalping EA & Order Execution ---
 
-    fun updateMt5BridgeUrl(url: String) = updateActiveMt5Profile { it.copy(bridgeUrl = url) }
-    fun updateMt5Server(server: String) = updateActiveMt5Profile { it.copy(server = server) }
-    fun updateMt5LoginId(loginId: String) = updateActiveMt5Profile { it.copy(loginId = loginId) }
-    fun updateMt5Password(password: String) = updateActiveMt5Profile { it.copy(password = password) }
-
-    fun toggleMt5PasswordVisibility() {
-        _uiState.update { it.copy(showMt5Password = !it.showMt5Password) }
+    fun selectDerivContractMode(mode: DerivContractMode) {
+        _uiState.update { it.copy(derivContractMode = mode) }
     }
-
-    private fun updateActiveMt5Profile(transform: (PcMt5CredentialProfile) -> PcMt5CredentialProfile) {
-        val type = _uiState.value.activeProfileType
-        val updated = transform(_uiState.value.activeMt5Profile)
-        _uiState.update { state ->
-            when (type) {
-                AccountProfileType.DEMO -> state.copy(mt5DemoProfile = updated)
-                AccountProfileType.REAL -> state.copy(mt5RealProfile = updated)
-            }
-        }
-        viewModelScope.launch { prefsRepo.saveMt5Profile(type, updated) }
-    }
-
-    fun selectMt5Symbol(symbol: String) {
-        _uiState.update { it.copy(selectedMt5Symbol = symbol, mt5Tick = null) }
-        if (_uiState.value.isMt5Connected) {
-            viewModelScope.launch {
-                val quote = pcMt5Client.fetchTick(_uiState.value.activeMt5Profile.bridgeUrl, symbol)
-                if (quote != null) {
-                    _uiState.update { it.copy(mt5Tick = quote) }
-                }
-            }
-        }
-    }
-
-    fun updateMt5Volume(volume: String) {
-        _uiState.update { it.copy(mt5VolumeInput = volume) }
-    }
-
-    fun togglePcMt5Connection() {
-        if (_uiState.value.isMt5Connected || _uiState.value.isConnecting) {
-            disconnectPcMt5(silent = false)
-        } else {
-            connectPcMt5()
-        }
-    }
-
-    private fun connectPcMt5() {
-        val state = _uiState.value
-        val profile = state.activeMt5Profile
-        if (profile.bridgeUrl.trim().isEmpty()) {
-            showToast("Enter your PC MT5 Bridge HTTPS URL (e.g. https://xxxx.trycloudflare.com)")
-            return
-        }
-
-        _uiState.update {
-            it.copy(
-                isConnecting = true,
-                accountReport = it.accountReport.copy(isLoading = true, errorMessage = null)
-            )
-        }
-        appendLog(
-            "POST /connect -> ${profile.bridgeUrl.trim()} (${state.activeProfileType.label})...",
-            LogTone.WARNING
-        )
-
-        viewModelScope.launch {
-            val result = pcMt5Client.connect(
-                rawBridgeUrl = profile.bridgeUrl,
-                login = profile.loginId,
-                password = profile.password,
-                server = profile.server,
-                fallbackIsDemo = state.activeProfileType == AccountProfileType.DEMO
-            )
-            when (result) {
-                is Mt5ConnectResult.Success -> {
-                    val acct = result.account
-                    _uiState.update {
-                        it.copy(
-                            isConnecting = false,
-                            isMt5Connected = true,
-                            mt5Account = acct,
-                            pingMs = result.latencyMs
-                        )
-                    }
-                    val badge = if (acct.isDemo) "DEMO" else "LIVE"
-                    appendLog(
-                        "MT5 Connected [$badge] #${acct.login} @ ${acct.server} • Bal ${acct.currency} ${String.format(Locale.US, "%.2f", acct.balance)} | Eq ${String.format(Locale.US, "%.2f", acct.equity)}",
-                        LogTone.SUCCESS
-                    )
-                    showToast("MT5 Bridge Connected (#${acct.login} • $badge)")
-
-                    startMt5TickPolling()
-                    fetchMt5HistoryInternal()
-
-                    if (_uiState.value.autoScalpOnConnect && !_uiState.value.isEaRunning) {
-                        startScalpingEa()
-                    }
-                }
-
-                is Mt5ConnectResult.Error -> {
-                    _uiState.update {
-                        it.copy(
-                            isConnecting = false,
-                            isMt5Connected = false,
-                            mt5Account = null,
-                            accountReport = it.accountReport.copy(isLoading = false, errorMessage = result.message)
-                        )
-                    }
-                    appendLog("PC MT5 Bridge Error: ${result.message}", LogTone.ERROR)
-                    showToast(result.message)
-                }
-            }
-        }
-    }
-
-    private fun disconnectPcMt5(silent: Boolean) {
-        mt5TickJob?.cancel()
-        stopScalpingEa(silent = true)
-        _uiState.update {
-            it.copy(
-                isConnecting = false,
-                isMt5Connected = false,
-                mt5Account = null,
-                mt5Tick = null,
-                pingMs = 0,
-                accountReport = it.accountReport.copy(isLoading = false)
-            )
-        }
-        if (!silent) {
-            appendLog("Disconnected from PC MT5 Bridge.", LogTone.WARNING)
-            showToast("PC MT5 Bridge Disconnected")
-        }
-    }
-
-    /**
-     * Polls GET ${bridgeUrl}/tick/${symbol} every 1 second while PC MT5 Bridge is connected.
-     */
-    private fun startMt5TickPolling() {
-        mt5TickJob?.cancel()
-        mt5TickJob = viewModelScope.launch {
-            while (isActive && _uiState.value.isMt5Connected && _uiState.value.engineMode == EngineMode.PC_MT5_BRIDGE) {
-                val url = _uiState.value.activeMt5Profile.bridgeUrl
-                val symbol = _uiState.value.selectedMt5Symbol
-                val quote = pcMt5Client.fetchTick(url, symbol)
-                if (quote != null && _uiState.value.isMt5Connected) {
-                    _uiState.update { it.copy(mt5Tick = quote) }
-                }
-                delay(1000L)
-            }
-        }
-    }
-
-    private fun fetchMt5HistoryInternal() {
-        val state = _uiState.value
-        val url = state.activeMt5Profile.bridgeUrl
-        val currency = state.mt5Account?.currency ?: "USD"
-        if (!state.isMt5Connected || url.isBlank()) return
-
-        _uiState.update {
-            it.copy(accountReport = it.accountReport.copy(isLoading = true, errorMessage = null))
-        }
-
-        viewModelScope.launch {
-            when (val res = pcMt5Client.fetchHistory(url, currency)) {
-                is Mt5HistoryResult.Success -> {
-                    _uiState.update {
-                        it.copy(
-                            accountReport = AccountReportSummary(
-                                isLoading = false,
-                                errorMessage = null,
-                                trades = res.trades
-                            )
-                        )
-                    }
-                    appendLog("Loaded ${res.trades.size} MT5 closed deals from /history.", LogTone.NEUTRAL)
-                }
-
-                is Mt5HistoryResult.Error -> {
-                    _uiState.update {
-                        it.copy(
-                            accountReport = it.accountReport.copy(
-                                isLoading = false,
-                                errorMessage = res.message
-                            )
-                        )
-                    }
-                    appendLog("MT5 /history error: ${res.message}", LogTone.WARNING)
-                }
-            }
-        }
-    }
-
-    private fun refreshMt5AccountSnapshot() {
-        val state = _uiState.value
-        if (!state.isMt5Connected) return
-        val profile = state.activeMt5Profile
-        viewModelScope.launch {
-            val res = pcMt5Client.connect(
-                rawBridgeUrl = profile.bridgeUrl,
-                login = profile.loginId,
-                password = profile.password,
-                server = profile.server,
-                fallbackIsDemo = state.activeProfileType == AccountProfileType.DEMO
-            )
-            if (res is Mt5ConnectResult.Success) {
-                _uiState.update { it.copy(mt5Account = res.account, pingMs = res.latencyMs) }
-            }
-        }
-    }
-
-    // --- Trading Account Reports (Dual-Engine) ---
-
-    fun refreshAccountReport() {
-        when (_uiState.value.engineMode) {
-            EngineMode.DERIV_DIRECT -> {
-                if (!_uiState.value.isDerivConnected) {
-                    showToast("Connect your Deriv account to load Trading Account Reports")
-                    return
-                }
-                _uiState.update {
-                    it.copy(accountReport = it.accountReport.copy(isLoading = true, errorMessage = null))
-                }
-                derivClient.fetchProfitTable()
-            }
-
-            EngineMode.PC_MT5_BRIDGE -> {
-                if (!_uiState.value.isMt5Connected) {
-                    showToast("Connect your PC MT5 Bridge to load MT5 History Reports")
-                    return
-                }
-                fetchMt5HistoryInternal()
-            }
-        }
-    }
-
-    // --- Scalping EA & Order Execution (Both Engines) ---
 
     fun selectSymbol(symbol: DerivSymbolOption) {
         _uiState.update { it.copy(selectedSymbol = symbol, latestQuote = null) }
@@ -853,6 +750,10 @@ class ScalperViewModel(application: Application) : AndroidViewModel(application)
 
     fun updateStake(value: String) {
         _uiState.update { it.copy(stakeInput = value) }
+    }
+
+    fun updateMultiplier(value: String) {
+        _uiState.update { it.copy(multiplierInput = value.filter { ch -> ch.isDigit() }.take(4)) }
     }
 
     fun updateDurationTicks(value: String) {
@@ -869,44 +770,22 @@ class ScalperViewModel(application: Application) : AndroidViewModel(application)
 
     private fun startScalpingEa() {
         val state = _uiState.value
-        if (!state.isActiveEngineConnected) {
-            showToast(
-                if (state.engineMode == EngineMode.DERIV_DIRECT) {
-                    "Connect your Deriv Direct account first"
-                } else {
-                    "Connect your PC MT5 Bridge first"
-                }
-            )
+        if (!state.isDerivConnected) {
+            showToast("Sign in with Deriv or connect your API token first")
             return
         }
-
         _uiState.update { it.copy(isEaRunning = true) }
-        val activeSymbol = if (state.engineMode == EngineMode.DERIV_DIRECT) {
-            state.selectedSymbol.displayName
-        } else {
-            state.selectedMt5Symbol
-        }
-        appendLog("AXUUSD Auto EA active on $activeSymbol (${state.engineMode.shortLabel})", LogTone.SUCCESS)
-        showToast("Auto Scalping EA Running")
+        appendLog("AXUUSD Deriv Auto EA active on ${state.selectedSymbol.displayName}", LogTone.SUCCESS)
+        showToast("Deriv Auto Scalper Running")
 
         placeManualOrder(if (Random.nextBoolean()) TradeSide.BUY else TradeSide.SELL)
         eaJob?.cancel()
         eaJob = viewModelScope.launch {
-            while (isActive && _uiState.value.isEaRunning && _uiState.value.isActiveEngineConnected) {
+            while (isActive && _uiState.value.isEaRunning && _uiState.value.isDerivConnected) {
                 delay(7000L)
-                val current = _uiState.value
-                val side = if (Random.nextBoolean()) TradeSide.BUY else TradeSide.SELL
-                when (current.engineMode) {
-                    EngineMode.DERIV_DIRECT -> {
-                        if (current.openContracts.size < 2) {
-                            placeManualOrder(side)
-                        }
-                    }
-                    EngineMode.PC_MT5_BRIDGE -> {
-                        if (!current.isMt5OrderSubmitting) {
-                            placeManualOrder(side)
-                        }
-                    }
+                if (_uiState.value.openContracts.size < 2) {
+                    val side = if (Random.nextBoolean()) TradeSide.BUY else TradeSide.SELL
+                    placeManualOrder(side)
                 }
             }
         }
@@ -917,23 +796,16 @@ class ScalperViewModel(application: Application) : AndroidViewModel(application)
         if (_uiState.value.isEaRunning) {
             _uiState.update { it.copy(isEaRunning = false) }
             if (!silent) {
-                appendLog("Auto Scalping EA paused.", LogTone.NEUTRAL)
+                appendLog("Deriv Auto Scalper paused.", LogTone.NEUTRAL)
             }
         }
     }
 
     fun placeManualOrder(side: TradeSide) {
-        when (_uiState.value.engineMode) {
-            EngineMode.DERIV_DIRECT -> placeDerivOrder(side)
-            EngineMode.PC_MT5_BRIDGE -> placeMt5Order(side)
-        }
-    }
-
-    private fun placeDerivOrder(side: TradeSide) {
         val state = _uiState.value
         val account = state.authorizedAccount
         if (!state.isDerivConnected || account == null) {
-            showToast("Connect your Deriv Direct account first")
+            showToast("Sign in with Deriv or connect your token first")
             return
         }
         val stake = state.stakeInput.toDoubleOrNull()?.coerceIn(0.35, 50_000.0) ?: 5.0
@@ -966,52 +838,6 @@ class ScalperViewModel(application: Application) : AndroidViewModel(application)
                     "Sending ${side.displayLabel} (${side.derivRiseFallType} ${ticks}t) ${state.selectedSymbol.code} • ${account.currency} ${String.format(Locale.US, "%.2f", stake)}...",
                     LogTone.NEUTRAL
                 )
-            }
-        }
-    }
-
-    private fun placeMt5Order(side: TradeSide) {
-        val state = _uiState.value
-        if (!state.isMt5Connected) {
-            showToast("Connect your PC MT5 Bridge first")
-            return
-        }
-        val bridgeUrl = state.activeMt5Profile.bridgeUrl
-        val symbol = state.selectedMt5Symbol
-        val volume = state.mt5VolumeInput.toDoubleOrNull()?.coerceIn(0.01, 100.0) ?: 0.10
-
-        _uiState.update { it.copy(isMt5OrderSubmitting = true) }
-        appendLog(
-            "POST /trade -> ${side.displayLabel} $volume $symbol via PC MT5 Bridge...",
-            LogTone.NEUTRAL
-        )
-
-        viewModelScope.launch {
-            val result = pcMt5Client.placeTrade(
-                rawBridgeUrl = bridgeUrl,
-                symbol = symbol,
-                side = side,
-                volume = volume
-            )
-            _uiState.update { it.copy(isMt5OrderSubmitting = false) }
-            when (result) {
-                is Mt5TradeResult.Success -> {
-                    val priceSuffix = if (result.fillPrice > 0.0) {
-                        " @ ${String.format(Locale.US, "%.2f", result.fillPrice)}"
-                    } else ""
-                    appendLog(
-                        "MT5 Filled #${result.ticket} ${result.side.displayLabel} ${result.volume} ${result.symbol}$priceSuffix",
-                        if (side == TradeSide.BUY) LogTone.SUCCESS else LogTone.WARNING
-                    )
-                    showToast(result.message)
-                    refreshMt5AccountSnapshot()
-                    fetchMt5HistoryInternal()
-                }
-
-                is Mt5TradeResult.Error -> {
-                    appendLog("MT5 Trade Rejected: ${result.message}", LogTone.ERROR)
-                    showToast(result.message)
-                }
             }
         }
     }

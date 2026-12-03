@@ -20,6 +20,8 @@ android {
     versionName = "1.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    val derivAppId = (System.getenv("DERIV_APP_ID") ?: "1089").trim().ifEmpty { "1089" }
+    buildConfigField("String", "DERIV_APP_ID", "\"$derivAppId\"")
   }
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,

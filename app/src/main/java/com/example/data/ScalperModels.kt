@@ -2,19 +2,9 @@ package com.example.data
 
 enum class AppTab(val route: String, val label: String) {
     HOME("home", "Home"),
-    AUTO_TRADER("auto_trader", "Auto EA"),
+    AUTO_TRADER("auto_trader", "Deriv EA"),
     AI_SCAN("ai_scan", "AI Scan"),
     SETTINGS("settings", "Settings")
-}
-
-enum class EngineMode(val key: String, val shortLabel: String, val fullLabel: String) {
-    DERIV_DIRECT("deriv_direct", "1. Deriv Direct", "1. Deriv Direct (Mobile)"),
-    PC_MT5_BRIDGE("pc_mt5_bridge", "2. PC MT5 Bridge", "2. PC MT5 Bridge (All Brokers)");
-
-    companion object {
-        fun fromKey(key: String?): EngineMode =
-            entries.firstOrNull { it.key == key } ?: DERIV_DIRECT
-    }
 }
 
 enum class LuminousThemeId(val key: String, val displayName: String) {
@@ -32,7 +22,7 @@ enum class LuminousThemeId(val key: String, val displayName: String) {
 
 enum class AccountProfileType(val key: String, val label: String, val shortLabel: String) {
     DEMO("Demo", "DEMO", "Demo"),
-    REAL("Real", "REAL LIVE", "Real Live")
+    REAL("Real", "LIVE", "Live")
 }
 
 enum class DerivContractMode(val label: String) {
@@ -56,14 +46,13 @@ val DERIV_SYMBOLS: List<DerivSymbolOption> = listOf(
     DerivSymbolOption("cryBTCUSD", "BTC/USD", 2)
 )
 
-val MT5_SYMBOLS: List<String> = listOf(
-    "XAUUSD",
-    "EURUSD",
-    "GBPUSD",
-    "US30",
-    "NAS100",
-    "BTCUSD",
-    "Volatility 75 Index"
+const val CUSTOM_MT5_SERVER_OPTION = "Custom Server"
+
+val DERIV_MT5_SERVERS: List<String> = listOf(
+    "Deriv-Demo",
+    "Deriv-Server",
+    "Deriv-Server-02",
+    CUSTOM_MT5_SERVER_OPTION
 )
 
 val ANALYZER_PAIRS: List<String> = listOf(
@@ -72,9 +61,7 @@ val ANALYZER_PAIRS: List<String> = listOf(
     "Volatility 100 Index (Deriv)",
     "EURUSD",
     "GBPUSD",
-    "BTCUSD",
-    "US30",
-    "NAS100"
+    "BTCUSD"
 )
 
 val ANALYZER_TIMEFRAMES: List<String> = listOf("1M", "5M", "15M", "1H", "4H")
@@ -96,26 +83,40 @@ data class DerivAccountInfo(
     val email: String = ""
 )
 
-data class PcMt5CredentialProfile(
-    val bridgeUrl: String = "",
-    val server: String = "",
-    val loginId: String = "",
-    val password: String = ""
-)
-
-data class Mt5AccountInfo(
-    val login: String,
-    val server: String,
-    val balance: Double,
-    val equity: Double,
+/**
+ * Saved Deriv OAuth account parsed from callback query parameters (acct1, token1, cur1, ...).
+ */
+data class DerivOAuthAccount(
+    val acct: String,
+    val token: String,
     val currency: String,
     val isDemo: Boolean
 )
 
-data class Mt5TickQuote(
-    val symbol: String,
-    val bid: Double,
-    val ask: Double
+/**
+ * Saved Deriv MT5 account credentials entered by the user (Demo or Live).
+ * Password is always masked in the UI.
+ */
+data class SavedDerivMt5Profile(
+    val id: String,
+    val loginId: String,
+    val password: String,
+    val server: String,
+    val isDemo: Boolean
+)
+
+/**
+ * Deriv MT5 account auto-detected via {"mt5_login_list": 1} over Deriv WebSocket.
+ */
+data class LinkedDerivMt5Account(
+    val login: String,
+    val displayBalance: String,
+    val balance: Double,
+    val currency: String,
+    val isDemo: Boolean,
+    val server: String,
+    val marketType: String,
+    val leverage: Int
 )
 
 data class OpenContract(

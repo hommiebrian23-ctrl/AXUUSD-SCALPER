@@ -51,7 +51,6 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.AccountReportSummary
 import com.example.data.ClosedTradeReportItem
-import com.example.data.EngineMode
 import com.example.data.LuminousThemeId
 import com.example.data.ShareLinkHelper
 import com.example.ui.components.LuminousGradientButton
@@ -76,8 +75,7 @@ import java.util.Locale
 fun SettingsScreen(
     isDarkMode: Boolean,
     activeTheme: LuminousThemeId,
-    engineMode: EngineMode,
-    isEngineConnected: Boolean,
+    isDerivConnected: Boolean,
     isDemoAccount: Boolean,
     reportBadgeText: String,
     accountCurrency: String,
@@ -308,10 +306,9 @@ fun SettingsScreen(
             }
         }
 
-        // CARD 4: Trading Account Reports (Dual-Engine: Deriv profit_table & PC MT5 Bridge /history)
+        // CARD 4: Trading Account Reports (Deriv profit_table)
         TradingAccountReportsCard(
-            engineMode = engineMode,
-            isEngineConnected = isEngineConnected,
+            isDerivConnected = isDerivConnected,
             isDemoAccount = isDemoAccount,
             reportBadgeText = reportBadgeText,
             currency = accountCurrency,
@@ -323,8 +320,7 @@ fun SettingsScreen(
 
 @Composable
 private fun TradingAccountReportsCard(
-    engineMode: EngineMode,
-    isEngineConnected: Boolean,
+    isDerivConnected: Boolean,
     isDemoAccount: Boolean,
     reportBadgeText: String,
     currency: String,
@@ -333,9 +329,8 @@ private fun TradingAccountReportsCard(
 ) {
     val surfaces = LocalScalperSurfaces.current
     val palette = LocalLuminousPalette.current
-    val isMt5 = engineMode == EngineMode.PC_MT5_BRIDGE
 
-    ScalperCard(activeHighlight = isEngineConnected) {
+    ScalperCard(activeHighlight = isDerivConnected) {
         // Header + Refresh button
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -358,9 +353,7 @@ private fun TradingAccountReportsCard(
                         color = surfaces.textPrimary
                     )
                     Text(
-                        text = stringResource(
-                            if (isMt5) R.string.reports_subtitle_mt5 else R.string.reports_subtitle_deriv
-                        ),
+                        text = stringResource(R.string.reports_subtitle),
                         style = MaterialTheme.typography.labelSmall,
                         color = surfaces.textSecondary
                     )
@@ -398,14 +391,14 @@ private fun TradingAccountReportsCard(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // Clear Active Account Badge (DEMO/LIVE for Deriv or MT5 Bridge)
+        // Clear Active Account Badge (DEMO REPORT • VRTC... or REAL LIVE REPORT • CR...)
         val badgeColor = when {
-            !isEngineConnected -> AmberWarn
+            !isDerivConnected -> AmberWarn
             isDemoAccount -> palette.accent
             else -> EmeraldProfit
         }
         val badgeBg = when {
-            !isEngineConnected -> AmberBg
+            !isDerivConnected -> AmberBg
             isDemoAccount -> palette.glowPrimary
             else -> EmeraldBg
         }
@@ -434,7 +427,7 @@ private fun TradingAccountReportsCard(
                     fontFamily = JetBrainsMonoFontFamily,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    color = if (isEngineConnected && !isDemoAccount) EmeraldProfit else surfaces.textPrimary,
+                    color = if (isDerivConnected && !isDemoAccount) EmeraldProfit else surfaces.textPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -488,9 +481,9 @@ private fun TradingAccountReportsCard(
 
         Spacer(modifier = Modifier.height(14.dp))
 
-        // Closed Contracts / MT5 Deals Historical Table
+        // Closed Contracts Historical Table
         Text(
-            text = if (isMt5) "MT5 CLOSED DEALS HISTORY" else "CLOSED CONTRACTS HISTORY (LAST 25)",
+            text = "CLOSED CONTRACTS HISTORY (LAST 25)",
             fontSize = 10.sp,
             fontWeight = FontWeight.ExtraBold,
             color = surfaces.textSecondary
@@ -542,7 +535,7 @@ private fun TradingAccountReportsCard(
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
-                            text = if (isMt5) "Fetching MT5 /history deals..." else "Fetching Deriv profit table...",
+                            text = "Fetching Deriv profit table...",
                             style = MaterialTheme.typography.bodySmall,
                             color = surfaces.textSecondary
                         )
@@ -550,14 +543,10 @@ private fun TradingAccountReportsCard(
                 }
             }
 
-            !isEngineConnected -> {
+            !isDerivConnected -> {
                 ScalperInsetBox(modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        text = if (isMt5) {
-                            "Connect your PC MT5 Bridge in the Auto EA tab to load closed deals from GET /history."
-                        } else {
-                            "Authorize your Demo (VRTC) or Real Live (CR) Deriv API token in the Auto EA tab to load live Trading Account Reports."
-                        },
+                        text = "Sign in with Deriv or authorize your Demo (VRTC) / Live (CR) account in the Deriv EA tab to load live Trading Account Reports.",
                         style = MaterialTheme.typography.bodySmall,
                         color = surfaces.textMuted,
                         textAlign = TextAlign.Center,
@@ -571,11 +560,7 @@ private fun TradingAccountReportsCard(
             report.trades.isEmpty() -> {
                 ScalperInsetBox(modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        text = if (isMt5) {
-                            "No closed deals returned yet from MT5 /history. Execute a trade or tap Refresh."
-                        } else {
-                            "No closed contracts returned yet for this Deriv account. Execute a trade or tap Refresh."
-                        },
+                        text = "No closed contracts returned yet for this Deriv account. Execute a trade or tap Refresh.",
                         style = MaterialTheme.typography.bodySmall,
                         color = surfaces.textMuted,
                         textAlign = TextAlign.Center,

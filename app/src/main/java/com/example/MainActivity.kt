@@ -1,5 +1,7 @@
 package com.example
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -8,6 +10,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
@@ -49,13 +52,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.data.AppTab
 import com.example.ui.components.AdaptiveSideNavRail
 import com.example.ui.components.AiCopilotDialog
@@ -75,31 +78,53 @@ import com.example.ui.theme.LocalScalperSurfaces
 import com.example.viewmodel.ScalperViewModel
 
 class MainActivity : ComponentActivity() {
+
+    private val scalperViewModel: ScalperViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         // STEP 1: Configure Firebase App Check with launch intent before any UI or Firebase calls
         configureAppCheck(this, intent)
 
-        // STEP 2: Enable edge-to-edge layout
+        // STEP 2: Parse any Deriv OAuth callback tokens from incoming deep link and strip them from the intent
+        consumeOAuthCallbackIntent(intent)
+
+        // STEP 3: Enable edge-to-edge layout
         enableEdgeToEdge()
 
         setContent {
-            val viewModel: ScalperViewModel = viewModel()
-            val state by viewModel.uiState.collectAsStateWithLifecycle()
+            val state by scalperViewModel.uiState.collectAsStateWithLifecycle()
 
             AxuUsdScalperTheme(
                 darkTheme = state.isDarkMode,
                 luminousThemeId = state.themeId
             ) {
-                AxuUsdScalperRoot(viewModel = viewModel)
+                AxuUsdScalperRoot(viewModel = scalperViewModel)
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        consumeOAuthCallbackIntent(intent)
+    }
+
+    private fun consumeOAuthCallbackIntent(incomingIntent: Intent?) {
+        val data: Uri = incomingIntent?.data ?: return
+        if (data.getQueryParameter("token1") != null || data.getQueryParameter("acct1") != null) {
+            scalperViewModel.handleOAuthCallbackUri(data)
+            // Strip OAuth tokens from intent URI (native equivalent of history.replaceState)
+            val cleanedIntent = Intent(incomingIntent).apply { setData(null) }
+            setIntent(cleanedIntent)
         }
     }
 }
 
 @Composable
 private fun AxuUsdScalperRoot(viewModel: ScalperViewModel) {
+    val context = LocalContext.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val palette = LocalLuminousPalette.current
     val surfaces = LocalScalperSurfaces.current
@@ -161,8 +186,10 @@ private fun AxuUsdScalperRoot(viewModel: ScalperViewModel) {
                         Column(modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth()) {
                             TopBrandHeader(
                                 isDarkMode = state.isDarkMode,
-                                isConnected = state.isActiveEngineConnected,
+                                isConnected = state.isDerivConnected,
                                 statusLabel = state.headerStatusText,
+                                isCheckingApkRelease = state.isCheckingApkRelease,
+                                onDownloadApkClick = { viewModel.downloadAndroidApk(context) },
                                 onToggleColorMode = viewModel::toggleDarkMode
                             )
 
@@ -170,7 +197,7 @@ private fun AxuUsdScalperRoot(viewModel: ScalperViewModel) {
 
                             when (state.activeTab) {
                                 AppTab.HOME -> HomeScreen(
-                                    isDerivConnected = state.isActiveEngineConnected,
+                                    isDerivConnected = state.isDerivConnected,
                                     accountBadgeText = state.reportAccountBadgeText,
                                     onOpenScalper = { viewModel.selectTab(AppTab.AUTO_TRADER) },
                                     onOpenAiScan = { viewModel.selectTab(AppTab.AI_SCAN) },
@@ -179,30 +206,31 @@ private fun AxuUsdScalperRoot(viewModel: ScalperViewModel) {
 
                                 AppTab.AUTO_TRADER -> AutoDerivScreen(
                                     state = state,
-                                    onSelectEngineMode = viewModel::selectEngineMode,
                                     onSwitchProfile = viewModel::switchProfile,
-                                    onAutoScalpChange = viewModel::setAutoScalpOnConnect,
-                                    onDerivAppIdChange = viewModel::updateDerivAppId,
+                                    onSelectOAuthAccount = viewModel::selectOAuthAccount,
                                     onApiTokenChange = viewModel::updateActiveDerivToken,
                                     onToggleTokenVisibility = viewModel::toggleTokenVisibility,
+                                    onAutoScalpChange = viewModel::setAutoScalpOnConnect,
                                     onToggleDerivConnection = viewModel::toggleDerivConnection,
+                                    onSetMt5FormMode = viewModel::setMt5FormMode,
+                                    onMt5FormLoginIdChange = viewModel::updateMt5FormLoginId,
+                                    onMt5FormPasswordChange = viewModel::updateMt5FormPassword,
+                                    onToggleMt5FormPasswordVisibility = viewModel::toggleMt5FormPasswordVisibility,
+                                    onSelectMt5FormServer = viewModel::selectMt5FormServer,
+                                    onMt5FormCustomServerChange = viewModel::updateMt5FormCustomServer,
+                                    onSaveDerivMt5Profile = viewModel::saveDerivMt5Profile,
+                                    onSelectSavedMt5Profile = viewModel::selectSavedMt5Profile,
+                                    onDeleteSavedMt5Profile = viewModel::deleteSavedMt5Profile,
+                                    onRefreshLinkedMt5 = viewModel::refreshLinkedMt5Accounts,
                                     onSelectDerivContractMode = viewModel::selectDerivContractMode,
                                     onSelectSymbol = viewModel::selectSymbol,
                                     onStakeChange = viewModel::updateStake,
                                     onMultiplierChange = viewModel::updateMultiplier,
                                     onDurationTicksChange = viewModel::updateDurationTicks,
-                                    onSellContract = viewModel::sellOpenContract,
-                                    onCloseAllContracts = viewModel::closeAllContracts,
-                                    onMt5BridgeUrlChange = viewModel::updateMt5BridgeUrl,
-                                    onMt5ServerChange = viewModel::updateMt5Server,
-                                    onMt5LoginIdChange = viewModel::updateMt5LoginId,
-                                    onMt5PasswordChange = viewModel::updateMt5Password,
-                                    onToggleMt5PasswordVisibility = viewModel::toggleMt5PasswordVisibility,
-                                    onToggleMt5Connection = viewModel::togglePcMt5Connection,
-                                    onSelectMt5Symbol = viewModel::selectMt5Symbol,
-                                    onMt5VolumeChange = viewModel::updateMt5Volume,
                                     onToggleEa = viewModel::toggleScalpingEa,
                                     onManualTrade = viewModel::placeManualOrder,
+                                    onSellContract = viewModel::sellOpenContract,
+                                    onCloseAllContracts = viewModel::closeAllContracts,
                                     onNotify = viewModel::showToast
                                 )
 
@@ -222,8 +250,7 @@ private fun AxuUsdScalperRoot(viewModel: ScalperViewModel) {
                                 AppTab.SETTINGS -> SettingsScreen(
                                     isDarkMode = state.isDarkMode,
                                     activeTheme = state.themeId,
-                                    engineMode = state.engineMode,
-                                    isEngineConnected = state.isActiveEngineConnected,
+                                    isDerivConnected = state.isDerivConnected,
                                     isDemoAccount = state.isActiveAccountDemo,
                                     reportBadgeText = state.reportAccountBadgeText,
                                     accountCurrency = state.activeCurrency,

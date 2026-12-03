@@ -2,30 +2,30 @@
     <string name="app_name">AxuUsd Scalper</string>
     <string name="brand_title">AXUUSD_SCALPER</string>
     <string name="brand_pro_badge">PRO</string>
-    <string name="brand_subtitle">Dual-Engine Deriv &amp; PC MT5 Scalper</string>
+    <string name="brand_subtitle">Deriv Auto Scalper &amp; MT5 Hub</string>
 
-    <string name="engine_connection_title">Dual-Engine Connection</string>
-    <string name="engine_tab_deriv">1. Deriv Direct (Mobile)</string>
-    <string name="engine_tab_mt5">2. PC MT5 Bridge (All Brokers)</string>
+    <string name="header_download_apk">APK</string>
+    <string name="cd_download_android_apk">Download Android APK</string>
 
-    <string name="deriv_app_id_label">DERIV_APP_ID</string>
-    <string name="deriv_oauth_login">Login with Deriv</string>
-    <string name="deriv_token_label">Deriv API Token</string>
+    <string name="deriv_connection_title">Deriv Account &amp; OAuth</string>
+    <string name="deriv_connection_subtitle">Dedicated Deriv WebSocket &amp; MT5 Platform</string>
+    <string name="deriv_sign_in_oauth">Sign in with Deriv</string>
+    <string name="deriv_token_label">Deriv API Token (Optional Manual Auth)</string>
     <string name="deriv_token_placeholder">Paste your Deriv API token</string>
     <string name="deriv_connect">Connect Deriv</string>
     <string name="deriv_disconnect">Disconnect</string>
     <string name="deriv_auto_scalp">Auto-Scalp on Connect</string>
 
-    <string name="mt5_bridge_url_label">Bridge HTTPS URL</string>
-    <string name="mt5_bridge_url_placeholder">https://xxxx.trycloudflare.com</string>
-    <string name="mt5_server_label">MT5 Server Name (Optional)</string>
-    <string name="mt5_server_placeholder">Leave blank for active PC MT5</string>
-    <string name="mt5_login_label">MT5 Login ID (Optional)</string>
-    <string name="mt5_login_placeholder">e.g. 50128492</string>
-    <string name="mt5_password_label">MT5 Password (Optional)</string>
-    <string name="mt5_password_placeholder">Optional if logged in on PC</string>
-    <string name="mt5_connect">Connect MT5</string>
-    <string name="mt5_disconnect">Disconnect</string>
+    <string name="deriv_mt5_card_title">Add Deriv MT5 Account (Demo / Live)</string>
+    <string name="deriv_mt5_card_subtitle">Save your Deriv MT5 credentials &amp; view linked MT5 balances</string>
+    <string name="deriv_mt5_login_label">Deriv MT5 Login ID</string>
+    <string name="deriv_mt5_login_placeholder">e.g. 12345678</string>
+    <string name="deriv_mt5_password_label">MT5 Trading Password</string>
+    <string name="deriv_mt5_password_placeholder">Enter MT5 password</string>
+    <string name="deriv_mt5_server_label">Deriv MT5 Server</string>
+    <string name="deriv_mt5_custom_server_label">Custom Deriv MT5 Server</string>
+    <string name="deriv_mt5_custom_server_placeholder">e.g. Deriv-Server-03</string>
+    <string name="deriv_mt5_save_action">Save Deriv MT5 Account</string>
 
     <string name="ea_run">Run EA</string>
     <string name="ea_stop">Stop EA</string>
@@ -33,8 +33,6 @@
     <string name="ea_sell_mult">- SELL (MULTDOWN)</string>
     <string name="ea_buy_rf">+ BUY (CALL)</string>
     <string name="ea_sell_rf">- SELL (PUT)</string>
-    <string name="ea_buy_mt5">+ BUY</string>
-    <string name="ea_sell_mt5">- SELL</string>
     <string name="ea_close_all">Close All</string>
 
     <string name="ai_engine_title">Institutional Gold &amp; FX Analyzer</string>
@@ -48,22 +46,21 @@
     <string name="settings_themes_subtitle">Tap a glowing ring to restyle AXUUSD_SCALPER</string>
 
     <string name="share_card_title">Share AXUUSD_SCALPER</string>
-    <string name="share_card_subtitle">Send or copy the live app link to share with traders</string>
+    <string name="share_card_subtitle">Send or copy the live Android APK download link</string>
     <string name="action_share_app_link">Share App Link</string>
     <string name="action_copy_link">Copy Link</string>
 
     <string name="reports_title">Trading Account Reports</string>
-    <string name="reports_subtitle_deriv">Live Deriv profit_table synced with active account</string>
-    <string name="reports_subtitle_mt5">Live PC MT5 Bridge /history synced with active terminal</string>
+    <string name="reports_subtitle">Live Deriv profit_table synced with active account</string>
     <string name="reports_refresh">Refresh</string>
 
     <string name="home_pulse_title">XAUUSD Market Pulse</string>
-    <string name="home_pulse_subtitle">London &amp; New York Overlap Active. Switch effortlessly between Deriv Direct (Mobile) and PC MT5 Bridge (All Brokers) with separate Demo and Live profiles.</string>
-    <string name="home_open_scalper">Open Dual-Engine Scalper</string>
+    <string name="home_pulse_subtitle">London &amp; New York Overlap Active. Sign in with Deriv to switch seamlessly between Demo (VRTC), Live (CR), and linked Deriv MT5 accounts.</string>
+    <string name="home_open_scalper">Open Deriv Auto Scalper</string>
     <string name="home_open_reports">View Trading Account Reports</string>
 
     <string name="support_title">24/7 AXUUSD_SCALPER Desk</string>
-    <string name="support_desc">Need help with Deriv OAuth / API Tokens, your PC MT5 Bridge URL, or Trading Account Reports? Our desk responds in under 3 minutes.</string>
+    <string name="support_desc">Need help signing in with Deriv OAuth, linking your Deriv MT5 Demo/Live accounts, or reviewing Trading Account Reports? Our desk responds in under 3 minutes.</string>
 
     <string name="cd_toggle_theme_mode">Toggle dark and light mode</string>
     <string name="cd_upload_chart">Attach chart screenshot for AI analysis</string>
@@ -72,6 +69,8 @@
     <string name="cd_close">Close</string>
     <string name="cd_toggle_token">Toggle API token visibility</string>
     <string name="cd_toggle_mt5_password">Toggle MT5 password visibility</string>
+    <string name="cd_delete_mt5_profile">Remove saved Deriv MT5 profile</string>
+    <string name="cd_refresh_mt5_list">Refresh linked Deriv MT5 accounts</string>
     <string name="cd_send_message">Send message to AI copilot</string>
-    <string name="cd_refresh_reports">Refresh trading account reports</string>
+    <string name="cd_refresh_reports">Refresh Deriv trading account reports</string>
 </resources>

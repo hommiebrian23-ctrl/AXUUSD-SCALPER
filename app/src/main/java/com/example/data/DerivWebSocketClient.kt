@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.util.Log
+import com.example.BuildConfig
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -24,6 +25,7 @@ sealed interface DerivWsEvent {
     data class ContractUpdated(val contract: OpenContract) : DerivWsEvent
     data class ContractSettled(val contractId: Long, val profit: Double, val sellPrice: Double, val buyPrice: Double) : DerivWsEvent
     data class ProfitTableReceived(val trades: List<ClosedTradeReportItem>) : DerivWsEvent
+    data class Mt5LoginListReceived(val accounts: List<LinkedDerivMt5Account>) : DerivWsEvent
     data class Pong(val latencyMs: Int) : DerivWsEvent
     data class ApiError(val msgType: String, val message: String) : DerivWsEvent
     data class Disconnected(val reason: String) : DerivWsEvent
@@ -34,21 +36,19 @@ class DerivWebSocketClient(
 ) {
     companion object {
         private const val TAG = "DerivWebSocketClient"
-        const val DEFAULT_APP_ID = "1089"
 
-        fun buildWsUrl(appId: String): String {
-            val cleanId = appId.trim().ifBlank { DEFAULT_APP_ID }
-            return "wss://ws.derivws.com/websockets/v3?app_id=$cleanId"
-        }
+        // Privately stored developer App ID — never displayed or exposed in the UI
+        private val DERIV_APP_ID: String = BuildConfig.DERIV_APP_ID.trim().ifBlank { "1089" }
 
-        fun buildOAuthUrl(appId: String): String {
-            val cleanId = appId.trim().ifBlank { DEFAULT_APP_ID }
-            return "https://oauth.deriv.com/oauth2/authorize?app_id=$cleanId&l=EN&brand=deriv"
-        }
+        private fun wsEndpointUrl(): String =
+            "wss://ws.derivws.com/websockets/v3?app_id=$DERIV_APP_ID"
 
-        fun launchDerivOAuth(context: Context, appId: String): Boolean {
+        private fun oauthAuthorizeUrl(): String =
+            "https://oauth.deriv.com/oauth2/authorize?app_id=$DERIV_APP_ID&l=EN&brand=deriv"
+
+        fun launchDerivOAuth(context: Context): Boolean {
             return try {
-                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(buildOAuthUrl(appId))).apply {
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(oauthAuthorizeUrl())).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
                 context.startActivity(intent)
@@ -57,6 +57,33 @@ class DerivWebSocketClient(
                 Log.e(TAG, "Could not launch Deriv OAuth", e)
                 false
             }
+        }
+
+        /**
+         * Parses Deriv OAuth callback query parameters (acct1, token1, cur1, acct2, token2, cur2, ...).
+         */
+        fun parseOAuthCallbackUri(uri: Uri?): List<DerivOAuthAccount> {
+            if (uri == null) return emptyList()
+            val parsed = mutableListOf<DerivOAuthAccount>()
+            for (index in 1..20) {
+                val acct = uri.getQueryParameter("acct$index")?.trim().orEmpty()
+                val token = uri.getQueryParameter("token$index")?.trim().orEmpty()
+                if (acct.isEmpty() || token.isEmpty()) {
+                    if (index > 1 && acct.isEmpty() && token.isEmpty()) break
+                    continue
+                }
+                val currency = uri.getQueryParameter("cur$index")?.trim()?.ifBlank { "USD" } ?: "USD"
+                val isDemo = acct.startsWith("VRT", ignoreCase = true)
+                parsed.add(
+                    DerivOAuthAccount(
+                        acct = acct,
+                        token = token,
+                        currency = currency,
+                        isDemo = isDemo
+                    )
+                )
+            }
+            return parsed
         }
     }
 
@@ -76,12 +103,12 @@ class DerivWebSocketClient(
     private var currentTickSubId: String? = null
     private val dateFormatter = SimpleDateFormat("MMM dd, HH:mm:ss", Locale.US)
 
-    fun connect(apiToken: String, appId: String = DEFAULT_APP_ID) {
+    fun connect(apiToken: String) {
         disconnect(notify = false)
         onEvent(DerivWsEvent.Connecting)
 
         val request = Request.Builder()
-            .url(buildWsUrl(appId))
+            .url(wsEndpointUrl())
             .build()
 
         webSocket = client.newWebSocket(request, object : WebSocketListener() {
@@ -132,6 +159,14 @@ class DerivWebSocketClient(
             currentTickSubId = null
         }
         sendJson(JSONObject().put("ticks", symbolCode).put("subscribe", 1))
+    }
+
+    /**
+     * Queries linked Deriv MT5 accounts and live balances after OAuth authorization:
+     * {"mt5_login_list": 1}
+     */
+    fun fetchMt5LoginList() {
+        sendJson(JSONObject().put("mt5_login_list", 1))
     }
 
     /**
@@ -239,6 +274,48 @@ class DerivWebSocketClient(
                         email = auth.optString("email", "")
                     )
                     onEvent(DerivWsEvent.Authorized(account))
+                }
+
+                "mt5_login_list" -> {
+                    val list = json.optJSONArray("mt5_login_list")
+                    val accounts = mutableListOf<LinkedDerivMt5Account>()
+                    if (list != null) {
+                        for (i in 0 until list.length()) {
+                            val item = list.optJSONObject(i) ?: continue
+                            val login = item.optString("display_login", item.optString("login", ""))
+                                .ifBlank { item.optLong("login", 0L).toString() }
+                            val currency = item.optString("currency", "USD").ifBlank { "USD" }
+                            val balance = item.optDouble("balance", 0.0)
+                            val displayBalance = item.optString("display_balance", "").ifBlank {
+                                String.format(Locale.US, "%s %,.2f", currency, balance)
+                            }
+                            val accountType = item.optString("account_type", "demo")
+                            val isDemo = accountType.equals("demo", ignoreCase = true) ||
+                                item.optString("group", "").contains("demo", ignoreCase = true)
+                            val serverInfo = item.optJSONObject("server_info")
+                            val server = serverInfo?.optString("environment", "")?.ifBlank { null }
+                                ?: item.optString("server", "").ifBlank {
+                                    if (isDemo) "Deriv-Demo" else "Deriv-Server"
+                                }
+                            val marketType = item.optString("market_type", "synthetic")
+                                .replaceFirstChar { it.uppercase() }
+                            val leverage = item.optInt("leverage", 500)
+
+                            accounts.add(
+                                LinkedDerivMt5Account(
+                                    login = login,
+                                    displayBalance = displayBalance,
+                                    balance = balance,
+                                    currency = currency,
+                                    isDemo = isDemo,
+                                    server = server,
+                                    marketType = marketType,
+                                    leverage = leverage
+                                )
+                            )
+                        }
+                    }
+                    onEvent(DerivWsEvent.Mt5LoginListReceived(accounts))
                 }
 
                 "balance" -> {

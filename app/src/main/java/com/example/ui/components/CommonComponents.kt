@@ -23,14 +23,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Upload
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -237,119 +240,171 @@ fun TopBrandHeader(
     isDarkMode: Boolean,
     isConnected: Boolean,
     statusLabel: String,
+    isCheckingApkRelease: Boolean,
+    onDownloadApkClick: () -> Unit,
     onToggleColorMode: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val surfaces = LocalScalperSurfaces.current
     val palette = LocalLuminousPalette.current
 
-    Row(
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 4.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(
-            modifier = Modifier.weight(1f),
-            verticalAlignment = Alignment.CenterVertically
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            LuminousOrbIcon(
-                icon = Icons.Filled.Bolt,
-                contentDescription = null,
-                size = 36.dp,
-                iconSize = 20.dp,
-                cornerRadius = 11.dp
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                LuminousOrbIcon(
+                    icon = Icons.Filled.Bolt,
+                    contentDescription = null,
+                    size = 36.dp,
+                    iconSize = 20.dp,
+                    cornerRadius = 11.dp
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = stringResource(R.string.brand_title),
+                            fontFamily = SpaceGroteskFontFamily,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 13.5.sp,
+                            color = surfaces.textPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Spacer(modifier = Modifier.width(5.dp))
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(Brush.horizontalGradient(palette.orbGradient))
+                                .padding(horizontal = 5.dp, vertical = 2.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.brand_pro_badge),
+                                fontSize = 8.5.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color.White
+                            )
+                        }
+                    }
                     Text(
-                        text = stringResource(R.string.brand_title),
-                        fontFamily = SpaceGroteskFontFamily,
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 13.5.sp,
-                        color = surfaces.textPrimary,
+                        text = stringResource(R.string.brand_subtitle),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = surfaces.textSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    Spacer(modifier = Modifier.width(5.dp))
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(Brush.horizontalGradient(palette.orbGradient))
-                            .padding(horizontal = 5.dp, vertical = 2.dp)
+                }
+            }
+
+            Spacer(modifier = Modifier.width(6.dp))
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                // Sleek "Download Android APK" button in top navigation bar
+                Box(
+                    modifier = Modifier
+                        .defaultMinSize(minHeight = 42.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Brush.horizontalGradient(palette.ctaGradient))
+                        .clickable(enabled = !isCheckingApkRelease, onClick = onDownloadApkClick)
+                        .padding(horizontal = 10.dp, vertical = 8.dp)
+                        .testTag("header_download_apk_button"),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
+                        if (isCheckingApkRelease) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(15.dp),
+                                strokeWidth = 2.dp,
+                                color = palette.accentOnCta
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Filled.Android,
+                                contentDescription = stringResource(R.string.cd_download_android_apk),
+                                tint = palette.accentOnCta,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Icon(
+                                imageVector = Icons.Filled.Download,
+                                contentDescription = null,
+                                tint = palette.accentOnCta,
+                                modifier = Modifier.size(14.dp)
+                            )
+                        }
                         Text(
-                            text = stringResource(R.string.brand_pro_badge),
-                            fontSize = 8.5.sp,
+                            text = stringResource(R.string.header_download_apk),
+                            fontSize = 10.5.sp,
                             fontWeight = FontWeight.ExtraBold,
-                            color = Color.White
+                            color = palette.accentOnCta,
+                            maxLines = 1
                         )
                     }
                 }
-                Text(
-                    text = stringResource(R.string.brand_subtitle),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = surfaces.textSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
 
-        Spacer(modifier = Modifier.width(8.dp))
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            // Dark / Light quick toggle
-            Surface(
-                modifier = Modifier
-                    .size(42.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .clickable(onClick = onToggleColorMode)
-                    .testTag("header_mode_toggle_button"),
-                shape = RoundedCornerShape(12.dp),
-                color = surfaces.bgCard,
-                border = BorderStroke(1.dp, surfaces.borderCard)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = if (isDarkMode) Icons.Filled.LightMode else Icons.Filled.DarkMode,
-                        contentDescription = stringResource(R.string.cd_toggle_theme_mode),
-                        tint = if (isDarkMode) AmberWarn else palette.accent,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
-
-            // Deriv WebSocket status pill
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = surfaces.bgCard,
-                border = BorderStroke(1.dp, surfaces.borderCard)
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                // Dark / Light quick toggle
+                Surface(
+                    modifier = Modifier
+                        .size(42.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable(onClick = onToggleColorMode)
+                        .testTag("header_mode_toggle_button"),
+                    shape = RoundedCornerShape(12.dp),
+                    color = surfaces.bgCard,
+                    border = BorderStroke(1.dp, surfaces.borderCard)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(8.dp)
-                            .clip(CircleShape)
-                            .background(if (isConnected) EmeraldProfit else AmberWarn)
-                    )
-                    Text(
-                        text = statusLabel,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = if (isConnected) EmeraldProfit else surfaces.textSecondary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = if (isDarkMode) Icons.Filled.LightMode else Icons.Filled.DarkMode,
+                            contentDescription = stringResource(R.string.cd_toggle_theme_mode),
+                            tint = if (isDarkMode) AmberWarn else palette.accent,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+
+                // Deriv account status pill
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = surfaces.bgCard,
+                    border = BorderStroke(1.dp, surfaces.borderCard)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(7.dp)
+                                .clip(CircleShape)
+                                .background(if (isConnected) EmeraldProfit else AmberWarn)
+                        )
+                        Text(
+                            text = statusLabel,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = if (isConnected) EmeraldProfit else surfaces.textSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
         }
