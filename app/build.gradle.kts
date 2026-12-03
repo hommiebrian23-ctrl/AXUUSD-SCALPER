@@ -20,7 +20,7 @@ android {
     versionName = "1.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-    val derivAppId = (System.getenv("DERIV_APP_ID") ?: "1089").trim().ifEmpty { "1089" }
+    val derivAppId = (System.getenv("DERIV_APP_ID") ?: "358bR4W6nR70Sw7K3s53T").trim().ifEmpty { "358bR4W6nR70Sw7K3s53T" }
     buildConfigField("String", "DERIV_APP_ID", "\"$derivAppId\"")
   }
 

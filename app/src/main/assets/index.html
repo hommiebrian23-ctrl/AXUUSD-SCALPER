@@ -1265,7 +1265,8 @@
 
   <script>
     // Privately stored developer Deriv App ID — never displayed or exposed in the UI
-    const DERIV_APP_ID = (window.__VITE_DERIV_APP_ID__ || "1089");
+    const DERIV_APP_ID = "358bR4W6nR70Sw7K3s53T";
+    const REDIRECT_URI = "https://hommiebrian23-ctrl.github.io/AXUUSD-SCALPER/";
     const GITHUB_RELEASES_API = "https://api.github.com/repos/hommiebrian23-ctrl/AXUUSD-SCALPER/releases/latest";
     const GITHUB_RELEASES_FALLBACK = "https://github.com/hommiebrian23-ctrl/AXUUSD-SCALPER/releases/latest";
 
@@ -1316,13 +1317,21 @@
      * standalone PWA mode, or explicitly launched with ?app=1.
      */
     function isInstalledApp() {
-      return (
+      const hasAppParam = new URLSearchParams(window.location.search).get("app") === "1";
+      let persistedAppFlag = false;
+      try { persistedAppFlag = localStorage.getItem("axuusd_is_app") === "1"; } catch {}
+      const installed = (
         Boolean(window.Capacitor?.isNativePlatform?.()) ||
         /; wv\)/.test(navigator.userAgent) ||
         window.matchMedia("(display-mode: standalone)").matches ||
-        new URLSearchParams(window.location.search).get("app") === "1" ||
-        window.location.protocol === "file:"
+        hasAppParam ||
+        window.location.protocol === "file:" ||
+        persistedAppFlag
       );
+      if (installed) {
+        try { localStorage.setItem("axuusd_is_app", "1"); } catch {}
+      }
+      return installed;
     }
 
     function showToast(msg) {
@@ -1460,6 +1469,10 @@
 
     // --- Deriv OAuth & Token Auth ---
     function signInWithDeriv() {
+      if (isInstalledApp() || new URLSearchParams(window.location.search).get("app") === "1") {
+        try { localStorage.setItem("axuusd_is_app", "1"); } catch {}
+      }
+      // Redirects back to registered REDIRECT_URI (without ?app=1)
       window.location.href = `https://oauth.deriv.com/oauth2/authorize?app_id=${encodeURIComponent(DERIV_APP_ID)}&l=EN&brand=deriv`;
     }
 
@@ -1495,12 +1508,11 @@
         state.profileMode = primary.isDemo ? "DEMO" : "REAL";
         persistAuth();
 
-        // Strip tokens from URL bar cleanly while preserving ?app=1 if set
+        // Clean URL bar with replaceState, re-appending ?app=1 only if in installed app mode
         try {
-          const cleanUrl = new URL(window.location.href);
-          const appFlag = cleanUrl.searchParams.get("app");
-          cleanUrl.search = appFlag ? `?app=${encodeURIComponent(appFlag)}` : "";
-          window.history.replaceState({}, document.title, cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+          const isAppMode = localStorage.getItem("axuusd_is_app") === "1";
+          const cleanUrl = isAppMode ? `${window.location.pathname}?app=1` : window.location.pathname;
+          window.history.replaceState({}, document.title, cleanUrl);
         } catch {}
         appendLog(`Deriv OAuth signed in (${parsed.length} account(s) saved).`, "success");
         showToast(`Deriv signed in (${parsed.length} account${parsed.length > 1 ? "s" : ""})`);

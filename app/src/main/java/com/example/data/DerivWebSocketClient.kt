@@ -39,7 +39,7 @@ class DerivWebSocketClient(
         private const val TAG = "DerivWebSocketClient"
 
         // Privately stored developer App ID — never displayed or exposed in the UI
-        private val DERIV_APP_ID: String = BuildConfig.DERIV_APP_ID.trim().ifBlank { "1089" }
+        private val DERIV_APP_ID: String = BuildConfig.DERIV_APP_ID.trim().ifBlank { "358bR4W6nR70Sw7K3s53T" }
 
         private fun wsEndpointUrl(): String =
             "wss://ws.derivws.com/websockets/v3?app_id=$DERIV_APP_ID"
